@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+beat bar=0 idx=0 down=true t=4 ms
+beat bar=0 idx=1 down=false t=424 ms
+beat bar=0 idx=2 down=false t=923 ms
+HITCH 2600ms t=1083
+beat bar=0 idx=3 down=false t=3711 ms
+beat bar=1 idx=0 down=true t=3741 ms
+beat bar=1 idx=1 down=false t=3773 ms
+beat bar=1 idx=2 down=false t=3805 ms
+beat bar=1 idx=3 down=false t=3837 ms
+beat bar=2 idx=0 down=true t=3902 ms
+beat bar=2 idx=1 down=false t=4400 ms
+beat bar=2 idx=2 down=false t=4899 ms
+beat bar=2 idx=3 down=false t=5394 ms
+beat bar=3 idx=0 down=true t=5895 ms
+beat bar=3 idx=1 down=false t=6393 ms
+beat bar=3 idx=2 down=false t=6888 ms
+beat bar=3 idx=3 down=false t=7383 ms
+beat bar=4 idx=0 down=true t=7884 ms
+beat bar=4 idx=1 down=false t=8378 ms

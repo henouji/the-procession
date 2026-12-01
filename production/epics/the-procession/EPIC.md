@@ -1,0 +1,23 @@
+# Epic: The Procession
+
+**Goal:** Arrange a marching band of doomed heroes: who stands next to whom decides the music and the fight.
+**Source:** `design/game-brief.md` (no GDD or ADRs at `minimal`)
+**Scope:** the brief's Features list, then thin and deepen stories for its `later` systems.
+**Order:** the brief's Build order: Conductor and line first (riskiest: sync and readability), then fights, reorder, reward, baton, export.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Conductor beat clock | Logic | Complete | N/A |
+| 002 | The Line: 4 columns with a stacked hero | Logic | Complete | N/A |
+| 003 | Harmony table and chord feedback | Integration | Complete | N/A |
+| 004 | Fights, win/lose and restart | Integration | Ready | N/A |
+| 005 | Reorder between fights | UI | Ready | N/A |
+| 006 | Chord hero reward | Integration | Ready | N/A |
+| 007 | Baton tap | Visual/Feel | Ready | N/A |
+| 008 | Web and Windows export | Config/Data | Ready | N/A |
+| 009 | Crescendo, thin | Integration | Ready | N/A |
+| 010 | Chord Book, thin | UI | Ready | N/A |
+| 011 | Crescendo, built out | Integration | Ready | N/A |
+| 012 | Chord Book, built out | UI | Ready | N/A |

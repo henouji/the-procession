@@ -1,0 +1,10 @@
+Reviewed-Content-Hash: src/ui/note_glyph.gd dc0f55428f74eb4fc553f17918fc439393570132
+Reviewed-Content-Hash: src/ui/line_view.gd c0387a1d05275bd5f9739685a378828235213573
+Reviewed-Content-Hash: src/ui/chord_popup.gd 55c18aeb42c710685dd1963f7f834534080701e1
+Reviewed-Content-Hash: src/data/hero_def.gd 1e3dc7b09e84da7e7e13b166af9cc7d6131c2957
+Reviewed-Content-Hash: data/heroes/drummer.tres 6a19f0b25ad1e1f093ebfd3008523a78886aa0d0
+Reviewed-Content-Hash: data/heroes/horn.tres bad8034cef80ac812db7fb12a84c12b6b1834091
+Reviewed-Content-Hash: data/heroes/bell.tres 21a32cd8570639adf94570e4f117c0dd5a2467a5
+Reviewed-Content-Hash: data/heroes/viol.tres c17e9f8cf31273804f8a4814e199b0204f056c9b
+Reviewed-Content-Hash: data/config.json 413ef766917e6b0b1a0c7f5797e50a716db4ce40
+Reviewed-Content-Hash: data/config-notes.md 528ba8c0f14acad4d74f3d44e876fde0615584f7

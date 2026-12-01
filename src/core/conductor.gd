@@ -1,0 +1,145 @@
+extends Node
+## The single beat clock. Derives beats from a looping base track's playback
+## position (not a frame timer). Other systems only connect to [signal beat_hit].
+##
+## Usage:
+## [codeblock]
+## # Autoload "Conductor" (see project.godot); no instancing needed.
+## Conductor.beat_hit.connect(func(bar: int, beat: int, is_downbeat: bool) -> void: pass)
+## Conductor.pause_clock()
+## Conductor.resume_clock()
+## [/codeblock]
+
+## Emitted once per beat. [param beat_index] is 0..beats_per_bar-1.
+signal beat_hit(bar: int, beat_index: int, is_downbeat: bool)
+
+const CONFIG_PATH: String = "res://data/config.json"
+const SAMPLE_RATE: int = 22050
+const TICK_SECONDS: float = 0.03
+const TICK_HZ: float = 880.0
+const TICK_AMPLITUDE: float = 0.15
+
+## Beats per minute (from config).
+var bpm: float = 0.0
+## Beats per bar (from config).
+var beats_per_bar: int = 0
+## Seconds subtracted from the audio position before beats are computed (from config).
+var visual_offset: float = 0.0
+
+## Bars completed so far; 0 during the first bar.
+var bar: int = 0
+## Current beat within the bar, 0..beats_per_bar-1.
+var beat_index: int = 0
+## True while the current beat is beat 0 of the bar.
+var is_downbeat: bool:
+	get:
+		return beat_index == 0
+
+var _player: AudioStreamPlayer
+var _loop_length: float = 0.0
+var _loops: int = 0
+var _song_estimate: float = 0.0
+var _last_tick_usec: int = 0
+var _last_beat_number: int = -1
+var _running: bool = false
+
+
+func _ready() -> void:
+	_load_config()
+	_player = AudioStreamPlayer.new()
+	_player.stream = _make_loop()
+	add_child(_player)
+	_player.play()
+	_song_estimate = _player.get_playback_position()
+	_last_tick_usec = Time.get_ticks_usec()
+	_running = true
+
+
+func _process(_delta: float) -> void:
+	if not _running:
+		return
+	_advance()
+
+
+## Seconds per beat. Once the loop exists this is the loop's own grid
+## (loop length / beats per bar), so beats never drift against the audio.
+func get_beat_length() -> float:
+	if _loop_length > 0.0:
+		return _loop_length / beats_per_bar
+	return 60.0 / bpm
+
+
+## Pauses the base track and the clock. Example: [code]conductor.pause_clock()[/code]
+func pause_clock() -> void:
+	_running = false
+	_player.stream_paused = true
+
+
+## Resumes from the exact paused position; re-reads the position so no beat
+## is skipped or repeated. Example: [code]conductor.resume_clock()[/code]
+func resume_clock() -> void:
+	_player.stream_paused = false
+	# Re-anchor from the current position; paused time is never counted.
+	_song_estimate = _loops * _loop_length + _player.get_playback_position()
+	_last_tick_usec = Time.get_ticks_usec()
+	_running = true
+
+
+func _advance() -> void:
+	var position: float = _player.get_playback_position()
+	# get_playback_position() wraps at the loop end. Re-derive the loop count
+	# from last frame's estimate plus the real wall-clock gap (Godot caps the
+	# process delta, so it cannot be used); it only needs to be right within half
+	# a loop, so a stall longer than a loop cannot miss a wrap. Never decreases.
+	var now_usec: int = Time.get_ticks_usec()
+	var gap: float = (now_usec - _last_tick_usec) / 1_000_000.0
+	_last_tick_usec = now_usec
+	_loops = maxi(_loops, roundi((_song_estimate + gap - position) / _loop_length))
+	_song_estimate = _loops * _loop_length + position
+	var song_time: float = _loops * _loop_length + position \
+			+ AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency() \
+			- visual_offset
+	var beat_number: int = floori(song_time / get_beat_length())
+	# Monotonic guard: a beat number is emitted at most once.
+	while _last_beat_number < beat_number:
+		_last_beat_number += 1
+		if _last_beat_number < 0:
+			continue
+		bar = _last_beat_number / beats_per_bar
+		beat_index = _last_beat_number % beats_per_bar
+		beat_hit.emit(bar, beat_index, is_downbeat)
+
+
+func _load_config() -> void:
+	var file: FileAccess = FileAccess.open(CONFIG_PATH, FileAccess.READ)
+	assert(file != null, "Conductor: missing %s" % CONFIG_PATH)
+	var data: Dictionary = JSON.parse_string(file.get_as_text())
+	var section: Dictionary = data["conductor"]
+	bpm = float(section["bpm"])
+	beats_per_bar = int(section["beats_per_bar"])
+	visual_offset = float(section["visual_offset_ms"]) / 1000.0
+
+
+## Placeholder base loop: exactly one bar of 16-bit mono PCM with a quiet tick per beat.
+func _make_loop() -> AudioStreamWAV:
+	var frame_count: int = roundi(60.0 / bpm * beats_per_bar * SAMPLE_RATE)
+	var tick_frames: int = roundi(TICK_SECONDS * SAMPLE_RATE)
+	var bytes := PackedByteArray()
+	bytes.resize(frame_count * 2)
+	for i in frame_count:
+		# Ticks sit on the loop's own beat grid (loop length / beats_per_bar).
+		var in_beat: int = i - (i * beats_per_bar / frame_count) * frame_count / beats_per_bar
+		if in_beat < tick_frames:
+			var envelope: float = 1.0 - float(in_beat) / tick_frames
+			var s: float = sin(TAU * TICK_HZ * in_beat / SAMPLE_RATE) * TICK_AMPLITUDE * envelope
+			bytes.encode_s16(i * 2, roundi(s * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = SAMPLE_RATE
+	wav.stereo = false
+	wav.data = bytes
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = frame_count
+	_loop_length = float(frame_count) / SAMPLE_RATE
+	return wav

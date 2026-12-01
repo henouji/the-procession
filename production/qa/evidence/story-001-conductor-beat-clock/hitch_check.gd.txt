@@ -1,0 +1,10 @@
+extends SceneTree
+var t0: int
+func _initialize() -> void:
+	var c: Node = root.get_node("Conductor")
+	t0 = Time.get_ticks_msec()
+	c.beat_hit.connect(func(b: int, i: int, d: bool) -> void:
+		print("beat bar=%d idx=%d down=%s t=%d ms" % [b, i, d, Time.get_ticks_msec() - t0]))
+	create_timer(1.1).timeout.connect(func() -> void:
+		print("HITCH 2600ms t=%d" % (Time.get_ticks_msec() - t0)); OS.delay_msec(2600))
+	create_timer(6.0).timeout.connect(func() -> void: quit())

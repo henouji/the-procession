@@ -1,0 +1,12 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Prototype: The Procession",
+			"type": "godot",
+			"request": "launch",
+			"project": "${workspaceFolder}/prototypes/procession-concept",
+			"additional_options": "--windowed"
+		}
+	]
+}

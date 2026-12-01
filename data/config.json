@@ -1,0 +1,49 @@
+{
+	"conductor": {
+		"bpm": 120,
+		"beats_per_bar": 4,
+		"visual_offset_ms": 0
+	},
+	"line": {
+		"ward_cap": 20
+	},
+	"harmony": {
+		"pairs": [
+			"res://data/harmonies/thunder.tres",
+			"res://data/harmonies/requiem_ward.tres",
+			"res://data/harmonies/dirge.tres"
+		],
+		"first_fight_line": ["bell", "horn", "viol", "drummer"],
+		"band_hold_beats": 1.0,
+		"band_fade_beats": 0.5,
+		"band_width_px": 14,
+		"band_keyline_px": 3,
+		"band_core_px": 3,
+		"popup_beats": 2.0,
+		"popup_font_size": 30,
+		"popup_rise_px": 16,
+		"popup_stack_gap_px": 44,
+		"popup_above_px": 72,
+		"popup_glyph_scale": 0.55,
+		"popup_fade_beats": 0.5,
+		"flash_beats": 0.5,
+		"bob_beats": 0.5,
+		"bob_px": 16
+	},
+	"notes": {
+		"note_seconds": 0.4,
+		"note_amplitude": 0.3,
+		"voices": 8
+	},
+	"line_view": {
+		"first_column_x": 250,
+		"column_spacing": 150,
+		"ground_y": 470,
+		"stacked_rise": 170,
+		"figure_width": 56,
+		"figure_height": 110,
+		"note_size": 16,
+		"note_halo_scale": 1.9,
+		"keyline_px": 3
+	}
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HeroDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/hero_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "drummer"
+display_name = "Drummer"
+action = 0
+power = 4
+max_hp = 30
+shape = 0
+color = Color(1, 0.3608, 0.5255, 1)
+freq = 110.0

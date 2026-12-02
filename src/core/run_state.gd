@@ -8,6 +8,7 @@ extends RefCounted
 ## screen (story 005) and the reward pick (story 006): listen to [signal stage_changed],
 ## do the camp work ([method pick_reward] while [member reward] holds an offer),
 ## then call [method leave_camp]. [method restart] begins a fresh run from any stage.
+## During a fight [method tap_baton] spends the [member baton] (story 007).
 ##
 ## Usage:
 ## [codeblock]
@@ -47,6 +48,8 @@ var table: HarmonyTable
 var fight: Fight
 ## The chord hero reward: pool, seeded offer and picks (story 006).
 var reward: Reward = Reward.new()
+## The baton: charged by this run's chords, emptied for each fight (story 007).
+var baton: Baton = Baton.new()
 
 var _config: Dictionary = {}
 var _result_beats_left: int = 0
@@ -78,6 +81,8 @@ func connect_to(conductor: Node) -> void:
 func on_beat(beat_index: int) -> void:
 	match stage:
 		Stage.FIGHT:
+			# The baton first, so a queued tap covers the whole bar from its downbeat.
+			baton.on_beat(beat_index)
 			fight.on_beat(beat_index)
 		Stage.RESULT:
 			_result_beats_left -= 1
@@ -91,11 +96,23 @@ func on_beat(beat_index: int) -> void:
 func restart(columns: int) -> void:
 	line = HarmonyTable.build_first_fight_line(columns)
 	table = HarmonyTable.new(line)
+	# The chord that lands the killing blow reports after the fight has ended.
+	table.chord_fired.connect(func(_pair: HarmonyPair, _first_column: int, _first_stacked: bool,
+			_second_column: int, _second_stacked: bool) -> void:
+		if stage == Stage.FIGHT:
+			baton.add_chord())
 	reward.reset()
 	fight_index = 0
 	run_started.emit(line, table)
 	_begin_fight()
 	stage_changed.emit(stage)
+
+
+## Taps the baton: the bar starting on the next downbeat is doubled. Returns false
+## (and changes nothing) outside the FIGHT stage or when the baton is not ready.
+## Example: [code]run.tap_baton()[/code]
+func tap_baton() -> bool:
+	return stage == Stage.FIGHT and baton.tap()
 
 
 ## Takes the offered hero at [param index] into the band. Returns false (and changes
@@ -124,11 +141,13 @@ func _begin_fight() -> void:
 		defs.append(load(_config["enemy_path"] % id) as EnemyDef)
 	fight = Fight.new(line, defs, float(entry["hp_mult"]), float(entry["dmg_mult"]))
 	fight.finished.connect(_on_fight_finished)
+	baton.reset(line)
 	stage = Stage.FIGHT
 	fight_started.emit(fight, fight_index, entry["name"])
 
 
 func _on_fight_finished(won: bool) -> void:
+	baton.reset(line)
 	if won:
 		_result_beats_left = int(_config["result_beats"])
 		_go(Stage.RESULT)

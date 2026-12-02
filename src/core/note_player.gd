@@ -7,6 +7,8 @@ extends Node
 ## Each note is a short decaying sine at [member HeroDef.freq], generated once per
 ## pitch like the Conductor's tick. A chord replays the first player's note, so it
 ## rings together with the second player's note that sounds on the same beat.
+## In a baton-doubled bar ([member Line.effect_scale] above 1) every note also
+## sounds a second, higher voice (story-007-baton-tap).
 ##
 ## Usage:
 ## [codeblock]
@@ -20,6 +22,7 @@ const SAMPLE_RATE: int = 22050
 
 var _seconds: float = 0.0
 var _amplitude: float = 0.0
+var _amplified_ratio: float = 1.0
 var _streams: Dictionary = {}  # frequency -> AudioStreamWAV
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
@@ -32,12 +35,13 @@ func bind(line: Line, table: HarmonyTable) -> void:
 	var section: Dictionary = JSON.parse_string(file.get_as_text())["notes"]
 	_seconds = float(section["note_seconds"])
 	_amplitude = float(section["note_amplitude"])
+	_amplified_ratio = float(section["amplified_freq_ratio"])
 	for i in int(section["voices"]):
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		_voices.append(voice)
 	line.musician_played.connect(
-			func(_column: int, hero: HeroDef, _is_stacked: bool) -> void: _play(hero.freq))
+			func(_column: int, hero: HeroDef, _is_stacked: bool) -> void: _sound(hero.freq, line))
 	table.chord_fired.connect(_on_chord_fired.bind(line))
 
 
@@ -45,7 +49,14 @@ func _on_chord_fired(_pair: HarmonyPair, first_column: int, first_stacked: bool,
 		_second_column: int, _second_stacked: bool, line: Line) -> void:
 	var first: HeroDef = line.get_stacked(first_column) if first_stacked \
 			else line.get_ground(first_column)
-	_play(first.freq)
+	_sound(first.freq, line)
+
+
+## One musician's note, with its higher voice while the line is doubled.
+func _sound(freq: float, line: Line) -> void:
+	_play(freq)
+	if line.effect_scale > 1:
+		_play(freq * _amplified_ratio)
 
 
 func _play(freq: float) -> void:

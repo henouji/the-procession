@@ -1,6 +1,6 @@
 ## Technical Debt Register
 Last updated: 2026-12-02
-Total items: 16 | Estimated total effort: S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S
+Total items: 20 | Estimated total effort: S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -20,3 +20,7 @@ Total items: 16 | Estimated total effort: S + S + S + S + S + S + S + S + S + S 
 | TD-014 | Code Quality | Glyph shape proportions (cross, triangle, crescent, star) are constants in code, not config — from production/epics/the-procession/story-006-chord-hero-reward.md | src/ui/note_glyph.gd | S | Low | — | Open | 2026-12-02 | Backlog |
 | TD-015 | Architecture | On-screen words come from config.json, not Godot's localization system — from production/epics/the-procession/story-006-chord-hero-reward.md | data/config.json, src/ui/reward_screen.gd | S | Low | — | Open | 2026-12-02 | Backlog |
 | TD-016 | Code Quality | First-pass edits to existing files and new .tres files were written by scratch scripts, skipping the project's write checks; review the diff — from production/epics/the-procession/story-006-chord-hero-reward.md | src/core, src/ui, src/data, data | S | Med | — | Open | 2026-12-02 | Backlog |
+| TD-017 | Architecture | RunState connects table.chord_fired with a lambda capturing self, so RunState and HarmonyTable never free each other; connect a method instead — from production/epics/the-procession/story-007-baton-tap.md | src/core/run_state.gd | S | Low | — | Open | 2026-12-02 | Backlog |
+| TD-018 | Code Quality | A killing blow in a doubled bar resets effect_scale before NotePlayer runs, so that note lacks the higher voice — from production/epics/the-procession/story-007-baton-tap.md | src/core/note_player.gd, src/core/run_state.gd | S | Low | — | Open | 2026-12-02 | Backlog |
+| TD-019 | Code Quality | Baton tap has no keyboard or gamepad binding and no reduce-motion option, against .claude/rules/ui-code.md — from production/epics/the-procession/story-007-baton-tap.md | src/ui/baton_fx.gd | S | Med | — | Open | 2026-12-02 | Backlog |
+| TD-020 | Architecture | project.godot sets no viewport size (default 1152x648); without the 1280x720 flag the baton words clip — from production/epics/the-procession/story-007-baton-tap.md | project.godot | S | Med | — | Open | 2026-12-02 | Backlog |

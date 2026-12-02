@@ -55,7 +55,8 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 
 - `notes.note_seconds`: length of each musician's decaying note (0.4); long enough to overlap the chord's replay.
 - `notes.note_amplitude`: peak volume of a note, 0 to 1 (0.3).
-- `notes.voices`: simultaneous note players in the pool (8).
+- `notes.voices`: simultaneous note players in the pool (16; a doubled bar uses twice as many).
+- `notes.amplified_freq_ratio`: pitch of the extra voice in a doubled bar, as a ratio of the note (2.0 = one octave up).
 - `HeroDef.freq` in `data/heroes/*.tres`: note pitch in Hz; drummer 110.0, horn 329.63, bell 880.0, viol 261.63, lute 293.66, flute 783.99, cantor 196.0.
 
 # fights and runs (story 004)
@@ -104,3 +105,55 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `reward.title_size`, `hint_size`, `name_size`, `action_size`, `body_size`, `chord_size`: text sizes (36, 20, 32, 24, 18, 22).
 - `reward.slide_px`, `slide_seconds`: the screen slides up this far and fades in over this time, ease-out (24, 0.2).
 - `reward.text.*`: every word of the offer. `{n}` is the amount; `chord_line` takes chord name, offered hero, band partner; `actions` is keyed by the `HeroDef.Action` name in lowercase; `effects` by chord effect, joined with `effect_joiner`.
+
+# crescendo (story 009)
+
+- `crescendo.gain_per_chord`: meter points added each time a chord fires (1).
+- `crescendo.threshold`: meter points at which the extra music layer fades in, and a full meter bar; must be above 0 (12).
+- `crescendo.fade_beats`: beats the layer takes to rise from silent to full (4, one bar).
+- `crescendo.layer_notes_hz`: pitch in Hz of the layer's note on each beat of the bar, repeating if shorter than the bar (220.0, 329.63, 261.63, 329.63).
+- `crescendo.layer_amplitude`: peak volume of the layer at full level, 0 to 1 (0.12).
+- `crescendo.layer_attack_seconds`: rise time at the start of each layer note, to avoid a click (0.02).
+- `crescendo.margin_right_px`, `margin_top_px`: distance of the meter plate from the top-right corner (16, 16).
+- `crescendo.width_px`, `bar_h_px`, `pad_px`: bar width and height and the plate padding around label and bar (140, 12, 8).
+- `crescendo.font_size`, `outline_px`: label text size (18) and width of the bar's outline (1).
+- `crescendo.plate`, `plate_alpha`, `text_colour`, `fill_colour`: Mourner Ink plate and its opacity (0.88), Bone label and outline, Bone bar fill (121014, 0.88, D8CFBF, D8CFBF).
+- `crescendo.text.label`: the word above the meter bar.
+
+# baton (story 007)
+
+- `baton.chords_to_charge`: chords that must fire to ready one tap; the baton starts each fight empty (3).
+- `baton.multiplier`: whole-number multiplier on solos and chord effects in the doubled bar (2).
+- `baton_view.x`: screen x of the baton, charge bars and words (640).
+- `baton_view.y`: screen y of the middle of the resting stroke (560).
+- `baton_view.length`: length of the stroke in pixels (100).
+- `baton_view.grip_width`: stroke thickness at the grip (12).
+- `baton_view.tip_width`: stroke thickness at the tip (6).
+- `baton_view.keyline_px`: Ink outline width around the stroke and charge bars (3).
+- `baton_view.colour`: hex colour of the stroke core and halo, the colourless light (FFF6E8).
+- `baton_view.halo_alpha`: halo opacity when lit (0.45).
+- `baton_view.halo_px`: halo width when ready or queued (8).
+- `baton_view.fired_halo_px`: halo width during the doubled bar (14).
+- `baton_view.ghost_alpha`: opacity of the unlit stroke while charging (0.25).
+- `baton_view.rest_deg`: stroke angle above horizontal at rest (45); keep all three angles between 0 and 90 so it stays diagonal.
+- `baton_view.raised_deg`: angle it flicks up to on a tap (75).
+- `baton_view.landed_deg`: angle it lands at on a downbeat, and on each beat of the doubled bar (20).
+- `baton_view.flick_beats`: beats the upward flick takes (0.2).
+- `baton_view.land_beats`: beats before the downbeat at which the queued baton starts to fall (0.35).
+- `baton_view.dim_alpha`: opacity of the Ink held over the sky in the doubled bar (0.35).
+- `baton_view.dim_ease_beats`: beats the sky takes to darken and to return (0.5).
+- `baton_view.pip_w`: width of one charge bar (26).
+- `baton_view.pip_h`: height of one charge bar (8).
+- `baton_view.pip_gap`: gap between charge bars (10).
+- `baton_view.pip_y`: screen y of the top of the charge bars (608).
+- `baton_view.pip_fill`: Brass hex colour of a filled charge bar (B08D45).
+- `baton_view.label_y`: screen y of the words' baseline (646).
+- `baton_view.label_w`: width the words are centred in (400).
+- `baton_view.label_size`: text size of the charging, ready and queued words (20).
+- `baton_view.amplified_label_size`: text size of the doubled-bar words (28).
+- `baton_view.text_colour`: Bone hex colour of the words (D8CFBF).
+- `baton_view.text_outline_px`: Ink outline width of the words (6).
+- `baton_view.text.charging`: words while charging; the two `%d` are chords collected and needed.
+- `baton_view.text.ready`: words when a tap is ready.
+- `baton_view.text.queued`: words between the tap and its downbeat.
+- `baton_view.text.amplified`: words during the doubled bar; `%d` is `baton.multiplier`.

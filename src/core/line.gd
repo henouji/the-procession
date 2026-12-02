@@ -40,6 +40,9 @@ const CONFIG_PATH: String = "res://data/config.json"
 var ward: int = 0
 ## Maximum ward (from config).
 var ward_cap: int = 0
+## Multiplies musician solos and chord effects. The [Baton] raises it for one bar;
+## enemy damage, camp healing and the ward cap are not affected.
+var effect_scale: int = 1
 
 var _ground: Array[Member] = []
 var _stacked: Array[Member] = []
@@ -237,19 +240,20 @@ func _act(column: int, member: Member, is_stacked: bool, times: int) -> void:
 
 
 func _solo(def: HeroDef) -> void:
+	var power: int = def.power * effect_scale
 	match def.action:
 		HeroDef.Action.GUARD:
-			ward = mini(ward_cap, ward + def.power)
+			ward = mini(ward_cap, ward + power)
 		HeroDef.Action.STRIKE:
-			damage_dealt.emit(def.power, false)
+			damage_dealt.emit(power, false)
 		HeroDef.Action.MEND:
-			_mend_most_wounded(def.power)
+			_mend_most_wounded(power)
 		HeroDef.Action.DRAIN:
-			damage_dealt.emit(def.power, true)
+			damage_dealt.emit(power, true)
 		HeroDef.Action.PLUCK:
-			weakest_damage_dealt.emit(def.power)
+			weakest_damage_dealt.emit(power)
 		HeroDef.Action.HYMN:
-			_heal_front(def.power)
+			_heal_front(power)
 		HeroDef.Action.ECHO:
 			pass  # handled by play_beat
 

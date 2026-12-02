@@ -1,7 +1,9 @@
 extends Node2D
 ## Playable demo for story-004-fights: a whole run (3 fights) on the Conductor, with
 ## the win and loss screens and one-tap restart. The camp stage shows the chord hero
-## offer (story 006), then the reorder screen (story 005).
+## offer (story 006), then the reorder screen (story 005). The Crescendo meter
+## (story 009) stays on screen across all of them. The baton (story 007) is drawn
+## between the sky and the figures, and its taps are passed to the run.
 
 const SKY: Color = Color("6C7A9C")
 const REORDER_SCENE: PackedScene = preload("res://src/ui/reorder_screen.tscn")
@@ -12,16 +14,23 @@ var _views: Node2D
 var _end_screen: EndScreen
 var _reorder: ReorderScreen
 var _reward_screen: RewardScreen
+var _crescendo: Crescendo
 
 
 func _ready() -> void:
 	var sky := ColorRect.new()
 	sky.color = SKY
 	sky.size = get_viewport_rect().size
+	# Otherwise the sky swallows every press before it can reach the baton.
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sky)
+	_run = RunState.new()
+	var baton_fx := BatonFx.new()
+	add_child(baton_fx)
+	baton_fx.bind(_run, Conductor)
+	baton_fx.tap_requested.connect(func() -> void: _run.tap_baton())
 	_views = Node2D.new()
 	add_child(_views)
-	_run = RunState.new()
 	_run.run_started.connect(_on_run_started)
 	_run.stage_changed.connect(_on_stage_changed)
 	_end_screen = EndScreen.new()
@@ -33,6 +42,11 @@ func _ready() -> void:
 	_reward_screen = RewardScreen.new()
 	add_child(_reward_screen)
 	_reward_screen.pick_requested.connect(_on_pick_requested)
+	_crescendo = Crescendo.new(Conductor)
+	add_child(_crescendo)
+	var meter := CrescendoMeter.new()
+	add_child(meter)
+	meter.bind(_crescendo)
 	_run.connect_to(Conductor)
 	_restart()
 
@@ -46,6 +60,7 @@ func _on_run_started(line: Line, table: HarmonyTable) -> void:
 	for child in _views.get_children():
 		child.queue_free()
 	_reorder.bind(line, table)
+	_crescendo.start_run(table)
 	var line_view := LineView.new()
 	_views.add_child(line_view)
 	line_view.bind(line, table, Conductor.get_beat_length())

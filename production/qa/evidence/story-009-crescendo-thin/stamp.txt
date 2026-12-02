@@ -1,0 +1,6 @@
+Reviewed-Content-Hash: src/core/crescendo.gd 5055da3c0a01dc3be92016d35f5fa18c5203ce4f
+Reviewed-Content-Hash: src/ui/crescendo_meter.gd f051c40d6d7a921b62a81c1b0c52775238ac6b12
+Reviewed-Content-Hash: src/core/conductor.gd c1aff55b233e91ad49123222ef04fc800b096126
+Reviewed-Content-Hash: src/ui/run_demo.gd cb56d4d68d30cf0d330c3694fd70410c737b9c18
+Reviewed-Content-Hash: data/config.json aec880b323f96420da29fec8d803d594b51a67cc
+Reviewed-Content-Hash: data/config-notes.md 1e60a04cc8480a91be0a0a12539f43c0d6b4ceab

@@ -1,0 +1,8 @@
+Reviewed-Content-Hash: src/core/baton.gd c9a9f93d219b9c477dbac555237ce840c4eb4d93
+Reviewed-Content-Hash: src/ui/baton_fx.gd a1e367750d6b331dd279173253463abec011ec8f
+Reviewed-Content-Hash: src/core/line.gd 6f5678a6f39e8032fbf9189f7576ac5ddbd0aa28
+Reviewed-Content-Hash: src/core/harmony_table.gd fbca13cc7736ecc86946464918313756b5e636b7
+Reviewed-Content-Hash: src/core/run_state.gd 51dfd52e8a5cf2551e78c8cad0d8195f8d202d4c
+Reviewed-Content-Hash: src/core/note_player.gd 0f3be56e529aa73ad9a0e397ea6a4e0ed22d986b
+Reviewed-Content-Hash: src/ui/run_demo.gd cb56d4d68d30cf0d330c3694fd70410c737b9c18
+Reviewed-Content-Hash: data/config.json aec880b323f96420da29fec8d803d594b51a67cc

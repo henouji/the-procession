@@ -40,7 +40,49 @@
 	"notes": {
 		"note_seconds": 0.4,
 		"note_amplitude": 0.3,
-		"voices": 8
+		"voices": 16,
+		"amplified_freq_ratio": 2.0
+	},
+	"baton": {
+		"chords_to_charge": 3,
+		"multiplier": 2
+	},
+	"baton_view": {
+		"x": 640,
+		"y": 560,
+		"length": 100,
+		"grip_width": 12,
+		"tip_width": 6,
+		"keyline_px": 3,
+		"colour": "FFF6E8",
+		"halo_alpha": 0.45,
+		"halo_px": 8,
+		"fired_halo_px": 14,
+		"ghost_alpha": 0.25,
+		"rest_deg": 45,
+		"raised_deg": 75,
+		"landed_deg": 20,
+		"flick_beats": 0.2,
+		"land_beats": 0.35,
+		"dim_alpha": 0.35,
+		"dim_ease_beats": 0.5,
+		"pip_w": 26,
+		"pip_h": 8,
+		"pip_gap": 10,
+		"pip_y": 608,
+		"pip_fill": "B08D45",
+		"label_y": 646,
+		"label_w": 400,
+		"label_size": 20,
+		"amplified_label_size": 28,
+		"text_colour": "D8CFBF",
+		"text_outline_px": 6,
+		"text": {
+			"charging": "Chords %d / %d",
+			"ready": "Tap to double a bar",
+			"queued": "Next bar",
+			"amplified": "x%d"
+		}
 	},
 	"line_view": {
 		"first_column_x": 250,
@@ -274,5 +316,32 @@
 		"title_size": 56,
 		"subtitle_size": 24,
 		"gap_px": 24
+	},
+	"crescendo": {
+		"gain_per_chord": 1,
+		"threshold": 12,
+		"fade_beats": 4,
+		"layer_notes_hz": [
+			220.0,
+			329.63,
+			261.63,
+			329.63
+		],
+		"layer_amplitude": 0.12,
+		"layer_attack_seconds": 0.02,
+		"margin_right_px": 16,
+		"margin_top_px": 16,
+		"width_px": 140,
+		"bar_h_px": 12,
+		"pad_px": 8,
+		"font_size": 18,
+		"outline_px": 1,
+		"plate": "121014",
+		"plate_alpha": 0.88,
+		"text_colour": "D8CFBF",
+		"fill_colour": "D8CFBF",
+		"text": {
+			"label": "Crescendo"
+		}
 	}
 }

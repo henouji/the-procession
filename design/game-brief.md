@@ -40,7 +40,7 @@ Fight 2 is the first real trouble: the starting order loses unless the player re
 - [x] The line: 4 columns, one musician per beat, plus a stacked chord hero
 - [x] Harmony table: 3+ chord pairs with icon, sound, light band and a popup naming the pair
 - [x] Fights: 2 enemy types, 3 fights, win/lose, one-tap restart
-- [ ] Baton tap snapping to the next downbeat
+- [x] Baton tap snapping to the next downbeat
 - [x] Reorder between fights, and a pick-1-of-2 chord hero reward
 - [ ] Web and Windows builds
 

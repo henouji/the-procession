@@ -110,14 +110,16 @@ func _try(hero: HeroDef, column: int, is_stacked: bool, other_column: int,
 	var pair: HarmonyPair = find_pair(hero.id, other.id)
 	if pair == null:
 		return
+	# Read once: a killing blow ends the fight, which resets the line's scale.
+	var scale: int = _line.effect_scale
 	if pair.damage > 0:
-		_line.deal_damage(pair.damage, pair.damage_to_all)
+		_line.deal_damage(pair.damage * scale, pair.damage_to_all)
 	if pair.ward > 0:
-		_line.add_ward(pair.ward)
+		_line.add_ward(pair.ward * scale)
 	if pair.heal_all > 0:
-		_line.heal_all(pair.heal_all)
+		_line.heal_all(pair.heal_all * scale)
 	if pair.stall_beats > 0:
-		_line.stall_enemies(pair.stall_beats)
+		_line.stall_enemies(pair.stall_beats * scale)
 	chord_fired.emit(pair, other_column, other_stacked, column, is_stacked)
 
 

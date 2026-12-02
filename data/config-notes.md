@@ -3,6 +3,10 @@
 - `conductor.bpm`: beats per minute of the base loop and the beat clock (120).
 - `conductor.beats_per_bar`: beats in one bar; the base loop is exactly one bar long (4).
 - `conductor.visual_offset_ms`: milliseconds subtracted from the audio position to compensate output latency; positive delays beats (default 0).
+- `conductor.max_mix_age_ms`: most milliseconds since the last audio mix that the beat clock will count; stops beats running ahead while a browser mixes nothing (100).
+- `start_screen.fill_alpha`: opacity of the Ink veil over the first fight before the first tap (0.6).
+- `start_screen.font_size`: size of the start words, in the display serif (48).
+- `start_screen.text`: words on the start screen.
 - `line.ward_cap`: maximum ward the line can hold; Guard cannot raise it above this (20).
 
 # data/heroes/*.tres notes

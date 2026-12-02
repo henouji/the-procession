@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.11.2.261114 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 9060 XT
+
+QUIET start screen: beats_during=0 moved=0.000 paused=true pos=0.012 layer_db=-80.0
+FIGHT 1: first=bar 0 beat 0, beats=22, out_of_sequence=0, result_stage_beats=4, ends in stage 2
+QUIET loss camp 1: beats_during=0 moved=0.000 paused=true pos=0.519 layer_db=-80.0
+PICK offer_left=0 reorder_visible=true
+CONTINUE paused=false pos=0.163 layer_db=-80.0
+FIGHT 2: first=bar 0 beat 0, beats=28, out_of_sequence=0, result_stage_beats=0, ends in stage 4
+QUIET loss end screen (stage 4): beats_during=0 moved=0.000 paused=true pos=1.520 layer_db=-80.0
+RESTART paused=false pos=0.006 layer_db=-80.0 stage=0
+EARLY FIGHT paused=false pos=0.911 layer_db=-80.0
+FIGHT 1: first=bar 0 beat 0, beats=22, out_of_sequence=0, result_stage_beats=4, ends in stage 2
+QUIET win camp 1: beats_during=0 moved=0.000 paused=true pos=0.519 layer_db=-80.0
+PICK offer_left=0 reorder_visible=true
+TAP SWAP column 0: Bell-ringer -> Hornist
+QUIET chord book: beats_during=0 moved=0.000 paused=true pos=0.519 layer_db=-80.0
+CONTINUE paused=false pos=0.226 layer_db=-80.0
+FIGHT 2: first=bar 0 beat 0, beats=72, out_of_sequence=0, result_stage_beats=4, ends in stage 2
+QUIET win camp 2: beats_during=0 moved=0.000 paused=true pos=1.521 layer_db=0.0
+PICK offer_left=0 reorder_visible=true
+CONTINUE paused=false pos=0.261 layer_db=0.0
+FIGHT 3: first=bar 0 beat 0, beats=70, out_of_sequence=0, result_stage_beats=4, ends in stage 3
+QUIET win end screen (stage 3): beats_during=0 moved=0.000 paused=true pos=0.522 layer_db=0.0
+RESTART after win: first=[[0, 0, 0]] beats=4 paused=false pos=1.974 layer_db=-80.0
+WARNING: 42 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 23 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,126 @@
+extends SceneTree
+## Story 015: plays a losing and a winning run in real time and logs the beat clock.
+
+const OUT := "res://production/qa/evidence/story-015-beat-pause-between-fights/"
+const FIGHT := 0
+const CAMP := 2
+const WON := 3
+const LOST := 4
+
+var conductor: Node
+var demo: Node
+var run
+var beats: Array = []  # [bar, beat_index, stage after the beat]
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+func _shot(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(OUT + file)
+
+func _clock() -> String:
+	return "paused=%s pos=%.3f layer_db=%.1f" % [conductor._player.stream_paused,
+			conductor._player.get_playback_position(), conductor._music.get_sync_stream_volume(1)]
+
+func _quiet(label: String, seconds: float) -> void:
+	await _wait(0.2)
+	var count := beats.size()
+	var pos: float = conductor._player.get_playback_position()
+	await _wait(seconds)
+	print("QUIET %s: beats_during=%d moved=%.3f %s" % [label, beats.size() - count,
+			conductor._player.get_playback_position() - pos, _clock()])
+
+func _click(at: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = at
+		event.global_position = at
+		root.push_input(event, true)
+		await process_frame
+
+## Waits until the stage leaves FIGHT/RESULT, then reports the fight's beats.
+func _fight(from: int) -> void:
+	while run.stage < CAMP:
+		await process_frame
+	var seq: Array = beats.slice(from)
+	var gaps := 0
+	for i in seq.size():
+		if seq[i][0] * 4 + seq[i][1] != i:
+			gaps += 1
+	var result_beats := seq.filter(func(b): return b[2] == 1).size()
+	print("FIGHT %d: first=bar %d beat %d, beats=%d, out_of_sequence=%d, result_stage_beats=%d, ends in stage %d" % [
+			run.fight_index + 1, seq[0][0], seq[0][1], seq.size(), gaps, result_beats, run.stage])
+
+func _play(order: Array, label: String, first_from: int) -> void:
+	var from := first_from
+	var camp := 0
+	while true:
+		await _wait(1.0)
+		if camp == 0 and label == "win":
+			print("EARLY FIGHT %s" % _clock())
+			await _shot("02-fight.png")
+		await _fight(from)
+		if run.stage != CAMP:
+			break
+		camp += 1
+		await _quiet("%s camp %d" % [label, camp], 3.0)
+		if not run.reward.offer.is_empty():
+			if label == "win" and camp == 1:
+				await _shot("03-offer.png")
+			demo._on_pick_requested(0)
+			print("PICK offer_left=%d reorder_visible=%s" % [run.reward.offer.size(), demo._reorder.visible])
+		if camp == 1:
+			if label == "win":
+				var before: String = run.line.get_ground(0).display_name
+				await _click(Vector2(340, 450))
+				await _click(Vector2(540, 450))
+				print("TAP SWAP column 0: %s -> %s" % [before, run.line.get_ground(0).display_name])
+				await _click(Vector2(340, 450))
+				await _click(Vector2(540, 450))
+				demo._reorder.chord_book_requested.emit()
+				await _wait(0.5)
+				await _shot("04-chord-book.png")
+				await _quiet("chord book", 1.0)
+				for child in demo.get_children():
+					if child is ChordBook:
+						child.visible = false
+			for i in 3:
+				run.line.swap_slots(i, false, order[i], false)
+			await _shot("05-%s-camp.png" % label)
+		from = beats.size()
+		demo._reorder.continue_requested.emit()
+		await _wait(0.3)
+		print("CONTINUE %s" % _clock())
+	await _quiet("%s end screen (stage %d)" % [label, run.stage], 3.0)
+	await _shot("06-%s-end.png" % label)
+
+func _go() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
+	conductor = root.get_node("Conductor")
+	demo = (load("res://src/ui/run_demo.tscn") as PackedScene).instantiate()
+	root.add_child(demo)
+	run = demo._run
+	conductor.beat_hit.connect(func(bar: int, beat: int, _down: bool) -> void:
+			beats.append([bar, beat, run.stage]))
+	await _quiet("start screen", 2.0)
+	await _shot("01-start.png")
+	var from := beats.size()
+	var button: Button = root.find_children("*", "Button", true, false).filter(
+			func(b): return b.text == "Tap to begin")[0]
+	button.pressed.emit()
+	await _play([0, 1, 2], "loss", from)
+	from = beats.size()
+	demo._end_screen.restart_requested.emit()
+	print("RESTART %s stage=%d" % [_clock(), run.stage])
+	await _play([0, 3, 2], "win", from)
+	from = beats.size()
+	demo._end_screen.restart_requested.emit()
+	await _wait(2.0)
+	print("RESTART after win: first=%s beats=%d %s" % [beats.slice(from).slice(0, 1), beats.size() - from, _clock()])
+	quit()

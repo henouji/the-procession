@@ -2,7 +2,13 @@
 	"conductor": {
 		"bpm": 120,
 		"beats_per_bar": 4,
-		"visual_offset_ms": 0
+		"visual_offset_ms": 0,
+		"max_mix_age_ms": 100
+	},
+	"start_screen": {
+		"fill_alpha": 0.6,
+		"font_size": 48,
+		"text": "Tap to begin"
 	},
 	"line": {
 		"ward_cap": 20

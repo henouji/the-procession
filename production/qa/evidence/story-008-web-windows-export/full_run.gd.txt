@@ -1,0 +1,42 @@
+extends SceneTree
+## Drives the exported pack through whole runs by stepping beats, one ground order at a time.
+func _initialize() -> void:
+	_go.call_deferred()
+
+func _go() -> void:
+	var conductor: Node = root.get_node("Conductor")
+	conductor.pause_clock()
+	var demo: Node = (load("res://src/ui/run_demo.tscn") as PackedScene).instantiate()
+	root.add_child(demo)
+	await process_frame
+	var run = demo.get("_run")
+	var best: int = -1
+	var orders: Array = []
+	for a in 4:
+		for b in 4:
+			for c in 4:
+				if a != b and a != c and b != c:
+					orders.append([a, b, c])
+	for order in orders:
+		run.restart(4)
+		var reached: int = 0
+		var beat: int = 0
+		var log: Array = []
+		while run.stage != 3 and run.stage != 4 and beat < 2000:  # 3 WON, 4 LOST
+			if run.stage == 2:  # CAMP
+				if not run.reward.offer.is_empty():
+					run.pick_reward(0)
+				if run.fight_index == 0:
+					for i in 3:
+						run.line.swap_slots(i, false, order[i], false)
+				log.append("camp after fight %d" % (run.fight_index + 1))
+				run.leave_camp()
+			run.on_beat(beat % 4)
+			beat += 1
+			reached = run.fight_index + 1
+		if reached > best or run.stage == 3:
+			best = reached
+			print("order ", order, " reached fight ", reached, " stage ", run.stage, " beats ", beat, " ", log)
+		if run.stage == 3:
+			break
+	quit()

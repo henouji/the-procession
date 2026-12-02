@@ -16,7 +16,7 @@
 | 005 | Reorder between fights | UI | Complete | N/A |
 | 006 | Chord hero reward | Integration | Complete | N/A |
 | 007 | Baton tap | Visual/Feel | Complete | N/A |
-| 008 | Web and Windows export | Config/Data | Ready | N/A |
+| 008 | Web and Windows export | Config/Data | Complete | N/A |
 | 009 | Crescendo, thin | Integration | Complete | N/A |
 | 010 | Chord Book, thin | UI | Complete | N/A |
 | 011 | Crescendo, built out | Integration | Ready | N/A |

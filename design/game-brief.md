@@ -42,7 +42,7 @@ Fight 2 is the first real trouble: the starting order loses unless the player re
 - [x] Fights: 2 enemy types, 3 fights, win/lose, one-tap restart
 - [x] Baton tap snapping to the next downbeat
 - [x] Reorder between fights, and a pick-1-of-2 chord hero reward
-- [ ] Web and Windows builds
+- [x] Web and Windows builds
 
 ## Your systems
 - Conductor · in the slice

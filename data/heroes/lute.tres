@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HeroDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/hero_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "lute"
+display_name = "Lutenist"
+action = 4
+power = 5
+max_hp = 16
+shape = 2
+color = Color(0.2941, 0.8902, 0.4157, 1)
+freq = 293.66

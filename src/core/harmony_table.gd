@@ -56,6 +56,28 @@ func pair_count() -> int:
 	return _pairs.size()
 
 
+## Every chord the line's CURRENT order would fire in one bar, in play order, without
+## playing a beat. Each entry is a Dictionary with [code]pair[/code] (HarmonyPair),
+## [code]first_column[/code], [code]first_stacked[/code], [code]second_column[/code],
+## [code]second_stacked[/code]. Uses the same adjacency as firing: the second musician
+## to play (column by column, ground then stacked) pairs with the previous column's
+## ground and stacked, and a stacked hero also with its own column's ground.
+## Example: [code]for chord in table.preview_chords(): print(chord["pair"].display_name)[/code]
+func preview_chords() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for column in _line.column_count():
+		for stacked in [false, true]:
+			var hero: HeroDef = _line.get_stacked(column) if stacked else _line.get_ground(column)
+			if hero == null:
+				continue
+			if stacked:
+				_preview_try(found, hero, column, true, column, false)
+			if column > 0:
+				_preview_try(found, hero, column, stacked, column - 1, false)
+				_preview_try(found, hero, column, stacked, column - 1, true)
+	return found
+
+
 ## Builds the first fight's line (ids from config, back to front) with exactly one
 ## chord pair adjacent. [param columns] is the beats per bar.
 static func build_first_fight_line(columns: int) -> Line:
@@ -94,7 +116,20 @@ func _try(hero: HeroDef, column: int, is_stacked: bool, other_column: int,
 		_line.add_ward(pair.ward)
 	if pair.heal_all > 0:
 		_line.heal_all(pair.heal_all)
+	if pair.stall_beats > 0:
+		_line.stall_enemies(pair.stall_beats)
 	chord_fired.emit(pair, other_column, other_stacked, column, is_stacked)
+
+
+func _preview_try(found: Array[Dictionary], hero: HeroDef, column: int, is_stacked: bool,
+		other_column: int, other_stacked: bool) -> void:
+	var other: HeroDef = _line.get_stacked(other_column) if other_stacked 			else _line.get_ground(other_column)
+	if other == null:
+		return
+	var pair: HarmonyPair = find_pair(hero.id, other.id)
+	if pair != null:
+		found.append({"pair": pair, "first_column": other_column, "first_stacked": other_stacked,
+				"second_column": column, "second_stacked": is_stacked})
 
 
 func _key(id_a: String, id_b: String) -> String:

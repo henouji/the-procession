@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HeroDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/hero_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "flute"
+display_name = "Flutist"
+action = 5
+power = 0
+max_hp = 14
+shape = 5
+color = Color(0.6471, 0.9412, 0.2353, 1)
+freq = 783.99

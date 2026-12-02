@@ -23,6 +23,10 @@ signal hero_acted(column: int, hero: HeroDef)
 signal musician_played(column: int, hero: HeroDef, is_stacked: bool)
 ## A Strike or Drain landed. The fight applies it: [param to_all] false means the front enemy.
 signal damage_dealt(amount: int, to_all: bool)
+## A Pluck landed. The fight applies it to the weakest enemy.
+signal weakest_damage_dealt(amount: int)
+## Every enemy's next attack must come [param beats] later. The fight applies it.
+signal stall_dealt(beats: int)
 ## A ground musician fell; its column is now a rest or the stacked hero steps down.
 signal musician_fell(column: int, hero: HeroDef)
 ## The stacked hero took the place of a fallen ground musician.
@@ -40,6 +44,7 @@ var ward_cap: int = 0
 var _ground: Array[Member] = []
 var _stacked: Array[Member] = []
 var _has_fallen: bool = false
+var _echo_pending: bool = false
 
 
 ## A living musician in the line.
@@ -91,6 +96,11 @@ func get_ground_hp(column: int) -> int:
 	return _ground[column].hp if _ground[column] != null else 0
 
 
+## Current hit points of the stacked hero at [param column]; 0 when there is none.
+func get_stacked_hp(column: int) -> int:
+	return _stacked[column].hp if _stacked[column] != null else 0
+
+
 ## True when [param column] is a silent rest.
 func is_rest(column: int) -> bool:
 	return _ground[column] == null
@@ -101,15 +111,63 @@ func is_defeated() -> bool:
 	return _has_fallen
 
 
+## Reorder command (story 005): swaps whatever occupies slot ([param column_a],
+## [param stacked_a]) with slot ([param column_b], [param stacked_b]). Either slot
+## may be empty, which moves the musician instead. Members keep their HP.
+## Rules: ground<->ground, ground<->stacked and stacked<->stacked all swap;
+## a stacked hero moved to an empty stacked slot leaves its old slot empty.
+## A stacked hero never stays over a rest: any column left with a stacked hero and
+## no ground musician has that hero step down to the ground (no event is emitted).
+## Returns false (and changes nothing) when both slots are the same, out of range,
+## or both empty. Example: [code]line.swap_slots(0, false, 2, true)[/code]
+func swap_slots(column_a: int, stacked_a: bool, column_b: int, stacked_b: bool) -> bool:
+	if column_a < 0 or column_b < 0 or column_a >= _ground.size() or column_b >= _ground.size():
+		return false
+	if column_a == column_b and stacked_a == stacked_b:
+		return false
+	var row_a: Array[Member] = _stacked if stacked_a else _ground
+	var row_b: Array[Member] = _stacked if stacked_b else _ground
+	if row_a[column_a] == null and row_b[column_b] == null:
+		return false
+	var held: Member = row_a[column_a]
+	row_a[column_a] = row_b[column_b]
+	row_b[column_b] = held
+	for column in [column_a, column_b]:
+		if _ground[column] == null and _stacked[column] != null:
+			_ground[column] = _stacked[column]
+			_stacked[column] = null
+	return true
+
+
 ## Plays the column for [param beat_index]: the ground musician then the stacked
-## hero act. A rest is silent.
+## hero act. A rest is silent. After a column holding an Echo musician, the next
+## column performs its solos twice; the signals still fire once per musician, so a
+## chord does not fire again. Example: [code]line.play_beat(0)[/code]
 func play_beat(beat_index: int) -> void:
 	if _has_fallen:
 		return
+	# Echo never carries across a rest or into the next bar.
+	if beat_index == 0 or _ground[beat_index] == null:
+		clear_echo()
+	var times: int = 2 if _echo_pending else 1
+	clear_echo()
 	var members: Array[Member] = [_ground[beat_index], _stacked[beat_index]]
 	for i in members.size():
 		if members[i] != null:
-			_act(beat_index, members[i], i == 1)
+			_act(beat_index, members[i], i == 1, times)
+			if members[i].def.action == HeroDef.Action.ECHO:
+				_echo_pending = true
+
+
+## Drops a pending Echo. A new fight calls this. Example: [code]line.clear_echo()[/code]
+func clear_echo() -> void:
+	_echo_pending = false
+
+
+## Emits [signal stall_dealt]: enemies attack [param beats] later.
+## Example: [code]line.stall_enemies(1)[/code]
+func stall_enemies(beats: int) -> void:
+	stall_dealt.emit(beats)
 
 
 ## Plays a column on every [signal Conductor.beat_hit]. [param conductor] is the
@@ -170,8 +228,15 @@ func deal_damage(amount: int, to_all: bool) -> void:
 	damage_dealt.emit(amount, to_all)
 
 
-func _act(column: int, member: Member, is_stacked: bool) -> void:
+func _act(column: int, member: Member, is_stacked: bool, times: int) -> void:
 	var def: HeroDef = member.def
+	for _i in times:
+		_solo(def)
+	musician_played.emit(column, def, is_stacked)
+	hero_acted.emit(column, def)
+
+
+func _solo(def: HeroDef) -> void:
 	match def.action:
 		HeroDef.Action.GUARD:
 			ward = mini(ward_cap, ward + def.power)
@@ -181,8 +246,19 @@ func _act(column: int, member: Member, is_stacked: bool) -> void:
 			_mend_most_wounded(def.power)
 		HeroDef.Action.DRAIN:
 			damage_dealt.emit(def.power, true)
-	musician_played.emit(column, def, is_stacked)
-	hero_acted.emit(column, def)
+		HeroDef.Action.PLUCK:
+			weakest_damage_dealt.emit(def.power)
+		HeroDef.Action.HYMN:
+			_heal_front(def.power)
+		HeroDef.Action.ECHO:
+			pass  # handled by play_beat
+
+
+func _heal_front(amount: int) -> void:
+	var column: int = _front_column()
+	if column != -1:
+		var member: Member = _ground[column]
+		member.hp = mini(member.def.max_hp, member.hp + amount)
 
 
 func _mend_most_wounded(amount: int) -> void:

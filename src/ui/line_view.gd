@@ -172,10 +172,10 @@ func _draw_note(hero: HeroDef, column: int, stacked: bool) -> void:
 	var flash: float = _flash_amount(slot)
 	var halo: Color = hero.color
 	halo.a = HALO_ALPHA + (1.0 - HALO_ALPHA) * flash
-	draw_colored_polygon(NoteGlyph.polygon(hero.shape, centre,
-			radius * float(_view["note_halo_scale"]) * (1.0 + 0.5 * flash)), halo)
-	draw_colored_polygon(NoteGlyph.polygon(hero.shape, centre,
-			radius + float(_view["keyline_px"])), INK)
+	draw_colored_polygon(NoteGlyph.grown(hero.shape, centre, radius,
+			radius * (float(_view["note_halo_scale"]) * (1.0 + 0.5 * flash) - 1.0)), halo)
+	draw_colored_polygon(NoteGlyph.grown(hero.shape, centre, radius,
+			float(_view["keyline_px"])), INK)
 	draw_colored_polygon(NoteGlyph.polygon(hero.shape, centre, radius), NOTE_CORE)
 
 

@@ -7,8 +7,12 @@ extends Resource
 ## What a musician does when its column plays.
 ## GUARD adds [member power] ward; STRIKE hits the front enemy for [member power];
 ## MEND heals the most wounded living musician by [member power];
-## DRAIN hits every enemy for [member power].
-enum Action { GUARD, STRIKE, MEND, DRAIN }
+## DRAIN hits every enemy for [member power];
+## PLUCK hits the weakest enemy (lowest HP) for [member power];
+## ECHO makes the next column perform its solos twice (never across a rest or a bar);
+## HYMN heals the front ground musician by [member power].
+## Append new actions at the end: .tres files store the number.
+enum Action { GUARD, STRIKE, MEND, DRAIN, PLUCK, ECHO, HYMN }
 
 ## Stable identifier, e.g. "drummer".
 @export var id: String = ""
@@ -23,8 +27,8 @@ enum Action { GUARD, STRIKE, MEND, DRAIN }
 ## Pitch of this musician's note in Hz.
 @export var freq: float = 440.0
 ## Note glyph shapes (art bible section 4: shape is the primary cue, hue second).
-## DIAMOND is reserved for a future fifth musician (Jade) but can be drawn.
-enum GlyphShape { CIRCLE, TRIANGLE, DIAMOND, CROSS, HEART }
+## CRESCENT and STAR are the art bible's 6th and 7th glyphs.
+enum GlyphShape { CIRCLE, TRIANGLE, DIAMOND, CROSS, HEART, CRESCENT, STAR }
 
 ## Shape of this musician's note, in the line and in chord popups.
 @export var shape: GlyphShape = GlyphShape.CIRCLE

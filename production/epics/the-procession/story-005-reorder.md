@@ -1,13 +1,13 @@
 # Story 005: Reorder between fights
 
 > **Epic**: The Procession
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Build step**: core
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**: 2026-12-02
 
 ## Context
 
@@ -55,6 +55,11 @@ Look follows `design/art/art-bible.md`. A single swap flipping a fight from loss
 
 - src/ui/reorder_screen.gd
 - src/ui/reorder_screen.tscn
+- src/ui/run_demo.gd
+- src/core/line.gd
+- src/core/harmony_table.gd
+- data/config.json
+- data/config-notes.md
 
 ---
 
@@ -77,3 +82,18 @@ Look follows `design/art/art-bible.md`. A single swap flipping a fight from loss
 
 - Depends on: `production/epics/the-procession/story-004-fights.md`
 - Unlocks: `story-006-chord-hero-reward.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-02
+**Criteria**: 6/6 passing (none deferred)
+**Deviations**: Advisory — fractional figure-drawing literals in `src/ui/reorder_screen.gd:317-323` (copied from LineView); loose type declarations (`line.gd:130`, `harmony_table.gd:69` and `:124`, `reorder_screen.gd:113-114`, `run_demo.gd:42`); no keyboard/gamepad control of slots; touch relies on Godot's default touch-to-mouse setting, not verified on a device; layout assumes a 1280x720 window (project sets none). `line.gd`, `harmony_table.gd`, `config.json`, `config-notes.md` were touched beyond the original Files list and are now listed.
+**Test Evidence**: waived at qa.level minimal; screenshots retained in `production/qa/evidence/story-005-reorder/`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- `Line.swap_slots`: a swap into an empty slot moves the musician; a stacked hero left above a Rest steps down (`src/core/line.gd`) · kept 2026-12-02
+- Camp look: opaque sky background, thick Brass selection border, text 18-36 px (`data/config.json` "reorder") · kept 2026-12-02; a later story will bring it in line with the art bible
+- On-screen wording (`data/config.json` "reorder.text") · kept 2026-12-02
+- Input: 12 px drag threshold, tap-same deselects, tap-empty clears; 1280x720 layout; no keyboard/gamepad on slots (`data/config.json` "reorder") · kept 2026-12-02

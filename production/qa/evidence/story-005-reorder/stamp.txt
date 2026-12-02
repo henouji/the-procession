@@ -1,0 +1,7 @@
+Reviewed-Content-Hash: src/ui/reorder_screen.gd adb3fa520a9f212fd3d079ea6da783c312959292
+Reviewed-Content-Hash: src/ui/reorder_screen.tscn e0004d792c616bb4c69be22d772e59f7f2985210
+Reviewed-Content-Hash: src/ui/run_demo.gd d36018ee85f93e64e25dd83cc67bf673e37cdfad
+Reviewed-Content-Hash: src/core/line.gd 7765ac2996a2b4001138c0353b018c0dbdb22b8d
+Reviewed-Content-Hash: src/core/harmony_table.gd 95320eda3a0dab9a0e0b02f91151fd44caa1b06b
+Reviewed-Content-Hash: data/config.json c320d17fb383f43ea15004b769b4e58140a1b1a9
+Reviewed-Content-Hash: data/config-notes.md a0b4592a4cff3199ae88388da64013bd78524300

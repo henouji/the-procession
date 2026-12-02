@@ -11,9 +11,16 @@
 		"pairs": [
 			"res://data/harmonies/thunder.tres",
 			"res://data/harmonies/requiem_ward.tres",
-			"res://data/harmonies/dirge.tres"
+			"res://data/harmonies/dirge.tres",
+			"res://data/harmonies/anthem.tres",
+			"res://data/harmonies/lullaby.tres"
 		],
-		"first_fight_line": ["bell", "horn", "viol", "drummer"],
+		"first_fight_line": [
+			"bell",
+			"horn",
+			"viol",
+			"drummer"
+		],
 		"band_hold_beats": 1.0,
 		"band_fade_beats": 0.5,
 		"band_width_px": 14,
@@ -45,5 +52,227 @@
 		"note_size": 16,
 		"note_halo_scale": 1.9,
 		"keyline_px": 3
+	},
+	"run": {
+		"enemy_path": "res://data/enemies/%s.tres",
+		"camp_heal": 999,
+		"result_beats": 4,
+		"fights": [
+			{
+				"name": "A swarm of Wisps",
+				"enemies": [
+					"wisp",
+					"wisp",
+					"wisp"
+				],
+				"hp_mult": 1.0,
+				"dmg_mult": 1.0
+			},
+			{
+				"name": "The Brute",
+				"enemies": [
+					"brute"
+				],
+				"hp_mult": 1.35,
+				"dmg_mult": 1.15
+			},
+			{
+				"name": "The Brute and its Wisps",
+				"enemies": [
+					"brute",
+					"wisp",
+					"wisp"
+				],
+				"hp_mult": 1.6,
+				"dmg_mult": 1.25
+			}
+		],
+		"text": {
+			"fight_title": "Fight %d / %d  -  %s",
+			"ward": "Ward %d",
+			"result": "Fight cleared",
+			"camp_title": "Camp",
+			"camp_continue": "Continue",
+			"win_title": "The road is clear",
+			"win_subtitle": "The procession marches on",
+			"lose_title": "The music falls silent",
+			"lose_subtitle": "The whole band has fallen",
+			"restart": "March again"
+		}
+	},
+	"reorder": {
+		"fill": "6C7A9C",
+		"plate": "121014",
+		"plate_alpha": 0.88,
+		"text_colour": "D8CFBF",
+		"label_colour": "121014",
+		"select_colour": "B08D45",
+		"select_px": 5,
+		"slot_outline": "121014",
+		"slot_outline_alpha": 0.35,
+		"slot_outline_px": 2,
+		"hover_alpha": 0.8,
+		"first_column_x": 340,
+		"column_spacing": 200,
+		"ground_y": 500,
+		"stacked_rise": 220,
+		"figure_width": 56,
+		"figure_height": 110,
+		"note_size": 16,
+		"note_halo_scale": 1.9,
+		"keyline_px": 3,
+		"slot_w": 150,
+		"slot_top_pad": 20,
+		"slot_bottom_pad": 56,
+		"drag_threshold_px": 12,
+		"drag_alpha": 0.8,
+		"name_size": 20,
+		"hp_size": 18,
+		"label_gap_px": 22,
+		"title_size": 36,
+		"hint_size": 20,
+		"chord_size": 22,
+		"title_y": 24,
+		"hint_y": 76,
+		"chord_plate_y": 590,
+		"chord_plate_h": 130,
+		"chord_x": 60,
+		"chord_line_gap_px": 6,
+		"button_w": 220,
+		"button_h": 72,
+		"button_font_size": 26,
+		"margin_px": 40,
+		"chord_rows": 3,
+		"chord_column_w": 420,
+		"text": {
+			"hint": "Drag a musician, or tap two to swap them. Stack a hero above a musician.",
+			"chords_header": "Chords this order will play",
+			"chord_line": "%s: %s + %s",
+			"no_chords": "No chords in this order",
+			"rest": "Rest",
+			"hp": "HP %d/%d"
+		}
+	},
+	"reward": {
+		"seed": 1,
+		"offer_size": 2,
+		"pool": [
+			"res://data/heroes/lute.tres",
+			"res://data/heroes/flute.tres",
+			"res://data/heroes/cantor.tres"
+		],
+		"plate": "121014",
+		"plate_alpha": 0.88,
+		"text_colour": "D8CFBF",
+		"select_colour": "B08D45",
+		"card_outline_alpha": 0.35,
+		"card_outline_px": 2,
+		"hover_px": 3,
+		"select_px": 6,
+		"card_w": 440,
+		"card_h": 450,
+		"card_gap_px": 40,
+		"card_pad_px": 24,
+		"section_gap_px": 24,
+		"line_gap_px": 6,
+		"header_pad_px": 16,
+		"glyph_size": 22,
+		"glyph_halo_scale": 1.9,
+		"keyline_px": 3,
+		"title_size": 36,
+		"hint_size": 20,
+		"name_size": 32,
+		"action_size": 24,
+		"body_size": 18,
+		"chord_size": 22,
+		"slide_px": 24,
+		"slide_seconds": 0.2,
+		"text": {
+			"title": "A musician asks to march",
+			"hint": "Tap one to take them. You can move them next.",
+			"chords_header": "Chords with your band",
+			"chord_line": "%s: %s + %s",
+			"no_chords": "No chords with your band yet",
+			"effect_joiner": ", ",
+			"effects": {
+				"damage": "{n} damage to the front enemy",
+				"damage_all": "{n} damage to every enemy",
+				"ward": "+{n} ward",
+				"heal_all": "heals the whole band {n}",
+				"stall": "enemy attacks come {n} beat later"
+			},
+			"actions": {
+				"guard": {
+					"name": "Guard {n}",
+					"detail": "Adds ward"
+				},
+				"strike": {
+					"name": "Strike {n}",
+					"detail": "Hits the front enemy"
+				},
+				"mend": {
+					"name": "Mend {n}",
+					"detail": "Heals the most wounded musician"
+				},
+				"drain": {
+					"name": "Drain {n}",
+					"detail": "Hits every enemy"
+				},
+				"pluck": {
+					"name": "Pluck {n}",
+					"detail": "Hits the weakest enemy"
+				},
+				"echo": {
+					"name": "Echo",
+					"detail": "The next column plays its solos twice"
+				},
+				"hymn": {
+					"name": "Hymn {n}",
+					"detail": "Heals the front musician"
+				}
+			}
+		}
+	},
+	"enemy_view": {
+		"first_x": 860,
+		"ground_y": 470,
+		"body": "121014",
+		"outline": "7A2333",
+		"eye": "D8CFBF",
+		"hurt_flash": "D8CFBF",
+		"outline_px": 2,
+		"eye_px": 4,
+		"hp_bar_h": 6,
+		"hp_bar_gap": 12,
+		"hp_bar_back": "121014",
+		"hp_bar_fill": "7A2333",
+		"hp_bar_line": "D8CFBF",
+		"band_bar_w": 56,
+		"band_bar_h": 6,
+		"band_bar_gap": 14,
+		"band_bar_fill": "D8CFBF",
+		"band_bar_back": "121014",
+		"hurt_beats": 0.5,
+		"lunge_beats": 0.5,
+		"lunge_px": 40,
+		"title_x": 40,
+		"title_y": 50,
+		"title_size": 24,
+		"ward_y": 84,
+		"ward_size": 18,
+		"text_colour": "D8CFBF",
+		"gap_px": 30,
+		"text_outline": "121014",
+		"text_outline_px": 6
+	},
+	"end_screen": {
+		"win_fill": "CC9C68",
+		"win_text": "121014",
+		"lose_fill": "1E1E24",
+		"lose_text": "D8CFBF",
+		"fill_alpha": 0.92,
+		"title_size": 56,
+		"subtitle_size": 24,
+		"gap_px": 24
 	}
 }

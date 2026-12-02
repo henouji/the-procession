@@ -19,3 +19,5 @@ extends Resource
 @export var ward: int = 0
 ## Healing given to every living musician; 0 for none.
 @export var heal_all: int = 0
+## Beats every enemy's next attack is delayed by; 0 for none.
+@export var stall_beats: int = 0

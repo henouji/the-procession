@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/enemy_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "wisp"
+display_name = "Wisp"
+max_hp = 30
+damage = 2
+period = 4
+width = 56.0
+height = 46.0

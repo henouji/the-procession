@@ -7,12 +7,15 @@
 
 # data/heroes/*.tres notes
 
-Each file is a `HeroDef` (src/data/hero_def.gd): `shape` 0 circle, 1 triangle, 2 diamond (reserved), 3 cross, 4 heart; `color` is the note hue; `action` 0 Guard, 1 Strike, 2 Mend, 3 Drain; `power` is the ward/damage/heal amount; `max_hp` is full health.
+Each file is a `HeroDef` (src/data/hero_def.gd): `shape` 0 circle, 1 triangle, 2 diamond, 3 cross, 4 heart, 5 crescent, 6 star; `color` is the note hue; `action` 0 Guard, 1 Strike, 2 Mend, 3 Drain, 4 Pluck (weakest enemy), 5 Echo (next column solos twice), 6 Hymn (heal front ground musician); `power` is the ward/damage/heal amount; `max_hp` is full health.
 
 - `drummer.tres`: Guard +4 ward, 30 HP; Rose circle.
 - `horn.tres`: Strike 6 to the front enemy, 18 HP; Amber triangle.
 - `bell.tres`: Mend 4 to the most wounded musician, 16 HP; Sky Blue cross.
 - `viol.tres`: Drain 2 to every enemy, 18 HP; Violet heart.
+- `lute.tres`: Pluck 5 to the weakest enemy, 16 HP; Jade diamond. Prototype v4 values.
+- `flute.tres`: Echo (no amount, `power` 0), 14 HP; Lime crescent. Prototype v4 HP.
+- `cantor.tres`: Hymn heals the front ground musician 2, 16 HP; Magenta star. Prototype v4 values.
 
 # harmony and chord feedback (story 003)
 
@@ -45,10 +48,59 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `thunder.tres`: drummer + horn, 14 damage to the front enemy.
 - `requiem_ward.tres`: bell + drummer, +7 ward and 1 heal to every living musician.
 - `dirge.tres`: drummer + viol, 5 damage to every enemy.
+- `anthem.tres`: cantor + horn, 6 damage to the front enemy and +4 ward. Prototype v4 values.
+- `lullaby.tres`: cantor + lute, every enemy's next attack comes 1 beat later (`stall_beats`). Prototype v4 value.
 
 # notes (story 003)
 
 - `notes.note_seconds`: length of each musician's decaying note (0.4); long enough to overlap the chord's replay.
 - `notes.note_amplitude`: peak volume of a note, 0 to 1 (0.3).
 - `notes.voices`: simultaneous note players in the pool (8).
-- `HeroDef.freq` in `data/heroes/*.tres`: note pitch in Hz; drummer 110.0, horn 329.63, bell 880.0, viol 261.63.
+- `HeroDef.freq` in `data/heroes/*.tres`: note pitch in Hz; drummer 110.0, horn 329.63, bell 880.0, viol 261.63, lute 293.66, flute 783.99, cantor 196.0.
+
+# fights and runs (story 004)
+
+- `data/enemies/*.tres`: each file is an `EnemyDef` (src/data/enemy_def.gd): `max_hp` and `damage` at fight 1 strength, `period` beats between attacks (4 = once a bar), `width`/`height` silhouette pixels.
+  - `wisp.tres`: 30 HP, 2 damage per attack, period 4, 56 x 46.
+  - `brute.tres`: 160 HP, 16 damage per attack, period 4, 150 x 110.
+- `run.enemy_path`: path template for an enemy id (`res://data/enemies/%s.tres`).
+- `run.fights`: the run, in order. Each has `name` (shown in the title), `enemies` (ids, front first), `hp_mult` and `dmg_mult` applied to every enemy in that fight (1.0/1.0, 1.35/1.15, 1.6/1.25). Enemy i first attacks after `period + i % period` beats, so a swarm does not hit at once.
+- `run.camp_heal`: HP restored to every living musician on entering camp (999 = full); ward also resets to 0. The fallen stay rests.
+- `run.result_beats`: beats the "Fight cleared" pause lasts before camp or the win screen (4).
+- `run.text.*`: every on-screen word of the fights, camp and end screens (`%d`/`%s` are filled in by the code).
+- `enemy_view.first_x`, `ground_y`, `gap_px`: screen x of the front enemy's centre, its feet y, and the gap between neighbouring enemies (860, 470, 30).
+- `enemy_view.body`, `outline`, `eye`, `hurt_flash`: hex colours of an enemy: Mourner Ink body, Bruise Crimson outline, Bone eyes and hit flash. `outline_px`, `eye_px`: line width and eye radius (2, 4).
+- `enemy_view.hp_bar_h`, `hp_bar_gap`, `hp_bar_back`, `hp_bar_fill`, `hp_bar_line`: enemy HP bar height, distance below the feet, and colours (6, 12, Ink, Crimson, Bone).
+- `enemy_view.band_bar_w`, `band_bar_h`, `band_bar_gap`, `band_bar_back`, `band_bar_fill`: the ground musicians' HP bar size, distance below their feet, colours (56, 6, 14, Ink, Bone).
+- `enemy_view.hurt_beats`, `lunge_beats`, `lunge_px`: hit flash length, attack lunge length (beats) and lunge distance (0.5, 0.5, 40).
+- `enemy_view.title_x`, `title_y`, `title_size`, `ward_y`, `ward_size`, `text_colour`, `text_outline`, `text_outline_px`: fight title and ward text position, size, colour and outline (40, 50, 24, 84, 18, Bone, Ink, 6).
+- `end_screen.win_fill`, `win_text`, `lose_fill`, `lose_text`: hex colours (win Parade Marigold with Ink text; loss Silence with Bone text). `fill_alpha`: fill opacity (0.92); `title_size`, `subtitle_size`, `gap_px`: text sizes and spacing (56, 24, 24).
+
+# reorder screen (story 005)
+
+- `reorder.fill`, `plate`, `plate_alpha`, `text_colour`, `select_colour`: hex colours and opacity: sky fill (opaque, hides the fight), Mourner Ink plates behind text (0.88), Bone text, Brass selection (6C7A9C, 121014, 0.88, D8CFBF, B08D45). `reorder.label_colour`: Ink, for the name and HP text under each musician, which sits on the sky (121014).
+- `reorder.select_px`, `slot_outline`, `slot_outline_alpha`, `slot_outline_px`, `hover_alpha`: Brass selection border width (5); empty-slot outline colour, opacity and width (Ink, 0.35, 2); outline opacity of the slot under a dragged musician (0.8).
+- `reorder.first_column_x`, `column_spacing`, `ground_y`, `stacked_rise`: screen x of column 0, gap between columns, feet y of the ground row, how much higher the stacked row stands (340, 200, 500, 220).
+- `reorder.figure_width`, `figure_height`, `note_size`, `note_halo_scale`, `keyline_px`: same meaning as the `line_view` keys (56, 110, 16, 1.9, 3).
+- `reorder.slot_w`, `slot_top_pad`, `slot_bottom_pad`: touch target of one slot: width, pixels above the note centre, pixels below the feet for the labels (150, 20, 56); targets are well over the 64 px floor.
+- `reorder.drag_threshold_px`: pointer travel before a press counts as a drag rather than a click (12). `drag_alpha`: opacity of the figure held under the pointer (0.8).
+- `reorder.name_size`, `hp_size`, `label_gap_px`: size of the name and HP lines under each musician and the gap between them (20, 18, 22).
+- `reorder.title_size`, `hint_size`, `chord_size`, `title_y`, `hint_y`: text sizes and y positions of the title, hint line and chord list (36, 20, 22, 24, 76).
+- `reorder.chord_plate_y`, `chord_plate_h`, `chord_x`, `chord_line_gap_px`: the chord list plate: top y, height, left x of text, gap between lines (590, 130, 60, 6).
+- `reorder.button_w`, `button_h`, `button_font_size`, `margin_px`: Continue button size and font, and its distance from the bottom-right corner (220, 72, 26, 40).
+- `reorder.text.*`: on-screen words of the screen (`%s`/`%d` are filled by the code). The title and Continue button reuse `run.text.camp_title` and `run.text.camp_continue`.
+- `reorder.chord_rows`, `chord_column_w`: chord lines per column of the chord plate before wrapping into the next column, and the column width (3, 420).
+
+# chord hero reward (story 006)
+
+- `reward.seed`: seed of the offer draw (1); every fresh run reseeds from it, so a run is reproducible.
+- `reward.offer_size`: heroes offered after a won fight (2).
+- `reward.pool`: HeroDef .tres paths that can be offered; add a path (and any chords in `harmony.pairs`) to add a hero. Order affects the draw.
+- `reward.plate`, `plate_alpha`, `text_colour`, `select_colour`: Mourner Ink card and header plates, their opacity (0.88), Bone text, Brass hover/focus border and chord header (121014, 0.88, D8CFBF, B08D45).
+- `reward.card_outline_alpha`, `card_outline_px`: Bone outline of a resting card (0.35, 2). `hover_px`, `select_px`: Brass border width under the mouse, and when focused or pressed (3, 6).
+- `reward.card_w`, `card_h`, `card_gap_px`, `card_pad_px`: card size (well over the 64 px touch floor), gap between cards, inner padding (440, 450, 40, 24).
+- `reward.section_gap_px`, `line_gap_px`, `header_pad_px`: gap between header and cards, between text lines on a card, header plate padding (24, 6, 16).
+- `reward.glyph_size`, `glyph_halo_scale`, `keyline_px`: radius of the note glyph on a card, halo size relative to it, Ink keyline width (22, 1.9, 3).
+- `reward.title_size`, `hint_size`, `name_size`, `action_size`, `body_size`, `chord_size`: text sizes (36, 20, 32, 24, 18, 22).
+- `reward.slide_px`, `slide_seconds`: the screen slides up this far and fades in over this time, ease-out (24, 0.2).
+- `reward.text.*`: every word of the offer. `{n}` is the amount; `chord_line` takes chord name, offered hero, band partner; `actions` is keyed by the `HeroDef.Action` name in lowercase; `effects` by chord effect, joined with `effect_joiner`.

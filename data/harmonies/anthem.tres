@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HarmonyPair" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/harmony_pair.gd" id="1_pair"]
+
+[resource]
+script = ExtResource("1_pair")
+hero_a = "cantor"
+hero_b = "horn"
+display_name = "ANTHEM"
+damage = 6
+ward = 4

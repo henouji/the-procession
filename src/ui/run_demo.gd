@@ -1,0 +1,80 @@
+extends Node2D
+## Playable demo for story-004-fights: a whole run (3 fights) on the Conductor, with
+## the win and loss screens and one-tap restart. The camp stage shows the chord hero
+## offer (story 006), then the reorder screen (story 005).
+
+const SKY: Color = Color("6C7A9C")
+const REORDER_SCENE: PackedScene = preload("res://src/ui/reorder_screen.tscn")
+
+# Held as members: RefCounted objects are freed when _ready returns otherwise.
+var _run: RunState
+var _views: Node2D
+var _end_screen: EndScreen
+var _reorder: ReorderScreen
+var _reward_screen: RewardScreen
+
+
+func _ready() -> void:
+	var sky := ColorRect.new()
+	sky.color = SKY
+	sky.size = get_viewport_rect().size
+	add_child(sky)
+	_views = Node2D.new()
+	add_child(_views)
+	_run = RunState.new()
+	_run.run_started.connect(_on_run_started)
+	_run.stage_changed.connect(_on_stage_changed)
+	_end_screen = EndScreen.new()
+	add_child(_end_screen)
+	_end_screen.restart_requested.connect(_restart)
+	_reorder = REORDER_SCENE.instantiate() as ReorderScreen
+	add_child(_reorder)
+	_reorder.continue_requested.connect(func() -> void: _run.leave_camp())
+	_reward_screen = RewardScreen.new()
+	add_child(_reward_screen)
+	_reward_screen.pick_requested.connect(_on_pick_requested)
+	_run.connect_to(Conductor)
+	_restart()
+
+
+func _restart() -> void:
+	_run.restart(Conductor.beats_per_bar)
+
+
+## Rebuilds the views for the new run's line (the old line is dropped).
+func _on_run_started(line: Line, table: HarmonyTable) -> void:
+	for child in _views.get_children():
+		child.queue_free()
+	_reorder.bind(line, table)
+	var line_view := LineView.new()
+	_views.add_child(line_view)
+	line_view.bind(line, table, Conductor.get_beat_length())
+	var enemy_view := EnemyView.new()
+	_views.add_child(enemy_view)
+	enemy_view.bind(_run, Conductor.get_beat_length())
+	var notes := NotePlayer.new()
+	_views.add_child(notes)
+	notes.bind(line, table)
+
+
+func _on_stage_changed(stage: RunState.Stage) -> void:
+	_reorder.close()
+	_reward_screen.close()
+	if stage == RunState.Stage.CAMP:
+		if _run.reward.offer.is_empty():
+			_reorder.open()
+		else:
+			_reward_screen.open(_run)
+	match stage:
+		RunState.Stage.WON:
+			_end_screen.show_end(true)
+		RunState.Stage.LOST:
+			_end_screen.show_end(false)
+		_:
+			_end_screen.hide_end()
+
+
+func _on_pick_requested(index: int) -> void:
+	if _run.pick_reward(index):
+		_reward_screen.close()
+		_reorder.open()

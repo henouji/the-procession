@@ -1,0 +1,11 @@
+Reviewed-Content-Hash: src/core/fight.gd f8d63d03bc28eb3e6debd314311a4e2928259118
+Reviewed-Content-Hash: src/core/run_state.gd adc56524ed66a472103914890ffc15352a552264
+Reviewed-Content-Hash: src/data/enemy_def.gd e3ef5646086df9fc0c9c055a641e7e2264b0c6cb
+Reviewed-Content-Hash: src/ui/end_screen.gd 5078b76d287a677be6251ff65ed9a3298494d1bb
+Reviewed-Content-Hash: src/ui/enemy_view.gd 9131bf0f406be56dc060822ae4a0af811def3d35
+Reviewed-Content-Hash: src/ui/run_demo.gd 870a46e0cdbb4a8c0c138a571bc6d60899c8671b
+Reviewed-Content-Hash: src/ui/run_demo.tscn 3261b4bf96de839e7266dc718b44f1c92e0fe5ac
+Reviewed-Content-Hash: data/enemies/wisp.tres 7667fb0c13b5ac6af267f76eb6a2c8afba63a239
+Reviewed-Content-Hash: data/enemies/brute.tres 8f71e489cfff4f7f73d434f814132db1a9f74d83
+Reviewed-Content-Hash: data/config.json dca0f1979413debfc3859ab5063f8f4760f9f08a
+Reviewed-Content-Hash: data/config-notes.md c2dbe5800a1df0d6db32a72f68db0b4bf8cb2477

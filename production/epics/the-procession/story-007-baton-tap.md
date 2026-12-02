@@ -1,13 +1,13 @@
 # Story 007: Baton tap
 
 > **Epic**: The Procession
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Build step**: core
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**:2026-12-02
 
 ## Context
 

@@ -39,9 +39,9 @@ Fight 2 is the first real trouble: the starting order loses unless the player re
 - [x] Conductor beat clock (4-beat bar, 120 BPM, driven by a looping base track)
 - [x] The line: 4 columns, one musician per beat, plus a stacked chord hero
 - [x] Harmony table: 3+ chord pairs with icon, sound, light band and a popup naming the pair
-- [ ] Fights: 2 enemy types, 3 fights, win/lose, one-tap restart
+- [x] Fights: 2 enemy types, 3 fights, win/lose, one-tap restart
 - [ ] Baton tap snapping to the next downbeat
-- [ ] Reorder between fights, and a pick-1-of-2 chord hero reward
+- [x] Reorder between fights, and a pick-1-of-2 chord hero reward
 - [ ] Web and Windows builds
 
 ## Your systems

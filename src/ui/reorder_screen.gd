@@ -8,7 +8,8 @@ extends CanvasLayer
 ## Godot's default touch-to-mouse emulation. A stacked hero is placed above a
 ## musician by moving it to that column's stacked slot.
 ## Display only: every change goes through [method Line.swap_slots]; leaving the
-## camp is requested through [signal continue_requested].
+## camp is requested through [signal continue_requested] and the Chord Book (story
+## 010) through [signal chord_book_requested].
 ##
 ## Usage:
 ## [codeblock]
@@ -21,6 +22,8 @@ extends CanvasLayer
 
 ## The player pressed Continue.
 signal continue_requested
+## The player pressed the Chord Book button.
+signal chord_book_requested
 
 const CONFIG_PATH: String = "res://data/config.json"
 
@@ -31,6 +34,7 @@ var _text: Dictionary = {}
 var _camp_text: Dictionary = {}
 var _board: Control
 var _button: Button
+var _book_button: Button
 var _chord_lines: PackedStringArray = PackedStringArray()
 ## Slot index = column * 2 + (1 if stacked), as in LineView; -1 means none.
 var _selected: int = -1
@@ -71,6 +75,14 @@ func _ready() -> void:
 	_button.offset_bottom = -margin
 	_button.pressed.connect(func() -> void: continue_requested.emit())
 	_board.add_child(_button)
+	var book: Dictionary = data["chord_book"]
+	_book_button = Button.new()
+	_book_button.text = book["text"]["open"]
+	_book_button.add_theme_font_size_override("font_size", int(book["button_font_size"]))
+	_book_button.position = Vector2(float(book["button_x"]), float(book["button_y"]))
+	_book_button.size = Vector2(float(book["button_w"]), float(book["button_h"]))
+	_book_button.pressed.connect(func() -> void: chord_book_requested.emit())
+	_board.add_child(_book_button)
 
 
 ## Shows [param line] and the chords of [param table] (the run's own objects; the
@@ -90,6 +102,12 @@ func open() -> void:
 	_refresh()
 	visible = true
 	_button.grab_focus()
+
+
+## Returns keyboard and gamepad focus to the Chord Book button, for when the book
+## closes. Example: [code]screen.focus_chord_book_button()[/code]
+func focus_chord_book_button() -> void:
+	_book_button.grab_focus()
 
 
 ## Hides the screen. Example: [code]screen.close()[/code]

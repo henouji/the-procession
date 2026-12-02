@@ -275,6 +275,35 @@
 			}
 		}
 	},
+	"chord_book": {
+		"fill": "6C7A9C",
+		"plate": "121014",
+		"plate_alpha": 0.88,
+		"blank_alpha": 0.35,
+		"text_colour": "D8CFBF",
+		"border_px": 3,
+		"corner_radius_px": 8,
+		"header_h": 88,
+		"title_size": 36,
+		"columns": 3,
+		"entry_w": 360,
+		"entry_h": 120,
+		"entry_gap_px": 24,
+		"line_gap_px": 8,
+		"name_size": 28,
+		"pair_size": 20,
+		"button_x": 16,
+		"button_y": 12,
+		"button_w": 180,
+		"button_h": 64,
+		"button_font_size": 22,
+		"text": {
+			"title": "Chord Book",
+			"open": "Chord Book",
+			"close": "Close",
+			"pair_line": "%s + %s"
+		}
+	},
 	"enemy_view": {
 		"first_x": 860,
 		"ground_y": 470,

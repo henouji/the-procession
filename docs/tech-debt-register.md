@@ -1,6 +1,6 @@
 ## Technical Debt Register
 Last updated: 2026-12-02
-Total items: 20 | Estimated total effort: S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S
+Total items: 22 | Estimated total effort: S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S + S
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -24,3 +24,5 @@ Total items: 20 | Estimated total effort: S + S + S + S + S + S + S + S + S + S 
 | TD-018 | Code Quality | A killing blow in a doubled bar resets effect_scale before NotePlayer runs, so that note lacks the higher voice — from production/epics/the-procession/story-007-baton-tap.md | src/core/note_player.gd, src/core/run_state.gd | S | Low | — | Open | 2026-12-02 | Backlog |
 | TD-019 | Code Quality | Baton tap has no keyboard or gamepad binding and no reduce-motion option, against .claude/rules/ui-code.md — from production/epics/the-procession/story-007-baton-tap.md | src/ui/baton_fx.gd | S | Med | — | Open | 2026-12-02 | Backlog |
 | TD-020 | Architecture | project.godot sets no viewport size (default 1152x648); without the 1280x720 flag the baton words clip — from production/epics/the-procession/story-007-baton-tap.md | project.godot | S | Med | — | Open | 2026-12-02 | Backlog |
+| TD-021 | Code Quality | ui_accept has no joypad button, so a gamepad cannot open the Chord Book or press Continue; add JOY_BUTTON_A to the InputMap (reorder slots are also pointer-only) — from production/epics/the-procession/story-010-chord-book-thin.md | project.godot, src/ui/reorder_screen.gd | S | Med | — | Open | 2026-12-02 | Backlog |
+| TD-022 | Code Quality | A stage change does not close the Chord Book; not reachable today, but any new way out of camp must hide it — from production/epics/the-procession/story-010-chord-book-thin.md | src/ui/run_demo.gd, src/ui/chord_book.gd | S | Low | — | Open | 2026-12-02 | Backlog |

@@ -50,6 +50,8 @@ var fight: Fight
 var reward: Reward = Reward.new()
 ## The baton: charged by this run's chords, emptied for each fight (story 007).
 var baton: Baton = Baton.new()
+## The chords fired this run, shown by the Chord Book (story 010).
+var chord_record: ChordRecord = ChordRecord.new()
 
 var _config: Dictionary = {}
 var _result_beats_left: int = 0
@@ -101,6 +103,9 @@ func restart(columns: int) -> void:
 			_second_column: int, _second_stacked: bool) -> void:
 		if stage == Stage.FIGHT:
 			baton.add_chord())
+	# Not gated on the stage: a killing-blow chord has still fired.
+	chord_record.reset()
+	table.chord_fired.connect(chord_record.on_chord_fired)
 	reward.reset()
 	fight_index = 0
 	run_started.emit(line, table)

@@ -3,10 +3,12 @@ extends Node2D
 ## the win and loss screens and one-tap restart. The camp stage shows the chord hero
 ## offer (story 006), then the reorder screen (story 005). The Crescendo meter
 ## (story 009) stays on screen across all of them. The baton (story 007) is drawn
-## between the sky and the figures, and its taps are passed to the run.
+## between the sky and the figures, and its taps are passed to the run. The Chord
+## Book (story 010) opens over the reorder screen.
 
 const SKY: Color = Color("6C7A9C")
 const REORDER_SCENE: PackedScene = preload("res://src/ui/reorder_screen.tscn")
+const CHORD_BOOK_SCENE: PackedScene = preload("res://src/ui/chord_book.tscn")
 
 # Held as members: RefCounted objects are freed when _ready returns otherwise.
 var _run: RunState
@@ -39,6 +41,10 @@ func _ready() -> void:
 	_reorder = REORDER_SCENE.instantiate() as ReorderScreen
 	add_child(_reorder)
 	_reorder.continue_requested.connect(func() -> void: _run.leave_camp())
+	var chord_book := CHORD_BOOK_SCENE.instantiate() as ChordBook
+	add_child(chord_book)
+	_reorder.chord_book_requested.connect(func() -> void: chord_book.open(_run.chord_record))
+	chord_book.closed.connect(_reorder.focus_chord_book_button)
 	_reward_screen = RewardScreen.new()
 	add_child(_reward_screen)
 	_reward_screen.pick_requested.connect(_on_pick_requested)

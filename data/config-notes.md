@@ -157,3 +157,31 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `baton_view.text.ready`: words when a tap is ready.
 - `baton_view.text.queued`: words between the tap and its downbeat.
 - `baton_view.text.amplified`: words during the doubled bar; `%d` is `baton.multiplier`.
+
+# chord book (story 010)
+
+- `chord_book.fill`: opaque sky colour behind the book, hiding the camp (6C7A9C).
+- `chord_book.plate`: Mourner Ink of the header, the entry plates and their borders (121014).
+- `chord_book.plate_alpha`: opacity of the header and of a discovered entry (0.88).
+- `chord_book.blank_alpha`: opacity of an undiscovered, empty entry (0.35).
+- `chord_book.text_colour`: Bone colour of the title and entry text (D8CFBF).
+- `chord_book.border_px`: width of each entry's border (3).
+- `chord_book.corner_radius_px`: corner radius of each entry (8).
+- `chord_book.header_h`: height of the title strip (88).
+- `chord_book.title_size`: title text size (36).
+- `chord_book.columns`: entries per row (3).
+- `chord_book.entry_w`: entry width (360).
+- `chord_book.entry_h`: entry height (120).
+- `chord_book.entry_gap_px`: gap between entries, both ways (24).
+- `chord_book.line_gap_px`: gap between a chord's name and its pair (8).
+- `chord_book.name_size`: chord name text size (28).
+- `chord_book.pair_size`: pair text size (20).
+- `chord_book.button_x`: left of the Chord Book button on the camp screen and of Close in the book (16).
+- `chord_book.button_y`: top of both buttons (12).
+- `chord_book.button_w`: width of both buttons (180).
+- `chord_book.button_h`: height of both buttons, at the 64 px touch floor (64).
+- `chord_book.button_font_size`: text size of both buttons (22).
+- `chord_book.text.title`: the book's title.
+- `chord_book.text.open`: words on the camp screen button that opens the book.
+- `chord_book.text.close`: words on the button that closes the book.
+- `chord_book.text.pair_line`: a chord's pair; the two `%s` are the musicians' names.

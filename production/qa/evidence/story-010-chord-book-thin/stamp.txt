@@ -1,0 +1,7 @@
+Reviewed-Content-Hash: src/core/chord_record.gd d4a21dcb5ca89fb875fd303cfcef5ff6abd82424
+Reviewed-Content-Hash: src/ui/chord_book.gd e4393eb8bf1e1937fea1bbb918883ecb53b6c910
+Reviewed-Content-Hash: src/ui/chord_book.tscn 6f8a93ec8596454b48f6da69dcd3f4900d9027f5
+Reviewed-Content-Hash: src/core/run_state.gd a32d6f921815bb4b2e123a78284555b37c242138
+Reviewed-Content-Hash: src/ui/reorder_screen.gd 5dcaf6f6b6d8e5acd7a657f7e91373fe5fe43dc4
+Reviewed-Content-Hash: src/ui/run_demo.gd c349fc1fe7fb914eb507b15533673354420629b0
+Reviewed-Content-Hash: data/config.json 60f5a72a330d96bbadaa832b9d285602726242c5

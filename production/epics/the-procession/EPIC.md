@@ -18,7 +18,7 @@
 | 007 | Baton tap | Visual/Feel | Complete | N/A |
 | 008 | Web and Windows export | Config/Data | Ready | N/A |
 | 009 | Crescendo, thin | Integration | Complete | N/A |
-| 010 | Chord Book, thin | UI | Ready | N/A |
+| 010 | Chord Book, thin | UI | Complete | N/A |
 | 011 | Crescendo, built out | Integration | Ready | N/A |
 | 012 | Chord Book, built out | UI | Ready | N/A |
 | 013 | Flutist chord (Vigil) | Config/Data | Ready | N/A |

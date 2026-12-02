@@ -45,10 +45,184 @@
 		"popup_min_y": 34
 	},
 	"notes": {
-		"note_seconds": 0.4,
-		"note_amplitude": 0.3,
-		"voices": 16,
+		"voices": 24,
 		"amplified_freq_ratio": 2.0
+	},
+	"audio": {
+		"sample_rate": 22050,
+		"master_gain": 0.3,
+		"env_steps": 15,
+		"seed": 1,
+		"musician_rms": 0.16,
+		"musician_rms_window_s": 0.25,
+		"double_gain": 0.55,
+		"column_pan": [-0.5, -0.17, 0.17, 0.5],
+		"enemy_pan": 0.75,
+		"band_pan": -0.2,
+		"action_hit_delay_s": 0.05,
+		"chord_sting_delay_s": 0.06,
+		"chord_fx_delay_s": 0.13,
+		"chord_fx_gap_s": 0.12,
+		"chord_stagger_s": 0.14,
+		"chord_doubled_boost": 1.25,
+		"hurt_delay_s": 0.1,
+		"fall_delay_s": 0.15,
+		"pick_preview_delay_s": 0.05,
+		"pick_preview_gain": 0.7,
+		"heavy_enemies": ["brute"],
+		"action_hit_actions": ["strike", "drain", "pluck"],
+		"enemy_attack_sounds": {"wisp": "wisp_attack", "brute": "brute_attack", "default": "wisp_attack"},
+		"enemy_fall_sounds": {"brute": "poof_low", "default": "poof"},
+		"chord_effect_sounds": {"damage": "strike", "damage_to_all": "drain_all", "ward": "ward", "heal_all": "heal", "stall_beats": "stall"},
+		"groove": {
+			"bars": 2,
+			"gain": 0.31,
+			"hits": [
+				{"sound": "kick", "beats": [0, 2, 4, 6]},
+				{"sound": "kick", "beats": [7.5], "gain": 0.8},
+				{"sound": "snare", "beats": [1, 3, 5, 7]},
+				{"sound": "hat", "every": 1.0, "offset": 0.0},
+				{"sound": "hat_open", "every": 1.0, "offset": 0.5}
+			],
+			"bass_sound": "bass",
+			"bass_gain": 0.8,
+			"bass_hz": [55.0, 82.41, 55.0, 82.41, 65.41, 98.0, 82.41, 49.0]
+		},
+		"layer": {"sound": "layer_note", "gain": 0.16},
+		"voices": {
+			"drummer": {"trim": 0.8, "layers": [
+				{"wave": "tri", "dur": 0.38, "sweep_from": 2.6, "sweep_tau": 0.028, "env": {"decay": 0.17}},
+				{"wave": "noise", "hz": 9000, "dur": 0.38, "env": {"decay": 0.022}, "gain": 0.4}
+			]},
+			"horn": {"trim": 1.0, "layers": [
+				{"wave": "pulse", "duty": 0.25, "dur": 0.42, "sweep_from": 0.944, "sweep_tau": 0.025, "vibrato": [5.5, 0.007, 0.14], "env": {"adsr": [0.008, 0.12, 0.65, 0.07]}},
+				{"wave": "pulse", "duty": 0.5, "ratio": 1.004, "dur": 0.42, "sweep_from": 0.944, "sweep_tau": 0.025, "vibrato": [5.5, 0.007, 0.14], "env": {"adsr": [0.008, 0.12, 0.65, 0.07]}, "gain": 0.35}
+			]},
+			"bell": {"trim": 0.62, "echo_beats": 0.5, "echo_gain": 0.3, "layers": [
+				{"wave": "pulse", "duty": 0.5, "dur": 0.5, "env": {"decay": 0.14}},
+				{"wave": "tri", "ratio": 4.0, "dur": 0.5, "env": {"decay": 0.04}, "gain": 0.35}
+			]},
+			"viol": {"trim": 1.05, "layers": [
+				{"wave": "tri", "dur": 0.46, "vibrato": [5.8, 0.006, 0.0], "env": {"adsr": [0.06, 0.2, 0.8, 0.1]}},
+				{"wave": "pulse", "duty": 0.5, "dur": 0.46, "vibrato": [5.8, 0.006, 0.0], "env": {"adsr": [0.06, 0.2, 0.8, 0.1]}, "gain": 0.3}
+			]},
+			"lute": {"trim": 0.95, "layers": [
+				{"wave": "pulse", "duty": 0.125, "dur": 0.34, "env": {"decay": 0.09}},
+				{"wave": "pulse", "duty": 0.125, "ratio": 2.0, "at": 0.018, "dur": 0.34, "env": {"decay": 0.09}, "gain": 0.45}
+			]},
+			"flute": {"trim": 0.7, "layers": [
+				{"wave": "tri", "dur": 0.42, "vibrato": [6.0, 0.007, 0.08], "env": {"adsr": [0.03, 0.15, 0.75, 0.08]}},
+				{"wave": "noise", "hz": 20000, "dur": 0.42, "env": {"adsr": [0.02, 0.05, 0.0, 0.05]}, "gain": 0.25}
+			]},
+			"cantor": {"trim": 1.0, "layers": [
+				{"wave": "pulse", "duty": 0.3, "pwm": [3.5, 0.15], "dur": 0.48, "vibrato": [5.0, 0.009, 0.08], "env": {"adsr": [0.035, 0.2, 0.75, 0.1]}},
+				{"wave": "tri", "dur": 0.48, "vibrato": [5.0, 0.009, 0.08], "env": {"adsr": [0.035, 0.2, 0.75, 0.1]}, "gain": 0.5}
+			]},
+			"default": {"trim": 1.0, "layers": [
+				{"wave": "pulse", "duty": 0.5, "dur": 0.4, "env": {"adsr": [0.005, 0.12, 0.6, 0.07]}}
+			]}
+		},
+		"sounds": {
+			"kick": {"layers": [{"wave": "tri", "hz": 45, "dur": 0.2, "sweep_from": 3.333, "sweep_tau": 0.03, "env": {"decay": 0.08}}]},
+			"snare": {"layers": [
+				{"wave": "noise", "hz": 12000, "dur": 0.16, "env": {"decay": 0.05}, "gain": 0.6},
+				{"wave": "tri", "hz": 190, "dur": 0.16, "glide_to": 0.684, "env": {"decay": 0.03}, "gain": 0.5}
+			]},
+			"hat": {"layers": [{"wave": "metal", "hz": 30000, "dur": 0.05, "env": {"decay": 0.012}, "gain": 0.28}]},
+			"hat_open": {"layers": [{"wave": "metal", "hz": 30000, "dur": 0.12, "env": {"decay": 0.04}, "gain": 0.28}]},
+			"bass": {"layers": [{"wave": "tri", "dur": 0.35, "env": {"adsr": [0.004, 0.15, 0.7, 0.04]}, "gain": 0.7}]},
+			"layer_note": {"layers": [
+				{"wave": "pulse", "duty": 0.5, "dur": 0.225, "env": {"adsr": [0.005, 0.1, 0.5, 0.03]}},
+				{"wave": "pulse", "duty": 0.5, "ratio": 2.0, "at_beats": 0.5, "dur": 0.225, "env": {"adsr": [0.005, 0.1, 0.5, 0.03]}}
+			]},
+			"crash": {"layers": [{"wave": "noise", "hz": 26000, "dur": 1.4, "env": {"decay": 0.38}, "gain": 0.45}]},
+			"chord_sting": {"gain": 0.55, "fold_hz": [400, 1600], "step": 0.035, "layers": [
+				{"wave": "pulse", "duty": 0.25, "dur": 0.056, "env": {"decay": 0.05}}
+			]},
+			"action_hit": {"layers": [
+				{"wave": "noise", "hz": 900, "dur": 0.12, "sweep_from": 9.9, "sweep_tau": 0.08, "env": {"decay": 0.03}, "gain": 0.21},
+				{"wave": "pulse", "duty": 0.5, "hz": 45, "dur": 0.12, "sweep_from": 5.9, "sweep_tau": 0.09, "env": {"decay": 0.03}, "gain": 0.16}
+			]},
+			"strike": {"layers": [
+				{"wave": "noise", "hz": 900, "dur": 0.32, "sweep_from": 9.9, "sweep_tau": 0.08, "env": {"decay": 0.1}, "gain": 0.6},
+				{"wave": "pulse", "duty": 0.5, "hz": 45, "dur": 0.32, "sweep_from": 5.9, "sweep_tau": 0.09, "env": {"decay": 0.12}, "gain": 0.45}
+			]},
+			"drain_all": {"layers": [
+				{"wave": "noise", "hz": 900, "arp": [1, 1, 1], "step": 0.055, "dur": 0.12, "sweep_from": 9.9, "sweep_tau": 0.08, "env": {"decay": 0.03}, "gain": 0.26},
+				{"wave": "pulse", "duty": 0.5, "hz": 45, "arp": [1, 1, 1], "step": 0.055, "dur": 0.12, "sweep_from": 5.9, "sweep_tau": 0.09, "env": {"decay": 0.03}, "gain": 0.19}
+			]},
+			"ward": {"layers": [{"wave": "pulse", "duty": 0.125, "hz": 1046.5, "arp": [1, 1.26, 1.498, 2], "step": 0.03, "dur": 0.048, "env": {"decay": 0.05}, "gain": 0.5}]},
+			"heal": {"layers": [{"wave": "pulse", "duty": 0.5, "hz": 880, "arp": [1, 1.26, 1.498], "step": 0.05, "dur": 0.08, "env": {"decay": 0.04}, "gain": 0.4}]},
+			"stall": {"layers": [{"wave": "tri", "hz": 330, "dur": 0.4, "glide_to": 0.7, "vibrato": [9.0, 0.04, 0.0], "env": {"adsr": [0.01, 0.2, 0.6, 0.1]}, "gain": 0.45}]},
+			"wisp_attack": {"layers": [
+				{"wave": "pulse", "duty": 0.125, "hz": 300, "dur": 0.15, "sweep_from": 7.0, "sweep_tau": 0.05, "env": {"decay": 0.06}, "gain": 0.4},
+				{"wave": "noise", "hz": 15000, "dur": 0.15, "env": {"decay": 0.03}, "gain": 0.1}
+			]},
+			"brute_attack": {"layers": [
+				{"wave": "tri", "hz": 45, "dur": 0.2, "sweep_from": 3.333, "sweep_tau": 0.03, "env": {"decay": 0.08}, "gain": 0.9},
+				{"wave": "noise", "hz": 5000, "dur": 0.2, "env": {"decay": 0.05}, "gain": 0.35},
+				{"wave": "pulse", "duty": 0.5, "hz": 70, "at": 0.05, "dur": 0.28, "vibrato": [12.0, 0.08, 0.0], "env": {"adsr": [0.02, 0.2, 0.8, 0.05]}, "gain": 0.45}
+			]},
+			"ward_block": {"layers": [
+				{"wave": "pulse", "duty": 0.125, "hz": 2093, "dur": 0.12, "env": {"decay": 0.04}, "gain": 0.42},
+				{"wave": "pulse", "duty": 0.125, "hz": 3136, "dur": 0.12, "env": {"decay": 0.04}, "gain": 0.42}
+			]},
+			"hurt": {"layers": [
+				{"wave": "pulse", "duty": 0.5, "dur": 0.12, "env": {"decay": 0.05}, "gain": 0.42},
+				{"wave": "pulse", "duty": 0.5, "ratio": 1.0595, "dur": 0.12, "env": {"decay": 0.05}, "gain": 0.42}
+			]},
+			"poof": {"layers": [
+				{"wave": "noise", "hz": 400, "dur": 0.4, "sweep_from": 11.0, "sweep_tau": 0.1, "env": {"decay": 0.12}, "gain": 0.38},
+				{"wave": "pulse", "duty": 0.5, "hz": 659.26, "arp": [1, 0.794, 0.667, 0.5], "step": 0.05, "dur": 0.08, "env": {"decay": 0.05}, "gain": 0.4}
+			]},
+			"poof_low": {"gain": 1.4, "layers": [
+				{"wave": "noise", "hz": 400, "dur": 0.4, "sweep_from": 11.0, "sweep_tau": 0.1, "env": {"decay": 0.12}, "gain": 0.38},
+				{"wave": "pulse", "duty": 0.5, "hz": 164.81, "arp": [1, 0.794, 0.667, 0.5], "step": 0.05, "dur": 0.08, "env": {"decay": 0.05}, "gain": 0.4}
+			]},
+			"musician_falls": {"layers": [{"wave": "tri", "ratio": 2.0, "dur": 0.8, "glide_to": 0.25, "tremolo": [10.0, 0.25], "env": {"adsr": [0.005, 0.5, 0.5, 0.2]}, "gain": 0.65}]},
+			"baton_ready": {"layers": [{"wave": "pulse", "duty": 0.125, "hz": 1046.5, "arp": [1, 1.26, 1.498, 2, 2.52], "step": 0.028, "dur": 0.045, "env": {"decay": 0.05}, "gain": 0.45}]},
+			"baton_tap": {"layers": [{"wave": "noise", "hz": 2000, "hump_hz": 12000, "dur": 0.17, "env": {"hump": true}, "gain": 0.45}]},
+			"sting_light": {"gain": 0.4, "layers": [
+				{"wave": "pulse", "duty": 0.25, "hz": 440, "arp": [1, 1.189, 1.498], "step": 0.09, "dur": 0.12, "env": {"decay": 0.08}},
+				{"wave": "pulse", "duty": 0.25, "hz": 880, "at": 0.27, "dur": 0.5, "vibrato": [6.0, 0.008, 0.1], "env": {"adsr": [0.01, 0.2, 0.6, 0.15]}},
+				{"wave": "tri", "hz": 110, "dur": 0.7, "env": {"adsr": [0.005, 0.3, 0.6, 0.2]}, "gain": 0.8}
+			]},
+			"sting_heavy": {"gain": 0.44, "layers": [
+				{"wave": "pulse", "duty": 0.25, "hz": 220, "arp": [1, 1.189, 1.414], "step": 0.09, "dur": 0.12, "env": {"decay": 0.08}},
+				{"wave": "pulse", "duty": 0.25, "hz": 440, "at": 0.27, "dur": 0.5, "vibrato": [6.0, 0.008, 0.1], "env": {"adsr": [0.01, 0.2, 0.6, 0.15]}},
+				{"wave": "tri", "hz": 55, "dur": 0.7, "env": {"adsr": [0.005, 0.3, 0.6, 0.2]}, "gain": 0.8}
+			]},
+			"cleared": {"gain": 0.35, "layers": [
+				{"wave": "pulse", "duty": 0.5, "hz": 523.25, "arp": [1, 1.26, 1.498], "step": 0.1667, "dur": 0.15, "env": {"decay": 0.1}},
+				{"wave": "pulse", "duty": 0.5, "hz": 1046.5, "at": 0.5, "dur": 0.6, "vibrato": [6.0, 0.008, 0.15], "env": {"adsr": [0.01, 0.25, 0.6, 0.2]}},
+				{"wave": "tri", "hz": 130.81, "dur": 0.3, "env": {"adsr": [0.004, 0.2, 0.7, 0.05]}, "gain": 0.9},
+				{"wave": "tri", "hz": 98.0, "at": 0.5, "dur": 0.3, "env": {"adsr": [0.004, 0.2, 0.7, 0.05]}, "gain": 0.9},
+				{"wave": "tri", "hz": 130.81, "at": 0.75, "dur": 0.5, "env": {"adsr": [0.004, 0.2, 0.7, 0.1]}, "gain": 0.9}
+			]},
+			"win": {"gain": 0.38, "layers": [
+				{"wave": "pulse", "duty": 0.5, "hz": 392.0, "arp": [1, 1.335, 1.682, 1, 1.335, 1.682], "step": 0.1667, "dur": 0.15, "env": {"decay": 0.12}},
+				{"wave": "pulse", "duty": 0.25, "hz": 783.99, "at": 1.0, "dur": 0.4, "vibrato": [6.0, 0.008, 0.2], "env": {"adsr": [0.01, 0.2, 0.7, 0.05]}},
+				{"wave": "pulse", "duty": 0.5, "hz": 1046.5, "at": 1.4, "dur": 1.4, "vibrato": [6.0, 0.01, 0.25], "env": {"adsr": [0.01, 0.4, 0.7, 0.5]}},
+				{"wave": "pulse", "duty": 0.25, "hz": 659.26, "at": 1.4, "dur": 1.4, "vibrato": [6.0, 0.01, 0.25], "env": {"adsr": [0.01, 0.4, 0.7, 0.5]}, "gain": 0.6},
+				{"wave": "tri", "hz": 130.81, "arp": [1, 0.75, 1, 1.26, 1], "step": 0.5, "dur": 0.4, "env": {"adsr": [0.004, 0.2, 0.7, 0.05]}},
+				{"wave": "noise", "hz": 12000, "arp": [1, 1, 1, 1, 1, 1, 1, 1], "step": 0.125, "dur": 0.16, "env": {"decay": 0.05}, "gain": 0.15},
+				{"wave": "tri", "hz": 45, "at": 1.4, "dur": 0.2, "sweep_from": 3.333, "sweep_tau": 0.03, "env": {"decay": 0.08}, "gain": 0.7},
+				{"wave": "noise", "hz": 26000, "at": 1.4, "dur": 1.4, "env": {"decay": 0.38}, "gain": 0.45}
+			]},
+			"lose": {"gain": 0.35, "layers": [
+				{"wave": "pulse", "duty": 0.5, "hz": 440, "arp": [1, 0.891, 0.749, 0.595], "step": 0.3, "dur": 0.35, "glide_to": 0.97, "tremolo": [4.0, 0.2], "env": {"adsr": [0.01, 0.2, 0.6, 0.15]}},
+				{"wave": "pulse", "duty": 0.5, "hz": 220, "at": 1.2, "dur": 1.4, "glide_to": 0.97, "tremolo": [4.0, 0.2], "env": {"adsr": [0.01, 0.2, 0.6, 0.15]}},
+				{"wave": "tri", "hz": 110, "dur": 2.6, "env": {"adsr": [0.01, 1.0, 0.5, 1.0]}, "gain": 0.8}
+			]},
+			"ui_hover": {"layers": [{"wave": "pulse", "duty": 0.5, "hz": 1318.5, "dur": 0.02, "env": {"decay": 0.02}, "gain": 0.3}]},
+			"ui_lift": {"layers": [{"wave": "pulse", "duty": 0.25, "hz": 600, "dur": 0.05, "glide_to": 1.583, "env": {"decay": 0.035}, "gain": 0.3}]},
+			"ui_drop": {"layers": [{"wave": "pulse", "duty": 0.25, "hz": 950, "dur": 0.06, "glide_to": 0.526, "env": {"decay": 0.042}, "gain": 0.3}]},
+			"ui_pick": {"layers": [{"wave": "pulse", "duty": 0.25, "hz": 1046.5, "dur": 0.06, "glide_to": 1.498, "env": {"decay": 0.042}, "gain": 0.3}]},
+			"ui_continue": {"layers": [
+				{"wave": "pulse", "duty": 0.5, "hz": 784, "dur": 0.04, "env": {"decay": 0.04}, "gain": 0.3},
+				{"wave": "pulse", "duty": 0.5, "hz": 1046.5, "at": 0.04, "dur": 0.05, "env": {"decay": 0.05}, "gain": 0.3}
+			]}
+		}
 	},
 	"baton": {
 		"chords_to_charge": 3,
@@ -96,8 +270,9 @@
 	"line_view": {
 		"first_column_x": 250,
 		"column_spacing": 150,
-		"ground_y": 470,
-		"stacked_rise": 190,
+		"ground_y": 498,
+		"stacked_rise": 30,
+		"stacked_offset_x": -64,
 		"figure_height": 124,
 		"note_size": 16,
 		"note_halo_scale": 1.9,
@@ -156,14 +331,16 @@
 		"slot_outline_alpha": 0.35,
 		"slot_outline_px": 2,
 		"hover_alpha": 0.8,
-		"first_column_x": 340,
+		"first_column_x": 380,
 		"column_spacing": 200,
 		"ground_y": 522,
-		"stacked_rise": 240,
+		"stacked_rise": 36,
+		"stacked_offset_x": -80,
+		"back_label_rise": 82,
 		"figure_height": 138,
 		"note_size": 14,
 		"keyline_px": 3,
-		"slot_w": 150,
+		"slot_w": 100,
 		"slot_top_pad": 14,
 		"slot_bottom_pad": 62,
 		"drag_threshold_px": 12,
@@ -207,7 +384,7 @@
 		"toggle_h": 64,
 		"toggle_font_size": 18,
 		"text": {
-			"hint": "Drag a musician, or tap two to swap them. Stack a hero above a musician.",
+			"hint": "Drag a musician, or tap two to swap them. Stack a hero behind a musician.",
 			"chords_header": "Chords this order will play",
 			"chord_line": "%s: %s + %s",
 			"no_chords": "No chords in this order",
@@ -367,8 +544,6 @@
 			261.63,
 			329.63
 		],
-		"layer_amplitude": 0.12,
-		"layer_attack_seconds": 0.02,
 		"margin_right_px": 16,
 		"margin_top_px": 16,
 		"width_px": 140,
@@ -424,7 +599,7 @@
 		"road_mark_luma": 22.5,
 		"road_y": 462,
 		"line_clearing": {
-			"half_width_px": 62,
+			"half_width_px": 118,
 			"fade_px": 60,
 			"alpha": 0.0
 		},
@@ -444,6 +619,8 @@
 	},
 	"figures": {
 		"act_beats": 0.75,
+		"separator_px": 3,
+		"separator_colour": "6B5A70",
 		"strut": {
 			"leg_deg": 18,
 			"bob": 3,
@@ -504,6 +681,88 @@
 					"instrument": [1, -9, -6]
 				}
 			}
+		}
+	},
+	"style": {
+		"test": {
+			"line": ["", "drummer", "viol", ""]
+		},
+		"body": "0A0910",
+		"line": "3A3042",
+		"eye_glow": "FFB45A",
+		"line_y": 590,
+		"figure_height": 152,
+		"rim": "F0A050",
+		"rim_px": 2.2,
+		"eye": "FFF1C8",
+		"eye_halo_px": 2.5,
+		"eye_halo_alpha": 0.25,
+		"instrument_core": "FFF3DC",
+		"glow_px": 6.0,
+		"glow_alpha": 0.32,
+		"glow_flash_alpha": 0.75,
+		"squash": 0.04,
+		"act_deg": 24,
+		"heroes": {
+			"drummer": {"height": 128},
+			"viol": {"height": 140}
+		},
+		"enemy": {
+			"id": "howler",
+			"x": 1010,
+			"foot_y": 590,
+			"width": 320,
+			"height": 300,
+			"body": "0F1426",
+			"rim": "7DA0F0",
+			"rim_px": 3.0,
+			"outer_glow": "5A7ED0",
+			"outer_glow_px": 9.0,
+			"outer_glow_alpha": 0.22,
+			"eye": "FFD23F",
+			"mouth": "FF9A3C",
+			"eye_halo_px": 7.0,
+			"eye_halo_alpha": 0.3
+		},
+		"backdrop": {
+			"step": 1,
+			"steps": [
+				["241C4A", "603A6C", "C46A3C"],
+				["2E2258", "86416C", "E27F3A"],
+				["3A2A62", "A04A66", "F09A44"]
+			],
+			"mid_y": 300,
+			"horizon_y": 500,
+			"sun": {"x": 560, "y": 470, "r": 74, "colour": "FFC47E", "rings": 6, "ring_step_px": 26, "ring_alpha": 0.09},
+			"hills": [
+				{"base_y": 440, "amp": 22, "wavelength": 520, "phase": 0.3, "colour": "A0566E"},
+				{"base_y": 480, "amp": 26, "wavelength": 380, "phase": 1.7, "colour": "6A3A63"},
+				{"base_y": 520, "amp": 18, "wavelength": 300, "phase": 3.1, "colour": "3A2552"}
+			],
+			"landmarks": [
+				{"kind": "tower", "x": 170, "layer": 0, "w": 28, "h": 90},
+				{"kind": "arch", "x": 720, "layer": 0, "w": 96, "h": 88},
+				{"kind": "tower", "x": 880, "layer": 0, "w": 24, "h": 104},
+				{"kind": "banner", "x": 330, "layer": 1, "w": 46, "h": 74},
+				{"kind": "banner", "x": 780, "layer": 1, "w": 44, "h": 70},
+				{"kind": "arch", "x": 90, "layer": 1, "w": 70, "h": 66}
+			],
+			"ridge_step_px": 16,
+			"ground_y": 640,
+			"ground_colour": "17101F",
+			"grain": {"size": 128, "alpha": 0.07, "seed": 7}
+		},
+		"ribbon": {
+			"cream": "F4EAD0",
+			"tail": "CDBB96",
+			"ink": "17121C",
+			"border_px": 3,
+			"tail_w": 24,
+			"tail_drop": 10,
+			"notch": 12,
+			"font_size": 38,
+			"glyph_scale": 0.5,
+			"keyline_px": 2
 		}
 	}
 }

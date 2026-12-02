@@ -2,7 +2,8 @@ extends Node
 ## The single beat clock. Derives beats from a looping base track's playback
 ## position (not a frame timer). Other systems connect to [signal beat_hit].
 ## The base track also carries one extra music layer, silent until
-## [method set_layer_level] raises it (story-009-crescendo-thin).
+## [method set_layer_level] raises it (story-009-crescendo-thin). Both are a
+## chiptune march rendered at startup by [ChipSynth] (story-018-chiptune-audio).
 ##
 ## Usage:
 ## [codeblock]
@@ -17,10 +18,6 @@ extends Node
 signal beat_hit(bar: int, beat_index: int, is_downbeat: bool)
 
 const CONFIG_PATH: String = "res://data/config.json"
-const SAMPLE_RATE: int = 22050
-const TICK_SECONDS: float = 0.03
-const TICK_HZ: float = 880.0
-const TICK_AMPLITUDE: float = 0.15
 ## Sub-stream of the extra layer inside the synchronized stream (0 is the base).
 const LAYER_STREAM: int = 1
 ## Lowest layer level, -80 dB: linear_to_db(0) is not a finite number.
@@ -46,6 +43,8 @@ var _max_mix_age: float = 0.0
 var _player: AudioStreamPlayer
 var _music: AudioStreamSynchronized
 var _layer_config: Dictionary = {}
+var _audio_config: Dictionary = {}
+var _loop_beats: int = 0
 var _loop_length: float = 0.0
 var _loops: int = 0
 var _song_estimate: float = 0.0
@@ -58,6 +57,7 @@ func _ready() -> void:
 	_load_config()
 	_player = AudioStreamPlayer.new()
 	_player.stream = _make_music()
+	_player.volume_db = linear_to_db(float(_audio_config["master_gain"]))
 	add_child(_player)
 	_player.play()
 	_song_estimate = _player.get_playback_position()
@@ -72,10 +72,10 @@ func _process(_delta: float) -> void:
 
 
 ## Seconds per beat. Once the loop exists this is the loop's own grid
-## (loop length / beats per bar), so beats never drift against the audio.
+## (loop length / beats in the loop), so beats never drift against the audio.
 func get_beat_length() -> float:
 	if _loop_length > 0.0:
-		return _loop_length / beats_per_bar
+		return _loop_length / _loop_beats
 	return 60.0 / bpm
 
 
@@ -160,66 +160,31 @@ func _load_config() -> void:
 	_max_mix_age = float(section["max_mix_age_ms"]) / 1000.0
 	_layer_config = data["crescendo"]
 	assert(not _layer_config["layer_notes_hz"].is_empty(), "Conductor: no layer notes")
+	_audio_config = data["audio"]
 
 
 ## The base loop and the extra layer as one stream, so the two share every sample
-## position. The layer starts silent.
+## position. The base loop is the chip march of [code]audio.groove[/code] (kick,
+## snare, hats, oom-pah bass) over [code]audio.groove.bars[/code] bars; the layer is
+## [code]audio.layer[/code] pitched from [code]crescendo.layer_notes_hz[/code], one
+## note per beat (story-018-chiptune-audio). The layer starts silent.
 func _make_music() -> AudioStreamSynchronized:
-	var base: AudioStreamWAV = _make_loop()
+	var rate: int = int(_audio_config["sample_rate"])
+	var synth := ChipSynth.new(rate, int(_audio_config["env_steps"]), int(_audio_config["seed"]),
+			60.0 / bpm)
+	var groove: Dictionary = _audio_config["groove"]
+	var sounds: Dictionary = _audio_config["sounds"]
+	_loop_beats = beats_per_bar * int(groove["bars"])
+	assert(_loop_beats > 0, "Conductor: the loop needs at least one beat")
+	var frame_count: int = roundi(60.0 / bpm * _loop_beats * rate)
+	_loop_length = float(frame_count) / rate
+	var layer: Dictionary = _audio_config["layer"]
 	_music = AudioStreamSynchronized.new()
 	_music.stream_count = LAYER_STREAM + 1
-	_music.set_sync_stream(0, base)
-	_music.set_sync_stream(LAYER_STREAM, _make_layer(base.loop_end))
+	_music.set_sync_stream(0, synth.to_stream(
+			synth.render_groove(groove, sounds, _loop_beats, frame_count), true))
+	_music.set_sync_stream(LAYER_STREAM, synth.to_stream(synth.render_beat_loop(
+			sounds[layer["sound"]], float(layer["gain"]), _layer_config["layer_notes_hz"],
+			_loop_beats, frame_count), true))
 	set_layer_level(0.0)
 	return _music
-
-
-## Placeholder layer: one decaying note per beat over [param frame_count] frames,
-## on the same beat grid as the base loop's ticks.
-func _make_layer(frame_count: int) -> AudioStreamWAV:
-	var notes: Array = _layer_config["layer_notes_hz"]
-	var amplitude: float = float(_layer_config["layer_amplitude"])
-	var attack_frames: float = float(_layer_config["layer_attack_seconds"]) * SAMPLE_RATE
-	var bytes := PackedByteArray()
-	bytes.resize(frame_count * 2)
-	for i in frame_count:
-		var beat: int = i * beats_per_bar / frame_count
-		var start: int = beat * frame_count / beats_per_bar
-		var length: int = (beat + 1) * frame_count / beats_per_bar - start
-		var in_beat: int = i - start
-		var envelope: float = minf(1.0, in_beat / maxf(attack_frames, 1.0)) \
-				* (1.0 - float(in_beat) / length)
-		var freq: float = float(notes[beat % notes.size()])
-		var s: float = sin(TAU * freq * in_beat / SAMPLE_RATE) * amplitude * envelope
-		bytes.encode_s16(i * 2, roundi(s * 32767.0))
-	return _wrap_loop(bytes)
-
-
-## A forward-looping 16-bit mono stream over the whole of [param bytes].
-func _wrap_loop(bytes: PackedByteArray) -> AudioStreamWAV:
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = SAMPLE_RATE
-	wav.stereo = false
-	wav.data = bytes
-	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wav.loop_begin = 0
-	wav.loop_end = bytes.size() / 2
-	return wav
-
-
-## Placeholder base loop: exactly one bar of 16-bit mono PCM with a quiet tick per beat.
-func _make_loop() -> AudioStreamWAV:
-	var frame_count: int = roundi(60.0 / bpm * beats_per_bar * SAMPLE_RATE)
-	var tick_frames: int = roundi(TICK_SECONDS * SAMPLE_RATE)
-	var bytes := PackedByteArray()
-	bytes.resize(frame_count * 2)
-	for i in frame_count:
-		# Ticks sit on the loop's own beat grid (loop length / beats_per_bar).
-		var in_beat: int = i - (i * beats_per_bar / frame_count) * frame_count / beats_per_bar
-		if in_beat < tick_frames:
-			var envelope: float = 1.0 - float(in_beat) / tick_frames
-			var s: float = sin(TAU * TICK_HZ * in_beat / SAMPLE_RATE) * TICK_AMPLITUDE * envelope
-			bytes.encode_s16(i * 2, roundi(s * 32767.0))
-	_loop_length = float(frame_count) / SAMPLE_RATE
-	return _wrap_loop(bytes)

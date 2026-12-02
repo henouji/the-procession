@@ -24,7 +24,7 @@ Each file is a `HeroDef` (src/data/hero_def.gd): `shape` 0 circle, 1 triangle, 2
 # harmony and chord feedback (story 003)
 
 - `harmony.pairs`: list of HarmonyPair .tres paths forming the harmony table; add a path to add a chord.
-- `harmony.first_fight_line`: hero ids back to front (column 0 first) for the first fight; exactly one adjacent pair (viol then drummer = DIRGE).
+- `harmony.first_fight_line`: hero ids back to front (column 0 first) for the first fight; exactly one adjacent pair (viol then drummer = STOMP).
 - `harmony.band_hold_beats`: beats the light band stays at full strength (1).
 - `harmony.band_fade_beats`: beats the band takes to fade out after the hold (0.5).
 - `harmony.band_width_px`: thickness of the band's coloured halo (14).
@@ -41,7 +41,7 @@ Each file is a `HeroDef` (src/data/hero_def.gd): `shape` 0 circle, 1 triangle, 2
 - `harmony.bob_beats`: beats one bob (rise and fall) takes (0.5).
 - `harmony.bob_px`: height of the bob in pixels (16).
 - `line_view.first_column_x`, `column_spacing`: screen x of column 0 and the gap between columns (250, 150).
-- `line_view.ground_y`, `stacked_rise`: screen y of the ground musicians' feet and how much higher the stacked row stands (470, 190). `hp_gap`: HP ribbon distance below the feet (8).
+- `line_view.ground_y`, `stacked_rise`: screen y of the ground musicians' feet and how much higher the stacked (back) row stands (498, 30); both rows' feet stay below `world.road_y`. `stacked_offset_x`: x of a stacked hero relative to its front musician (-64); keep it negative: the line marches right, so the back row is to the left. `hp_gap`: HP ribbon distance below the feet (8).
 - `line_view.figure_height`: height the notes sit above, at least the tallest hero (124). Hero heights are in `figures`.
 - `line_view.note_size`: radius of the note glyph (circle, triangle, diamond, cross or heart; set by `shape` in the hero file) above each head (16); `note_halo_scale`: halo size relative to the note (1.9); `keyline_px`: black outline width (3).
 
@@ -51,17 +51,58 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 
 - `thunder.tres`: drummer + horn, 14 damage to the front enemy.
 - `requiem_ward.tres`: bell + drummer, +7 ward and 1 heal to every living musician.
-- `dirge.tres`: drummer + viol, 5 damage to every enemy.
+- `dirge.tres` (shown as STOMP): drummer + viol, 5 damage to every enemy.
 - `anthem.tres`: cantor + horn, 6 damage to the front enemy and +4 ward. Prototype v4 values.
 - `lullaby.tres`: cantor + lute, every enemy's next attack comes 1 beat later (`stall_beats`). Prototype v4 value.
 
 # notes (story 003)
 
-- `notes.note_seconds`: length of each musician's decaying note (0.4); long enough to overlap the chord's replay.
-- `notes.note_amplitude`: peak volume of a note, 0 to 1 (0.3).
-- `notes.voices`: simultaneous note players in the pool (16; a doubled bar uses twice as many).
+- `notes.voices`: simultaneous sound players in GameAudio's pool (24): notes, octave voices, chord arpeggios and effects all share it; when every player is busy the oldest is cut.
 - `notes.amplified_freq_ratio`: pitch of the extra voice in a doubled bar, as a ratio of the note (2.0 = one octave up).
 - `HeroDef.freq` in `data/heroes/*.tres`: note pitch in Hz; drummer 110.0, horn 329.63, bell 880.0, viol 261.63, lute 293.66, flute 783.99, cantor 196.0.
+- Each musician's sound is `audio.voices` (story 018); `note_seconds` and `note_amplitude` are gone.
+
+# audio (story 018)
+
+Chiptune sounds, rendered at startup by `ChipSynth` (`src/audio/chip_synth.gd`) and played by `GameAudio` (`src/audio/game_audio.gd`); the base march and Crescendo layer by the Conductor. Target: `prototypes/procession-audio-sample/`.
+
+Levels and mix:
+- `audio.sample_rate`: samples per second of every rendered sound (22050).
+- `audio.master_gain`: level of everything, march and sounds, 0 to 1 (0.3). Set so a full fight peaks just under 0 dBFS: measured in `production/qa/evidence/story-018-chiptune-audio/analysis.txt`.
+- `audio.env_steps`: volume steps of every envelope (15, the 4-bit chip feel).
+- `audio.seed`: noise seed; the same seed renders the same sounds.
+- `audio.musician_rms`, `musician_rms_window_s`: every musician voice is levelled to this RMS over its first 0.25 s, then multiplied by its `trim` (0.16, 0.25).
+- `audio.double_gain`: level of the baton's octave voice relative to the note (0.55).
+- `audio.column_pan`: pan of each column, -1 left to 1 right, as on screen (-0.5, -0.17, 0.17, 0.5). `enemy_pan` for enemy-side sounds (0.75), `band_pan` for ward and heal (-0.2). Pans are runtime buses named "Chip pan ±x.xx" with an `AudioEffectPanner`.
+
+Timing, in seconds after the event:
+- `audio.action_hit_delay_s`: a musician's Strike, Drain or Pluck lands (0.05). Which actions: `action_hit_actions`.
+- `audio.chord_sting_delay_s`: the chord's arpeggio after the first player's replayed note (0.06). `chord_fx_delay_s` (0.13): its first effect sound after the arpeggio starts; `chord_fx_gap_s` (0.12) between effects of one chord.
+- `audio.chord_stagger_s`: a second chord in the same frame (a stacked hero's) waits this long, so both read (0.14). `chord_doubled_boost`: arpeggio and effect level in a doubled bar (1.25).
+- `audio.hurt_delay_s`, `fall_delay_s`: a hit or block after an enemy attack sound (0.1); a fall slide after the hit (0.15).
+- `audio.pick_preview_delay_s`, `pick_preview_gain`: a picked reward hero's note after the pick chirp (0.05, 0.7).
+
+Choices:
+- `audio.heavy_enemies`: enemy ids that make a fight open with `sting_heavy` instead of `sting_light`.
+- `audio.enemy_attack_sounds`, `enemy_fall_sounds`: sound per enemy id, with `default`.
+- `audio.chord_effect_sounds`: sound per chord effect. Effects sound in the order damage (or damage_to_all, which replaces it), ward, heal_all, stall_beats.
+
+Base loop (`audio.groove`), one seamless loop; the Conductor's beat length is the loop length over its beats:
+- `bars`: loop length in bars (2). `gain`: level of the whole groove (0.31, about 2 dB under the musicians).
+- `hits`: each `sound` on listed `beats` (within the loop, from 0) or `every` n beats from `offset`, at an optional `gain`. Kick on 1 and 3 plus the and-of-4 in bar 2, snare on 2 and 4, closed hats on the beat, open on the off-beat.
+- `bass_hz`, `bass_sound`, `bass_gain`: one bass note per beat, oom-pah in A minor then C (A1 E2 A1 E2 | C2 G2 E2 G1).
+- `audio.layer`: the Crescendo layer's `sound` (one per beat, pitched from `crescendo.layer_notes_hz`) and `gain` at full level (0.16).
+
+Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by name). A spec has `layers`, optional `gain`, `echo_beats` / `echo_gain` (the whole sound again, later and quieter), and for voices `trim`. A layer has:
+- `wave`: `pulse`, `tri` (4-bit stepped), `noise`, or `metal` (93-step repeating noise, pitched like a hi-hat).
+- `dur`: seconds. `at` (seconds) or `at_beats`: start within the sound. `gain`: level.
+- Pitch: `hz`, or `ratio` of the base pitch (a musician's `freq`). For noise, the rate at which it changes value.
+- `duty`: pulse width (0.125 thin, 0.5 square). `pwm`: [rate Hz, depth] width wobble.
+- `sweep_from`, `sweep_tau`: pitch starts at this multiple and settles to 1 with this time constant (drum drop, horn scoop). `glide_to`: pitch multiple reached at the end (slides). `hump_hz`: extra pitch rising and falling over the sound (baton swish).
+- `vibrato`: [rate Hz, depth, delay s]. `tremolo`: [rate Hz, depth].
+- `env`: `{"decay": tau}`, `{"adsr": [attack, decay, sustain, release]}`, or `{"hump": true}`.
+- `arp` with `step`: the layer repeated at each pitch multiple, `step` seconds apart.
+- `chord_sting` is special: an arpeggio of the two chord pitches then both an octave up, `step` apart, each folded into `fold_hz`.
 
 # fights and runs (story 004)
 
@@ -83,11 +124,13 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 
 # reorder screen (story 005)
 
-- `reorder.stage_face`, `stage_lip`, `stage_x`, `stage_w`, `stage_lip_h`, `stage_overhang_px`: raised stage colours and shape; its top is `ground_y`. `camera_zoom`: Arrangement closer camera (1.12). `band_alpha`: opacity of the preview chord bands (0.4).
+- `reorder.stage_face`, `stage_lip`, `stage_x`, `stage_w`, `stage_lip_h`, `stage_overhang_px`: raised stage colours and shape; its floor runs from the back row's feet (`ground_y` - `stacked_rise`) to `stage_lip_h` below the front row's. `camera_zoom`: Arrangement closer camera (1.12). `band_alpha`: opacity of the preview chord bands (0.4).
 - `reorder.select_px`, `slot_outline_alpha`, `slot_outline_px`, `hover_alpha`: Brass selection border width (5); Ink slot outline opacity and width; outline opacity of the slot under a dragged musician (0.8).
-- `reorder.first_column_x`, `column_spacing`, `ground_y`, `stacked_rise`: screen x of column 0, gap between columns, feet y of the ground row, how much higher the stacked row stands (340, 200, 522, 240).
+- `reorder.first_column_x`, `column_spacing`, `ground_y`, `stacked_rise`: screen x of column 0, gap between columns, feet y of the ground row, how much higher the stacked (back) row stands (380, 200, 522, 36).
+- `reorder.stacked_offset_x`: x of a stacked hero relative to its front musician (-80); keep it negative, as in `line_view`.
+- `reorder.back_label_rise`: how far above its glyph centre the top of a back musician's name card sits; the HP ribbon goes between card and glyph (82).
 - `reorder.figure_height`: height the glyph previews sit above (138). `note_size`, `keyline_px`: glyph preview radius and Ink outline (14, 3).
-- `reorder.slot_w`, `slot_top_pad`, `slot_bottom_pad`: touch target of one slot: width, pixels above the glyph centre, pixels below the feet (150, 14, 62); well over the 64 px floor.
+- `reorder.slot_w`, `slot_top_pad`, `slot_bottom_pad`: touch target of one slot: width, pixels above the glyph centre, pixels below the front musician's feet (100, 14, 62); over the 64 px floor. A column's two slots meet halfway between the two musicians' feet; the back slot runs from `slot_top_pad` above its name card to `slot_top_pad` below its feet. Keep `slot_w` at most half of `column_spacing` so no two slots overlap.
 - `reorder.drag_threshold_px`: pointer travel before a press counts as a drag rather than a click (12). `drag_alpha`: opacity of the figure held under the pointer (0.8).
 - `reorder.name_size`, `hp_size`: name and HP text (18, 18). `hp_gap`, `label_top_px`, `label_h`, `label_line_px`: HP ribbon and name card placement below the feet.
 - `reorder.title_size`, `hint_size`, `chord_size`, `title_y`, `hint_y`: text sizes and text baselines of the title and hint (36, 20, 22, 42, 72). `header_y`, `header_h`, `header_pad_px`: the card behind them.
@@ -116,9 +159,7 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `crescendo.gain_per_chord`: meter points added each time a chord fires (1).
 - `crescendo.threshold`: meter points at which the extra music layer fades in, and a full meter bar; must be above 0 (12).
 - `crescendo.fade_beats`: beats the layer takes to rise from silent to full (4, one bar).
-- `crescendo.layer_notes_hz`: pitch in Hz of the layer's note on each beat of the bar, repeating if shorter than the bar (220.0, 329.63, 261.63, 329.63).
-- `crescendo.layer_amplitude`: peak volume of the layer at full level, 0 to 1 (0.12).
-- `crescendo.layer_attack_seconds`: rise time at the start of each layer note, to avoid a click (0.02).
+- `crescendo.layer_notes_hz`: pitch in Hz of the layer's note on each beat, repeating through the loop (220.0, 329.63, 261.63, 329.63). The layer's sound and level are `audio.layer` (story 018).
 - `crescendo.margin_right_px`, `margin_top_px`: distance of the meter plate from the top-right corner (16, 16).
 - `crescendo.width_px`, `bar_h_px`, `pad_px`: bar width and height and the card padding around label and bar (140, 12, 8).
 - `crescendo.font_size`, `outline_px`: label text size (18) and width of the bar's outline (2).
@@ -203,10 +244,28 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `world.far_luma_drop`, `mid_luma_drop`, `layer_floor_luma`: layer luma below the horizon (percent) and the floor.
 - `world.road_colour`, `road_luma`, `road_mark_luma`, `road_y`: road hue, value and top.
 - `world.wall_y`, `wall_h`, `mid_spacing_px`: mid wall and the prop spacing; one prop passes per bar.
-- `world.line_clearing`: mid wall and props behind the line. `half_width_px` kept clear either side of the outer columns (62), `fade_px` distance over which they fade outside that (60), `alpha` their opacity inside it (0, so nothing overlaps).
+- `world.line_clearing`: mid wall and props behind the line. `half_width_px` kept clear either side of the outer columns (118, enough to cover a back musician), `fade_px` distance over which they fade outside that (60), `alpha` their opacity inside it (0, so nothing overlaps).
 - `world.far_scroll`, `road_scroll`: far and road speed relative to the mid layer.
 - `world.held_saturation`: sky saturation kept on the Arrangement screen (0.5).
 - `world.pulse`: horizon lift and its cap (luma points), length in beats, scale bump normally and with reduced pulse.
 - `figures.act_beats`: length of the act pose.
+- `figures.separator_px`, `separator_colour`: width and colour (Ash Mauve) of the rim round a front musician that has a hero behind it (3, 6B5A70).
 - `figures.strut`: leg swing and head and instrument tilt (degrees), body lift (design units, figure = 100).
 - `figures.heroes.<id>.height`: pixel height at 720p. `act.<part>`: x, y (design units) and degrees of that part at the peak of the act pose.
+
+# animal silhouette style test (story 017)
+
+- `style.test.line`: hero ids per column of the style test scene (`src/ui/style_test.tscn`); empty text leaves a column empty.
+- `style.body`, `line`: silhouette black and the colour of its faint inner lines.
+- `style.rim`, `rim_px`: warm rim colour and width in pixels (drawn as a wider polygon).
+- `style.eye`, `eye_halo_px`, `eye_halo_alpha`: eye colour, glow width and glow opacity.
+- `style.instrument_core`: pale centre of lit instruments (drum head, bow).
+- `style.glow_px`, `glow_alpha`, `glow_flash_alpha`: instrument glow width and opacity at rest and at a chord flash.
+- `style.squash`: strut squash and stretch (fraction of height); `act_deg`: arm swing at the act pose.
+- `style.heroes.<id>.height`: pixel height of each animal at 720p (bear 108, heron 132).
+- `style.enemy.*`: enemy kind, position (`x`, `foot_y`), size, body, cold rim and width, outer glow (colour, width, opacity) and eye colour and glow.
+- `style.backdrop.step`, `steps`: fixed sky step and its zenith, middle and horizon colours (indigo to burnt orange); `mid_y`, `horizon_y`: where the middle and horizon colours sit.
+- `style.backdrop.sun`: low sun position, radius, colour and glow rings (count, spacing, opacity).
+- `style.backdrop.hills`: three hazy hill layers (base height, wave height and length, phase, colour); `landmarks`: towers, arches and banners on a layer (position, size); `ridge_step_px`: hill outline spacing.
+- `style.backdrop.ground_y`, `ground_colour`: dark ground. `grain`: paper grain tile size, opacity, seed.
+- `style.ribbon.*`: cream chord ribbon colours, border, tail width and drop, notch, lettering size, glyph size and glyph keyline.

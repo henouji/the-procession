@@ -7,8 +7,9 @@ extends CanvasLayer
 ## "Reduce screen pulse" toggle (story 014). Implements design/game-brief.md Features item 6 and Controls
 ## (story-005-reorder): swap by dragging one musician onto another slot, or by
 ## tapping two slots (tap the same one again to deselect). Touch works through
-## Godot's default touch-to-mouse emulation. A stacked hero is placed above a
-## musician by moving it to that column's stacked slot.
+## Godot's default touch-to-mouse emulation. A stacked hero is placed behind a
+## musician by moving it to that column's stacked slot: it stands a little higher
+## and to the rear (left), with its name card and HP above its glyph (story 016).
 ## Display only: every change goes through [method Line.swap_slots]; leaving the
 ## camp is requested through [signal continue_requested], the Chord Book (story
 ## 010) through [signal chord_book_requested] and the pulse setting through
@@ -29,6 +30,11 @@ signal continue_requested
 signal chord_book_requested
 ## The player switched "Reduce screen pulse"; [param reduced] is the new setting.
 signal reduce_pulse_changed(reduced: bool)
+## The player picked up (pressed) the musician in [param column] (story 018 UI sound).
+signal musician_lifted(column: int)
+## The line swapped two slots: the moved musician came from [param from_column]
+## and landed in [param to_column] (story 018 UI sound).
+signal musicians_swapped(from_column: int, to_column: int)
 
 const CONFIG_PATH: String = "res://data/config.json"
 
@@ -190,21 +196,32 @@ func _hp_at(slot: int) -> int:
 
 
 func _foot(slot: int) -> Vector2:
+	var x: float = float(_cfg["first_column_x"]) + (slot >> 1) * float(_cfg["column_spacing"])
 	var y: float = float(_cfg["ground_y"])
 	if slot % 2 == 1:
+		x += float(_cfg["stacked_offset_x"])
 		y -= float(_cfg["stacked_rise"])
-	return Vector2(float(_cfg["first_column_x"]) + (slot >> 1) * float(_cfg["column_spacing"]), y)
+	return Vector2(x, y)
 
 
 func _note_pos(foot: Vector2) -> Vector2:
 	return foot + Vector2(0.0, -float(_cfg["figure_height"]) - float(_cfg["note_size"]) * 1.7)
 
 
+## The touch target of a slot. A column's two targets meet halfway between the two
+## musicians' feet: the front one reaches down over its name card, the back one up
+## over its own.
 func _slot_rect(slot: int) -> Rect2:
 	var foot: Vector2 = _foot(slot)
-	var top: float = _note_pos(foot).y - float(_cfg["slot_top_pad"])
+	var back: bool = slot % 2 == 1
 	var width: float = float(_cfg["slot_w"])
-	return Rect2(foot.x - width * 0.5, top, width, foot.y + float(_cfg["slot_bottom_pad"]) - top)
+	var split: float = foot.x + float(_cfg["stacked_offset_x"]) * (-0.5 if back else 0.5)
+	var top: float = _note_pos(foot).y - float(_cfg["slot_top_pad"])
+	var bottom: float = foot.y + float(_cfg["slot_bottom_pad"])
+	if back:
+		top -= float(_cfg["back_label_rise"])
+		bottom = foot.y + float(_cfg["slot_top_pad"])
+	return Rect2(split - width if back else split, top, width, bottom - top)
 
 
 ## Slot under [param pos], or -1.
@@ -243,6 +260,8 @@ func _on_press(pos: Vector2) -> void:
 		if _hero_at(hit) != null:
 			_pressed = hit
 			_press_pos = pos
+			if not _deselect_on_click:
+				musician_lifted.emit(hit >> 1)
 	_board.queue_redraw()
 
 
@@ -276,7 +295,8 @@ func _on_release(pos: Vector2) -> void:
 
 ## Asks the line to swap two slots, then refreshes the chord text.
 func _swap(slot_a: int, slot_b: int) -> void:
-	_line.swap_slots(slot_a >> 1, slot_a % 2 == 1, slot_b >> 1, slot_b % 2 == 1)
+	if _line.swap_slots(slot_a >> 1, slot_a % 2 == 1, slot_b >> 1, slot_b % 2 == 1):
+		musicians_swapped.emit(slot_a >> 1, slot_b >> 1)
 	_refresh()
 
 
@@ -295,13 +315,22 @@ func _draw_board() -> void:
 		var b: int = _slot(chord["second_column"], chord["second_stacked"])
 		LineView.draw_chord_band(_board, _note_pos(_foot(a)), _note_pos(_foot(b)),
 				_hero_at(a).color, _hero_at(b).color, float(_cfg["band_alpha"]), _harmony)
+	# The whole back row first, so every front musician is drawn over it.
+	for stacked in [true, false]:
+		for column in _line.column_count():
+			var slot: int = _slot(column, stacked)
+			var hero: HeroDef = _hero_at(slot)
+			if hero == null:
+				continue
+			var lifted: bool = _dragging and slot == _pressed
+			if not stacked and not lifted and _line.get_stacked(column) != null:
+				LineView.draw_separator(_board, hero.id, _figure_base(hero, _foot(slot)), 0.0,
+						0.0, _figures)
+			_draw_figure(hero, _foot(slot), 1.0 - float(_cfg["drag_alpha"]) if lifted else 1.0)
+	# Labels after every figure, so no figure covers a name or HP.
 	for slot in _line.column_count() * 2:
-		var hero: HeroDef = _hero_at(slot)
-		if hero == null:
-			continue
-		var lifted: bool = _dragging and slot == _pressed
-		_draw_figure(hero, _foot(slot), 1.0 - float(_cfg["drag_alpha"]) if lifted else 1.0)
-		_draw_labels(slot, hero)
+		if _hero_at(slot) != null:
+			_draw_labels(slot, _hero_at(slot))
 	if _dragging and _hero_at(_pressed) != null:
 		_draw_figure(_hero_at(_pressed),
 				_drag_pos + Vector2(0.0, float(_cfg["figure_height"]) * 0.5),
@@ -326,16 +355,18 @@ func _draw_header() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER, width, hint_size, bone)
 
 
-## The raised stage the ground row stands on: a lip over a darker face.
+## The raised stage both rows stand on: a floor reaching from the back row's feet
+## to just below the front row's, over a darker face.
 func _draw_stage() -> void:
-	var top: float = float(_cfg["ground_y"])
+	var rise: float = float(_cfg["stacked_rise"])
+	var top: float = float(_cfg["ground_y"]) - rise
 	var x: float = float(_cfg["stage_x"])
 	var width: float = float(_cfg["stage_w"])
 	var overhang: float = float(_cfg["stage_overhang_px"])
 	_board.draw_rect(Rect2(x, top, width, float(_cfg["chord_plate_y"]) - top),
 			Color(_cfg["stage_face"]))
-	_board.draw_rect(Rect2(x - overhang, top, width + overhang * 2.0, float(_cfg["stage_lip_h"])),
-			Color(_cfg["stage_lip"]))
+	_board.draw_rect(Rect2(x - overhang, top, width + overhang * 2.0,
+			rise + float(_cfg["stage_lip_h"])), Color(_cfg["stage_lip"]))
 
 
 func _draw_chord_list() -> void:
@@ -389,18 +420,24 @@ func _draw_outline(rect: Rect2, colour: Color, width: int) -> void:
 	_board.draw_style_box(box, rect)
 
 
-## The name card under a slot's feet.
+## A slot's name card: under the front musician's feet, above the back one's glyph.
 func _label_rect(slot: int) -> Rect2:
 	var rect: Rect2 = _slot_rect(slot)
-	return Rect2(rect.position.x, _foot(slot).y + float(_cfg["label_top_px"]), rect.size.x,
-			float(_cfg["label_h"]))
+	var foot: Vector2 = _foot(slot)
+	var y: float = foot.y + float(_cfg["label_top_px"])
+	if slot % 2 == 1:
+		y = _note_pos(foot).y - float(_cfg["back_label_rise"])
+	return Rect2(rect.position.x, y, rect.size.x, float(_cfg["label_h"]))
 
 
-## HP ribbon under the feet, then a card with the name and HP numbers.
+## The HP ribbon and the card with the name and HP numbers: ribbon then card under
+## the front musician's feet, card then ribbon above the back musician's glyph.
 func _draw_labels(slot: int, hero: HeroDef) -> void:
-	Stationery.draw_hp_ribbon(_board, _foot(slot) + Vector2(0.0, float(_cfg["hp_gap"])),
-			float(_hp_at(slot)) / hero.max_hp, _stationery)
 	var card: Rect2 = _label_rect(slot)
+	var ribbon_y: float = card.end.y if slot % 2 == 1 else _foot(slot).y
+	Stationery.draw_hp_ribbon(_board,
+			Vector2(_foot(slot).x, ribbon_y + float(_cfg["hp_gap"])),
+			float(_hp_at(slot)) / hero.max_hp, _stationery)
 	_board.draw_style_box(Stationery.card(_stationery, card.size.y), card)
 	var colour := Color(_stationery["bone"])
 	var line_h: float = float(_cfg["label_line_px"])
@@ -412,15 +449,18 @@ func _draw_labels(slot: int, hero: HeroDef) -> void:
 			card.size.x, int(_cfg["hp_size"]), colour)
 
 
+## Design units to screen for [param hero] standing at [param foot].
+func _figure_base(hero: HeroDef, foot: Vector2) -> Transform2D:
+	var scale_to_px: float = float(_figures["heroes"][hero.id]["height"]) \
+			* float(_cfg["camera_zoom"]) / MournerShapes.DESIGN_HEIGHT
+	return Transform2D(0.0, Vector2(scale_to_px, scale_to_px), 0.0, foot)
+
+
 ## Draws a musician's silhouette and unlit glyph preview with its feet at
 ## [param foot]; [param alpha] fades the whole figure.
 func _draw_figure(hero: HeroDef, foot: Vector2, alpha: float) -> void:
-	var scale_to_px: float = float(_figures["heroes"][hero.id]["height"]) \
-			* float(_cfg["camera_zoom"]) / MournerShapes.DESIGN_HEIGHT
 	var body := Color(LineView.INK, alpha)
-	MournerShapes.draw_hero(_board, hero.id,
-			Transform2D(0.0, Vector2(scale_to_px, scale_to_px), 0.0, foot), body, 0.0, 0.0,
-			_figures)
+	MournerShapes.draw_hero(_board, hero.id, _figure_base(hero, foot), body, 0.0, 0.0, _figures)
 	_board.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var centre: Vector2 = _note_pos(foot)
 	var radius: float = float(_cfg["note_size"])

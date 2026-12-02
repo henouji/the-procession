@@ -9,7 +9,8 @@ extends Node2D
 ## screen holds the first fight still until one tap (story 008): a browser plays no
 ## sound before the first input. The beat runs only in fights and the result pause
 ## (story 015): it stops at the camp and the end screens, and each fight restarts
-## it on a downbeat.
+## it on a downbeat. Every gameplay sound comes from one GameAudio (story 018),
+## rebound to each new run's line.
 
 const REORDER_SCENE: PackedScene = preload("res://src/ui/reorder_screen.tscn")
 const CHORD_BOOK_SCENE: PackedScene = preload("res://src/ui/chord_book.tscn")
@@ -22,6 +23,7 @@ var _end_screen: EndScreen
 var _reorder: ReorderScreen
 var _reward_screen: RewardScreen
 var _crescendo: Crescendo
+var _audio: GameAudio
 
 
 func _ready() -> void:
@@ -58,6 +60,10 @@ func _ready() -> void:
 	var meter := CrescendoMeter.new()
 	add_child(meter)
 	meter.bind(_crescendo)
+	_audio = GameAudio.new()
+	add_child(_audio)
+	_audio.bind(_run, Conductor)
+	_audio.bind_screens(_reward_screen, _reorder)
 	_run.connect_to(Conductor)
 	_restart()
 	_hold_for_first_tap()
@@ -115,9 +121,7 @@ func _on_run_started(line: Line, table: HarmonyTable) -> void:
 	enemy_view.world = _world
 	_views.add_child(enemy_view)
 	enemy_view.bind(_run, Conductor.get_beat_length())
-	var notes := NotePlayer.new()
-	_views.add_child(notes)
-	notes.bind(line, table)
+	_audio.bind_line(line, table)
 
 
 func _on_stage_changed(stage: RunState.Stage) -> void:
@@ -144,7 +148,7 @@ func _on_stage_changed(stage: RunState.Stage) -> void:
 			_end_screen.hide_end()
 
 
-func _on_pick_requested(index: int) -> void:
+func _on_pick_requested(index: int, _hero: HeroDef) -> void:
 	if _run.pick_reward(index):
 		_reward_screen.close()
 		_reorder.open()

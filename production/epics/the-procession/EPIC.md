@@ -25,3 +25,5 @@
 | 014 | Art bible pass: March HUD and Arrangement screen | UI | Complete | N/A |
 | 015 | Beat pauses between fights | Integration | Complete | N/A |
 | 016 | Stacked hero stands behind, not on top | UI | Ready | N/A |
+| 017 | Animal silhouette restyle | UI | Ready | N/A |
+| 018 | Chiptune audio | Visual/Feel | Complete | N/A |

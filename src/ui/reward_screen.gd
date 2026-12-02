@@ -11,12 +11,14 @@ extends CanvasLayer
 ## [codeblock]
 ## var screen := RewardScreen.new()
 ## add_child(screen)
-## screen.pick_requested.connect(func(index: int) -> void: run.pick_reward(index))
+## screen.pick_requested.connect(func(index: int, _hero: HeroDef) -> void: run.pick_reward(index))
 ## screen.open(run)   # in the CAMP stage while run.reward.offer is not empty
 ## [/codeblock]
 
-## The player chose the offered hero at [param index].
-signal pick_requested(index: int)
+## The player chose the offered [param hero] at [param index].
+signal pick_requested(index: int, hero: HeroDef)
+## The pointer or the focus came onto the card offering [param hero] (story 018 UI sound).
+signal card_hovered(hero: HeroDef)
 
 const CONFIG_PATH: String = "res://data/config.json"
 const NAVIGATION_ACTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down",
@@ -72,7 +74,9 @@ func open(run: RunState) -> void:
 	for i in run.reward.offer.size():
 		var hero: HeroDef = run.reward.offer[i]
 		var card: Button = _make_card(hero, run.reward.chords_for(hero, run.line, run.table))
-		card.pressed.connect(func() -> void: pick_requested.emit(i))
+		card.pressed.connect(func() -> void: pick_requested.emit(i, hero))
+		card.mouse_entered.connect(func() -> void: card_hovered.emit(hero))
+		card.focus_entered.connect(func() -> void: card_hovered.emit(hero))
 		_row.add_child(card)
 		_cards.append(card)
 	visible = true

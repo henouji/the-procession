@@ -1,0 +1,12 @@
+Reviewed-Content-Hash: data/config-notes.md 8ecf43b8d5bbe9fdb08070b5d0074165361d1653
+Reviewed-Content-Hash: data/config.json 71a875a9641654033485cfdb17e3b53006a27b71
+Reviewed-Content-Hash: src/ui/baton_fx.gd 5fd8d26b1fa0da65885d56f4a9bcaf1c5c631d06
+Reviewed-Content-Hash: src/ui/chord_popup.gd 9e3ebaa4a5c156b7dfe11b723d04895bfb744975
+Reviewed-Content-Hash: src/ui/crescendo_meter.gd 1d9f71a6f6bd43428524dc321993ab58e3b20e1e
+Reviewed-Content-Hash: src/ui/enemy_view.gd bd158e512284586bfd485b60d6a32909f69713a6
+Reviewed-Content-Hash: src/ui/line_view.gd dd4ad450b7bd24a8230915acfc0b1bca8b7cc475
+Reviewed-Content-Hash: src/ui/reorder_screen.gd 5f64f5a0d082e99584c89258c6135c72090f8821
+Reviewed-Content-Hash: src/ui/run_demo.gd 7872f61b3fb6bb97b5d5b9605c21b065571a678c
+Reviewed-Content-Hash: src/ui/mourner_shapes.gd f8803eb47cc82c3159b4c05d6c750f19c7b06b99
+Reviewed-Content-Hash: src/ui/stationery.gd c857d2d037ece654e00ab2fabcee9e61d35aedb7
+Reviewed-Content-Hash: src/ui/world_view.gd 22a801c678acc5aaf796b87cd100865b0b2c5649

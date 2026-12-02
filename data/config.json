@@ -26,16 +26,17 @@
 		"band_width_px": 14,
 		"band_keyline_px": 3,
 		"band_core_px": 3,
-		"popup_beats": 2.0,
+		"popup_beats": 4.5,
 		"popup_font_size": 30,
 		"popup_rise_px": 16,
-		"popup_stack_gap_px": 44,
-		"popup_above_px": 72,
+		"popup_stack_gap_px": 74,
+		"popup_above_px": 84,
 		"popup_glyph_scale": 0.55,
 		"popup_fade_beats": 0.5,
 		"flash_beats": 0.5,
 		"bob_beats": 0.5,
-		"bob_px": 16
+		"bob_px": 16,
+		"popup_min_y": 34
 	},
 	"notes": {
 		"note_seconds": 0.4,
@@ -71,12 +72,14 @@
 		"pip_gap": 10,
 		"pip_y": 608,
 		"pip_fill": "B08D45",
+		"pip_outline_px": 2,
 		"label_y": 646,
 		"label_w": 400,
 		"label_size": 20,
 		"amplified_label_size": 28,
-		"text_colour": "D8CFBF",
-		"text_outline_px": 6,
+		"card_w": 240,
+		"card_y": 599,
+		"card_h": 60,
 		"text": {
 			"charging": "Chords %d / %d",
 			"ready": "Tap to double a bar",
@@ -88,12 +91,12 @@
 		"first_column_x": 250,
 		"column_spacing": 150,
 		"ground_y": 470,
-		"stacked_rise": 170,
-		"figure_width": 56,
-		"figure_height": 110,
+		"stacked_rise": 190,
+		"figure_height": 124,
 		"note_size": 16,
 		"note_halo_scale": 1.9,
-		"keyline_px": 3
+		"keyline_px": 3,
+		"hp_gap": 8
 	},
 	"run": {
 		"enemy_path": "res://data/enemies/%s.tres",
@@ -143,41 +146,31 @@
 		}
 	},
 	"reorder": {
-		"fill": "6C7A9C",
-		"plate": "121014",
-		"plate_alpha": 0.88,
-		"text_colour": "D8CFBF",
-		"label_colour": "121014",
-		"select_colour": "B08D45",
 		"select_px": 5,
-		"slot_outline": "121014",
 		"slot_outline_alpha": 0.35,
 		"slot_outline_px": 2,
 		"hover_alpha": 0.8,
 		"first_column_x": 340,
 		"column_spacing": 200,
-		"ground_y": 500,
-		"stacked_rise": 220,
-		"figure_width": 56,
-		"figure_height": 110,
-		"note_size": 16,
-		"note_halo_scale": 1.9,
+		"ground_y": 522,
+		"stacked_rise": 240,
+		"figure_height": 138,
+		"note_size": 14,
 		"keyline_px": 3,
 		"slot_w": 150,
-		"slot_top_pad": 20,
-		"slot_bottom_pad": 56,
+		"slot_top_pad": 14,
+		"slot_bottom_pad": 62,
 		"drag_threshold_px": 12,
 		"drag_alpha": 0.8,
-		"name_size": 20,
+		"name_size": 18,
 		"hp_size": 18,
-		"label_gap_px": 22,
 		"title_size": 36,
 		"hint_size": 20,
 		"chord_size": 22,
-		"title_y": 24,
-		"hint_y": 76,
-		"chord_plate_y": 590,
-		"chord_plate_h": 130,
+		"title_y": 42,
+		"hint_y": 72,
+		"chord_plate_y": 596,
+		"chord_plate_h": 118,
 		"chord_x": 60,
 		"chord_line_gap_px": 6,
 		"button_w": 220,
@@ -186,13 +179,37 @@
 		"margin_px": 40,
 		"chord_rows": 3,
 		"chord_column_w": 420,
+		"chord_plate_margin_px": 8,
+		"camera_zoom": 1.12,
+		"band_alpha": 0.4,
+		"header_y": 6,
+		"header_h": 78,
+		"header_pad_px": 20,
+		"stage_x": 230,
+		"stage_w": 820,
+		"stage_lip_h": 10,
+		"stage_overhang_px": 12,
+		"stage_face": "55485A",
+		"stage_lip": "6B5A70",
+		"hp_gap": 5,
+		"label_top_px": 17,
+		"label_h": 44,
+		"label_line_px": 19,
+		"toggle_x": 16,
+		"toggle_y": 88,
+		"toggle_w": 240,
+		"toggle_h": 64,
+		"toggle_font_size": 18,
 		"text": {
 			"hint": "Drag a musician, or tap two to swap them. Stack a hero above a musician.",
 			"chords_header": "Chords this order will play",
 			"chord_line": "%s: %s + %s",
 			"no_chords": "No chords in this order",
 			"rest": "Rest",
-			"hp": "HP %d/%d"
+			"hp": "HP %d/%d",
+			"reduce_pulse": "Reduce screen pulse: %s",
+			"on": "On",
+			"off": "Off"
 		}
 	},
 	"reward": {
@@ -308,21 +325,9 @@
 		"first_x": 860,
 		"ground_y": 470,
 		"body": "121014",
-		"outline": "7A2333",
-		"eye": "D8CFBF",
 		"hurt_flash": "D8CFBF",
-		"outline_px": 2,
-		"eye_px": 4,
-		"hp_bar_h": 6,
-		"hp_bar_gap": 12,
-		"hp_bar_back": "121014",
-		"hp_bar_fill": "7A2333",
-		"hp_bar_line": "D8CFBF",
-		"band_bar_w": 56,
-		"band_bar_h": 6,
-		"band_bar_gap": 14,
-		"band_bar_fill": "D8CFBF",
-		"band_bar_back": "121014",
+		"hp_bar_h": 8,
+		"hp_bar_gap": 8,
 		"hurt_beats": 0.5,
 		"lunge_beats": 0.5,
 		"lunge_px": 40,
@@ -331,10 +336,10 @@
 		"title_size": 24,
 		"ward_y": 84,
 		"ward_size": 18,
-		"text_colour": "D8CFBF",
 		"gap_px": 30,
-		"text_outline": "121014",
-		"text_outline_px": 6
+		"card_pad_px": 16,
+		"tell_beats": 1,
+		"tell_rear_deg": 8
 	},
 	"end_screen": {
 		"win_fill": "CC9C68",
@@ -364,13 +369,135 @@
 		"bar_h_px": 12,
 		"pad_px": 8,
 		"font_size": 18,
-		"outline_px": 1,
-		"plate": "121014",
-		"plate_alpha": 0.88,
-		"text_colour": "D8CFBF",
+		"outline_px": 2,
 		"fill_colour": "D8CFBF",
 		"text": {
 			"label": "Crescendo"
+		}
+	},
+	"stationery": {
+		"ink": "121014",
+		"bone": "D8CFBF",
+		"brass": "B08D45",
+		"crimson": "7A2333",
+		"plate_alpha": 0.88,
+		"border_px": 3,
+		"select_px": 6,
+		"corner_ratio": 0.07,
+		"rule_px": 2,
+		"rule_inset_px": 4,
+		"display_font": "res://assets/fonts/noto_serif_display.ttf",
+		"display_axes": {
+			"wdth": 70,
+			"wght": 700
+		},
+		"hp_ribbon": {
+			"w": 64,
+			"h": 10,
+			"notch": 6,
+			"inset": 2
+		}
+	},
+	"world": {
+		"step": 3,
+		"sky": [
+			["23243A", "4E4A66"],
+			["2B2B48", "5E5470"],
+			["3A3354", "7A5E78"],
+			["4A3858", "946474"],
+			["5E3E5C", "AC7470"],
+			["72465C", "BE8A68"],
+			["844C5A", "CC9C68"]
+		],
+		"horizon_y": 300,
+		"far_luma_drop": 8,
+		"mid_luma_drop": 17,
+		"layer_floor_luma": 22.5,
+		"road_colour": "6B5A70",
+		"road_luma": 25,
+		"road_mark_luma": 22.5,
+		"road_y": 462,
+		"line_clearing": {
+			"half_width_px": 62,
+			"fade_px": 60,
+			"alpha": 0.0
+		},
+		"wall_y": 314,
+		"wall_h": 8,
+		"mid_spacing_px": 320,
+		"far_scroll": 0.25,
+		"road_scroll": 1.6,
+		"held_saturation": 0.5,
+		"pulse": {
+			"lift_luma": 6,
+			"cap_luma": 70,
+			"beats": 1.0,
+			"scale": 0.015,
+			"reduced_scale": 0.005
+		}
+	},
+	"figures": {
+		"act_beats": 0.75,
+		"strut": {
+			"leg_deg": 18,
+			"bob": 3,
+			"head_deg": 3,
+			"instrument_deg": 2
+		},
+		"heroes": {
+			"drummer": {
+				"height": 102,
+				"act": {
+					"body": [0, 3, 0],
+					"head": [0, 4, 6],
+					"prop": [0, 3, 0],
+					"instrument": [-2, 3, -8]
+				}
+			},
+			"horn": {
+				"height": 122,
+				"act": {
+					"head": [1, 0, 6],
+					"instrument": [-2, -6, 4]
+				}
+			},
+			"bell": {
+				"height": 110,
+				"act": {
+					"head": [0, -1, -8],
+					"instrument": [0, -8, -12]
+				}
+			},
+			"viol": {
+				"height": 118,
+				"act": {
+					"head": [-1, 0, -8],
+					"instrument": [-3, 0, -10]
+				}
+			},
+			"lute": {
+				"height": 112,
+				"act": {
+					"head": [0, 0, -5],
+					"instrument": [0, -3, -12]
+				}
+			},
+			"flute": {
+				"height": 108,
+				"act": {
+					"head": [0, -1, -5],
+					"prop": [0, -3, 6],
+					"instrument": [2, -6, 12]
+				}
+			},
+			"cantor": {
+				"height": 118,
+				"act": {
+					"head": [0, -1, -10],
+					"prop": [0, -4, -4],
+					"instrument": [1, -9, -6]
+				}
+			}
 		}
 	}
 }

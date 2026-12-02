@@ -1,30 +1,35 @@
 class_name EnemyView
 extends Node2D
-## Draws the enemies (wide, low, jagged, facing left, Ink with Bruise Crimson, never
-## lit: art bible sections 4 and 7), their HP bars, the band's HP bars and ward, and
-## the fight title. Reads the fight and the line; it never changes either.
+## Draws the enemies (wide, low, jagged, facing left, flat Ink with no eyes and
+## never lit; Bruise Crimson cracks only as the attack tell: art bible sections 3
+## to 5), their HP bars above them, and the card with the fight title and ward.
+## Reads the fight and the line; it never changes either.
 ## Implements design/game-brief.md Features item 4 (story-004-fights).
 ##
 ## Usage:
 ## [codeblock]
 ## var view := EnemyView.new()
+## view.world = world_view   # optional: pulse with the frame
 ## add_child(view)
 ## view.bind(run, Conductor.get_beat_length())
 ## [/codeblock]
 
-const JAGGED_POINTS: int = 9
+## The backdrop whose downbeat pulse the enemies follow; may be null.
+var world: WorldView
 
 var _run: RunState
 var _beat: float = 0.5
 var _cfg: Dictionary = {}
-var _line_cfg: Dictionary = {}
+var _stationery: Dictionary = {}
 var _text: Dictionary = {}
 var _hurt: Dictionary = {}    # Enemy -> seconds since hit
 var _lunge: Dictionary = {}   # Enemy -> seconds since attack
+var _outlines: Dictionary = {}  # enemy id -> unit outline
+var _cracks: Dictionary = {}    # enemy id -> unit crack polygons
 
 
-## Starts drawing [param run]'s current fight and line, following each new fight and
-## run. [param beat_length] is seconds per beat (Conductor.get_beat_length()).
+## Starts drawing [param run]'s current fight, following each new fight and run.
+## [param beat_length] is seconds per beat (Conductor.get_beat_length()).
 func bind(run: RunState, beat_length: float) -> void:
 	_run = run
 	_beat = beat_length
@@ -32,7 +37,7 @@ func bind(run: RunState, beat_length: float) -> void:
 	assert(file != null, "EnemyView: missing config")
 	var data: Dictionary = JSON.parse_string(file.get_as_text())
 	_cfg = data["enemy_view"]
-	_line_cfg = data["line_view"]
+	_stationery = data["stationery"]
 	_text = data["run"]["text"]
 	run.fight_started.connect(_on_fight_started)
 
@@ -48,19 +53,22 @@ func _draw() -> void:
 	if _run == null or _run.fight == null:
 		return
 	_draw_enemies()
-	_draw_band_bars()
 	_draw_hud()
 
 
 func _on_fight_started(fight: Fight, _index: int, _name: String) -> void:
 	_hurt.clear()
 	_lunge.clear()
+	for enemy in fight.enemies:
+		_outlines[enemy.def.id] = MournerShapes.enemy_outline(enemy.def.id)
+		_cracks[enemy.def.id] = MournerShapes.enemy_cracks(enemy.def.id)
 	fight.enemy_hit.connect(func(enemy: Fight.Enemy, _amount: int) -> void: _hurt[enemy] = 0.0)
 	fight.enemy_attacked.connect(func(enemy: Fight.Enemy, _damage: int) -> void: _lunge[enemy] = 0.0)
 
 
 func _draw_enemies() -> void:
 	var colour_body := Color(_cfg["body"])
+	var frame: Transform2D = world.frame_transform() if world != null else Transform2D.IDENTITY
 	var x: float = float(_cfg["first_x"])
 	var previous_width: float = 0.0
 	for i in _run.fight.enemies.size():
@@ -71,56 +79,54 @@ func _draw_enemies() -> void:
 			x += (previous_width + w) * 0.5 + float(_cfg["gap_px"])
 		previous_width = w
 		var foot := Vector2(x - _lunge_offset(enemy), float(_cfg["ground_y"]))
-		var body: Color = colour_body.lerp(Color(_cfg["hurt_flash"]), _hurt_amount(enemy))
-		var points := PackedVector2Array([foot + Vector2(-w * 0.5, 0.0)])
-		for k in JAGGED_POINTS + 1:
-			var px: float = -w * 0.5 + w * float(k) / JAGGED_POINTS
-			var py: float = -h * (0.6 + 0.4 * (0.5 + 0.5 * sin(k * 2.3))) if k % 2 == 0 else -h * 0.55
-			points.append(foot + Vector2(px, py))
-		points.append(foot + Vector2(w * 0.5, 0.0))
-		draw_colored_polygon(points, body)
-		draw_polyline(points, Color(_cfg["outline"]), float(_cfg["outline_px"]))
-		# Eyes on the left: enemies face left.
-		var eye := Color(_cfg["eye"])
-		draw_circle(foot + Vector2(-w * 0.28, -h * 0.4), float(_cfg["eye_px"]), eye)
-		draw_circle(foot + Vector2(-w * 0.15, -h * 0.4), float(_cfg["eye_px"]), eye)
-		var bar_pos: Vector2 = foot + Vector2(-w * 0.5, float(_cfg["hp_bar_gap"]))
-		_draw_bar(bar_pos, w, float(_cfg["hp_bar_h"]), float(enemy.hp) / enemy.max_hp,
-				Color(_cfg["hp_bar_fill"]), Color(_cfg["hp_bar_back"]), Color(_cfg["hp_bar_line"]))
+		var telling: bool = not _run.fight.is_over and enemy.cooldown <= int(_cfg["tell_beats"])
+		var pose := Transform2D(0.0, Vector2(w, h), 0.0, foot)
+		if telling:
+			# Rears on its back foot, lifting the head toward the line.
+			var heel: Vector2 = foot + Vector2(w * 0.4, 0.0)
+			pose = Transform2D(deg_to_rad(float(_cfg["tell_rear_deg"])), heel) \
+					* Transform2D(0.0, -heel) * pose
+		draw_set_transform_matrix(frame * pose)
+		draw_colored_polygon(_outlines[enemy.def.id],
+				colour_body.lerp(Color(_cfg["hurt_flash"]), _hurt_amount(enemy)))
+		if telling:
+			for crack: PackedVector2Array in _cracks[enemy.def.id]:
+				draw_colored_polygon(crack, Color(_stationery["crimson"]))
+		# The bar is UI: outside the frame's scale and the lunge's rear.
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		_draw_hp_bar(Vector2(foot.x, foot.y - h - float(_cfg["hp_bar_gap"])), w,
+				float(enemy.hp) / enemy.max_hp)
 
 
-func _draw_band_bars() -> void:
-	var line: Line = _run.line
-	for column in line.column_count():
-		var hero: HeroDef = line.get_ground(column)
-		if hero == null:
-			continue
-		var centre_x: float = float(_line_cfg["first_column_x"]) + column * float(_line_cfg["column_spacing"])
-		var width: float = float(_cfg["band_bar_w"])
-		_draw_bar(Vector2(centre_x - width * 0.5, float(_line_cfg["ground_y"]) + float(_cfg["band_bar_gap"])),
-				width, float(_cfg["band_bar_h"]), float(line.get_ground_hp(column)) / hero.max_hp,
-				Color(_cfg["band_bar_fill"]), Color(_cfg["band_bar_back"]), Color(_cfg["hp_bar_line"]))
+## Crimson on an Ink card, its bottom edge centred at [param bottom_centre].
+func _draw_hp_bar(bottom_centre: Vector2, width: float, fraction: float) -> void:
+	var height: float = float(_cfg["hp_bar_h"])
+	var border: float = float(_stationery["border_px"])
+	var bar := Rect2(bottom_centre - Vector2(width * 0.5, height + border), Vector2(width, height))
+	draw_rect(bar.grow(border), Color(_stationery["ink"]))
+	draw_rect(Rect2(bar.position, Vector2(width * clampf(fraction, 0.0, 1.0), height)),
+			Color(_stationery["crimson"]))
 
 
 func _draw_hud() -> void:
 	var title: String = _text["fight_title"] % [_run.fight_index + 1, _run.fight_count(), _run.fight_name()]
-	_draw_text(title, Vector2(float(_cfg["title_x"]), float(_cfg["title_y"])), int(_cfg["title_size"]))
-	_draw_text(_text["ward"] % _run.line.ward,
-			Vector2(float(_cfg["title_x"]), float(_cfg["ward_y"])), int(_cfg["ward_size"]))
-
-
-func _draw_text(text: String, at: Vector2, size: int) -> void:
+	var ward: String = _text["ward"] % _run.line.ward
 	var font: Font = ThemeDB.fallback_font
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
-			int(_cfg["text_outline_px"]), Color(_cfg["text_outline"]))
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(_cfg["text_colour"]))
-
-
-func _draw_bar(at: Vector2, width: float, height: float, fraction: float, fill: Color,
-		back: Color, line_colour: Color) -> void:
-	draw_rect(Rect2(at, Vector2(width, height)), back)
-	draw_rect(Rect2(at, Vector2(width * clampf(fraction, 0.0, 1.0), height)), fill)
-	draw_rect(Rect2(at, Vector2(width, height)), line_colour, false, 1.0)
+	var title_size: int = int(_cfg["title_size"])
+	var ward_size: int = int(_cfg["ward_size"])
+	var pad: float = float(_cfg["card_pad_px"])
+	var at := Vector2(float(_cfg["title_x"]), float(_cfg["title_y"]))
+	var width: float = maxf(
+			font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x,
+			font.get_string_size(ward, HORIZONTAL_ALIGNMENT_LEFT, -1, ward_size).x)
+	var top: float = at.y - font.get_ascent(title_size) - pad * 0.5
+	var card := Rect2(at.x - pad, top, width + pad * 2.0,
+			float(_cfg["ward_y"]) + font.get_descent(ward_size) + pad * 0.5 - top)
+	draw_style_box(Stationery.card(_stationery, card.size.y), card)
+	var bone := Color(_stationery["bone"])
+	draw_string(font, at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, bone)
+	draw_string(font, Vector2(at.x, float(_cfg["ward_y"])), ward, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			ward_size, bone)
 
 
 ## 1 at the moment of a hit, falling to 0 over the hurt time.

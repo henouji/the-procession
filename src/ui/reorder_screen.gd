@@ -1,15 +1,18 @@
 class_name ReorderScreen
 extends CanvasLayer
-## The camp reorder screen: the 4 columns with their ground musicians and stacked
-## heroes, the chords the CURRENT order would fire (named, live), and a Continue
-## button. Implements design/game-brief.md Features item 6 and Controls
+## The camp reorder (Arrangement) screen: a raised stage under a held sky with a
+## closer camera, the 4 columns with their ground musicians and stacked heroes,
+## unlit glyph previews, faint chord bands between harmonizing neighbours, the
+## chords the CURRENT order would fire (named, live), a Continue button and the
+## "Reduce screen pulse" toggle (story 014). Implements design/game-brief.md Features item 6 and Controls
 ## (story-005-reorder): swap by dragging one musician onto another slot, or by
 ## tapping two slots (tap the same one again to deselect). Touch works through
 ## Godot's default touch-to-mouse emulation. A stacked hero is placed above a
 ## musician by moving it to that column's stacked slot.
 ## Display only: every change goes through [method Line.swap_slots]; leaving the
-## camp is requested through [signal continue_requested] and the Chord Book (story
-## 010) through [signal chord_book_requested].
+## camp is requested through [signal continue_requested], the Chord Book (story
+## 010) through [signal chord_book_requested] and the pulse setting through
+## [signal reduce_pulse_changed].
 ##
 ## Usage:
 ## [codeblock]
@@ -24,6 +27,8 @@ extends CanvasLayer
 signal continue_requested
 ## The player pressed the Chord Book button.
 signal chord_book_requested
+## The player switched "Reduce screen pulse"; [param reduced] is the new setting.
+signal reduce_pulse_changed(reduced: bool)
 
 const CONFIG_PATH: String = "res://data/config.json"
 
@@ -32,6 +37,11 @@ var _table: HarmonyTable
 var _cfg: Dictionary = {}
 var _text: Dictionary = {}
 var _camp_text: Dictionary = {}
+var _figures: Dictionary = {}
+var _harmony: Dictionary = {}
+var _stationery: Dictionary = {}
+var _display_font: Font
+var _chords: Array[Dictionary] = []
 var _board: Control
 var _button: Button
 var _book_button: Button
@@ -58,6 +68,17 @@ func _ready() -> void:
 	_cfg = data["reorder"]
 	_text = _cfg["text"]
 	_camp_text = data["run"]["text"]
+	_figures = data["figures"]
+	_harmony = data["harmony"]
+	_stationery = data["stationery"]
+	_display_font = Stationery.display_font(_stationery)
+	# The held backdrop, seen by a closer camera that keeps the road's top in place.
+	var world := WorldView.new(true)
+	var zoom: float = float(_cfg["camera_zoom"])
+	var anchor := Vector2(WorldView.SCREEN.x * 0.5, float(data["world"]["road_y"]))
+	world.scale = Vector2(zoom, zoom)
+	world.position = anchor * (1.0 - zoom)
+	add_child(world)
 	_board = Control.new()
 	_board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_board.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -66,7 +87,8 @@ func _ready() -> void:
 	add_child(_board)
 	_button = Button.new()
 	_button.text = _camp_text["camp_continue"]
-	_button.add_theme_font_size_override("font_size", int(_cfg["button_font_size"]))
+	Stationery.style_button(_button, _stationery, float(_cfg["button_h"]),
+			int(_cfg["button_font_size"]))
 	_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	var margin: float = float(_cfg["margin_px"])
 	_button.offset_left = -(float(_cfg["button_w"]) + margin)
@@ -78,11 +100,23 @@ func _ready() -> void:
 	var book: Dictionary = data["chord_book"]
 	_book_button = Button.new()
 	_book_button.text = book["text"]["open"]
-	_book_button.add_theme_font_size_override("font_size", int(book["button_font_size"]))
+	Stationery.style_button(_book_button, _stationery, float(book["button_h"]),
+			int(book["button_font_size"]))
 	_book_button.position = Vector2(float(book["button_x"]), float(book["button_y"]))
 	_book_button.size = Vector2(float(book["button_w"]), float(book["button_h"]))
 	_book_button.pressed.connect(func() -> void: chord_book_requested.emit())
 	_board.add_child(_book_button)
+	var pulse_toggle := Button.new()
+	pulse_toggle.toggle_mode = true
+	pulse_toggle.text = _text["reduce_pulse"] % _text["off"]
+	Stationery.style_button(pulse_toggle, _stationery, float(_cfg["toggle_h"]),
+			int(_cfg["toggle_font_size"]))
+	pulse_toggle.position = Vector2(float(_cfg["toggle_x"]), float(_cfg["toggle_y"]))
+	pulse_toggle.size = Vector2(float(_cfg["toggle_w"]), float(_cfg["toggle_h"]))
+	pulse_toggle.toggled.connect(func(on: bool) -> void:
+		pulse_toggle.text = _text["reduce_pulse"] % _text["on" if on else "off"]
+		reduce_pulse_changed.emit(on))
+	_board.add_child(pulse_toggle)
 
 
 ## Shows [param line] and the chords of [param table] (the run's own objects; the
@@ -123,11 +157,13 @@ func _reset_pointer() -> void:
 	_deselect_on_click = false
 
 
-## Rebuilds the chord text from the line's current order and redraws.
+## Rebuilds the chord bands and text from the line's current order and redraws.
 func _refresh() -> void:
 	_chord_lines = PackedStringArray()
+	_chords.clear()
 	if _line != null and _table != null:
-		for chord: Dictionary in _table.preview_chords():
+		_chords = _table.preview_chords()
+		for chord: Dictionary in _chords:
 			var first: HeroDef = _hero_at(_slot(chord["first_column"], chord["first_stacked"]))
 			var second: HeroDef = _hero_at(_slot(chord["second_column"], chord["second_stacked"]))
 			var pair: HarmonyPair = chord["pair"]
@@ -161,7 +197,7 @@ func _foot(slot: int) -> Vector2:
 
 
 func _note_pos(foot: Vector2) -> Vector2:
-	return foot + Vector2(0.0, -float(_cfg["figure_height"]) - float(_cfg["note_size"]) * 1.8)
+	return foot + Vector2(0.0, -float(_cfg["figure_height"]) - float(_cfg["note_size"]) * 1.7)
 
 
 func _slot_rect(slot: int) -> Rect2:
@@ -249,23 +285,16 @@ func _swap(slot_a: int, slot_b: int) -> void:
 func _draw_board() -> void:
 	if _line == null:
 		return
-	var board_size: Vector2 = _board.size
-	var plate := Color(_cfg["plate"])
-	plate.a = float(_cfg["plate_alpha"])
-	var bone := Color(_cfg["text_colour"])
-	var font: Font = ThemeDB.fallback_font
-	_board.draw_rect(Rect2(Vector2.ZERO, board_size), Color(_cfg["fill"]))
-	# Title plate and text.
-	var hint_size: int = int(_cfg["hint_size"])
-	var title_size: int = int(_cfg["title_size"])
-	_board.draw_rect(Rect2(0.0, 0.0, board_size.x, float(_cfg["hint_y"]) + hint_size * 0.6), plate)
-	_board.draw_string(font, Vector2(0.0, float(_cfg["title_y"]) + title_size),
-			_camp_text["camp_title"], HORIZONTAL_ALIGNMENT_CENTER, board_size.x, title_size, bone)
-	_board.draw_string(font, Vector2(0.0, float(_cfg["hint_y"]) + hint_size * 0.3),
-			_text["hint"], HORIZONTAL_ALIGNMENT_CENTER, board_size.x, hint_size, bone)
-	# Slots, then musicians.
+	_draw_header()
+	_draw_stage()
 	for slot in _line.column_count() * 2:
 		_draw_slot(slot)
+	# Faint bands join the neighbours that would harmonize.
+	for chord: Dictionary in _chords:
+		var a: int = _slot(chord["first_column"], chord["first_stacked"])
+		var b: int = _slot(chord["second_column"], chord["second_stacked"])
+		LineView.draw_chord_band(_board, _note_pos(_foot(a)), _note_pos(_foot(b)),
+				_hero_at(a).color, _hero_at(b).color, float(_cfg["band_alpha"]), _harmony)
 	for slot in _line.column_count() * 2:
 		var hero: HeroDef = _hero_at(slot)
 		if hero == null:
@@ -277,15 +306,51 @@ func _draw_board() -> void:
 		_draw_figure(_hero_at(_pressed),
 				_drag_pos + Vector2(0.0, float(_cfg["figure_height"]) * 0.5),
 				float(_cfg["drag_alpha"]))
-	# Chord plate and list.
+	_draw_chord_list()
+
+
+## The title and hint on one card at the top.
+func _draw_header() -> void:
+	var font: Font = ThemeDB.fallback_font
+	var hint_size: int = int(_cfg["hint_size"])
+	var title_size: int = int(_cfg["title_size"])
+	var width: float = font.get_string_size(_text["hint"], HORIZONTAL_ALIGNMENT_LEFT, -1,
+			hint_size).x + float(_cfg["header_pad_px"]) * 2.0
+	var card := Rect2((_board.size.x - width) * 0.5, float(_cfg["header_y"]), width,
+			float(_cfg["header_h"]))
+	_board.draw_style_box(Stationery.card(_stationery, card.size.y), card)
+	var bone := Color(_stationery["bone"])
+	_board.draw_string(_display_font, Vector2(card.position.x, float(_cfg["title_y"])),
+			_camp_text["camp_title"], HORIZONTAL_ALIGNMENT_CENTER, width, title_size, bone)
+	_board.draw_string(font, Vector2(card.position.x, float(_cfg["hint_y"])), _text["hint"],
+			HORIZONTAL_ALIGNMENT_CENTER, width, hint_size, bone)
+
+
+## The raised stage the ground row stands on: a lip over a darker face.
+func _draw_stage() -> void:
+	var top: float = float(_cfg["ground_y"])
+	var x: float = float(_cfg["stage_x"])
+	var width: float = float(_cfg["stage_w"])
+	var overhang: float = float(_cfg["stage_overhang_px"])
+	_board.draw_rect(Rect2(x, top, width, float(_cfg["chord_plate_y"]) - top),
+			Color(_cfg["stage_face"]))
+	_board.draw_rect(Rect2(x - overhang, top, width + overhang * 2.0, float(_cfg["stage_lip_h"])),
+			Color(_cfg["stage_lip"]))
+
+
+func _draw_chord_list() -> void:
+	var bone := Color(_stationery["bone"])
+	var font: Font = ThemeDB.fallback_font
 	var plate_y: float = float(_cfg["chord_plate_y"])
-	_board.draw_rect(Rect2(0.0, plate_y, board_size.x, float(_cfg["chord_plate_h"])), plate)
+	var margin: float = float(_cfg["chord_plate_margin_px"])
+	var card := Rect2(margin, plate_y, _board.size.x - margin * 2.0, float(_cfg["chord_plate_h"]))
+	_board.draw_style_box(Stationery.card(_stationery, card.size.y), card)
 	var chord_size: int = int(_cfg["chord_size"])
 	var line_h: float = chord_size + float(_cfg["chord_line_gap_px"])
 	var x: float = float(_cfg["chord_x"])
 	var y: float = plate_y + line_h
 	_board.draw_string(font, Vector2(x, y), _text["chords_header"],
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, chord_size, Color(_cfg["select_colour"]))
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, chord_size, bone)
 	# A bigger band makes more chords than one column holds: wrap into more columns.
 	var rows: int = int(_cfg["chord_rows"])
 	for i in _chord_lines.size():
@@ -295,60 +360,72 @@ func _draw_board() -> void:
 				HORIZONTAL_ALIGNMENT_LEFT, -1.0, chord_size, bone)
 
 
+## Slots are outlined in Ink; the selected one gets the thick Brass border.
 func _draw_slot(slot: int) -> void:
 	var rect: Rect2 = _slot_rect(slot)
-	var outline := Color(_cfg["slot_outline"])
+	var outline := Color(_stationery["ink"])
 	outline.a = float(_cfg["slot_outline_alpha"])
 	if _dragging and slot == _hover and slot != _pressed:
 		outline.a = float(_cfg["hover_alpha"])
-	_board.draw_rect(rect, outline, false, float(_cfg["slot_outline_px"]))
+	_draw_outline(rect, outline, int(_cfg["slot_outline_px"]))
 	if _hero_at(slot) == null and slot % 2 == 0:
+		var card: Rect2 = _label_rect(slot)
+		_board.draw_style_box(Stationery.card(_stationery, card.size.y), card)
 		_board.draw_string(ThemeDB.fallback_font,
-				Vector2(rect.position.x, _foot(slot).y - float(_cfg["figure_height"]) * 0.4),
-				_text["rest"], HORIZONTAL_ALIGNMENT_CENTER, rect.size.x,
-				int(_cfg["name_size"]), Color(_cfg["label_colour"]))
+				card.position + Vector2(0.0, float(_cfg["label_line_px"])), _text["rest"],
+				HORIZONTAL_ALIGNMENT_CENTER, card.size.x, int(_cfg["name_size"]),
+				Color(_stationery["bone"]))
 	if slot == _selected:
-		var edge: float = float(_cfg["select_px"])
-		var keyline: float = float(_cfg["keyline_px"])
-		_board.draw_rect(rect.grow(keyline), Color(_cfg["plate"]), false, edge + keyline * 2.0)
-		_board.draw_rect(rect, Color(_cfg["select_colour"]), false, edge)
+		var edge: int = int(_cfg["select_px"])
+		var keyline: int = int(_cfg["keyline_px"])
+		_draw_outline(rect.grow(keyline), Color(_stationery["ink"]), edge + keyline * 2)
+		_draw_outline(rect, Color(_stationery["brass"]), edge)
 
 
-func _draw_labels(slot: int, hero: HeroDef) -> void:
-	var foot: Vector2 = _foot(slot)
+## A rounded border drawn as polygons (4.7 lines have no antialiasing feather).
+func _draw_outline(rect: Rect2, colour: Color, width: int) -> void:
+	var box: StyleBoxFlat = Stationery.bordered(_stationery, rect.size.x, colour, width)
+	box.draw_center = false
+	_board.draw_style_box(box, rect)
+
+
+## The name card under a slot's feet.
+func _label_rect(slot: int) -> Rect2:
 	var rect: Rect2 = _slot_rect(slot)
-	var colour := Color(_cfg["label_colour"])
-	var gap: float = float(_cfg["label_gap_px"])
+	return Rect2(rect.position.x, _foot(slot).y + float(_cfg["label_top_px"]), rect.size.x,
+			float(_cfg["label_h"]))
+
+
+## HP ribbon under the feet, then a card with the name and HP numbers.
+func _draw_labels(slot: int, hero: HeroDef) -> void:
+	Stationery.draw_hp_ribbon(_board, _foot(slot) + Vector2(0.0, float(_cfg["hp_gap"])),
+			float(_hp_at(slot)) / hero.max_hp, _stationery)
+	var card: Rect2 = _label_rect(slot)
+	_board.draw_style_box(Stationery.card(_stationery, card.size.y), card)
+	var colour := Color(_stationery["bone"])
+	var line_h: float = float(_cfg["label_line_px"])
 	var font: Font = ThemeDB.fallback_font
-	_board.draw_string(font, Vector2(rect.position.x, foot.y + gap), hero.display_name,
-			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, int(_cfg["name_size"]), colour)
-	_board.draw_string(font, Vector2(rect.position.x, foot.y + gap * 2.0),
+	_board.draw_string(font, card.position + Vector2(0.0, line_h), hero.display_name,
+			HORIZONTAL_ALIGNMENT_CENTER, card.size.x, int(_cfg["name_size"]), colour)
+	_board.draw_string(font, card.position + Vector2(0.0, line_h * 2.0),
 			_text["hp"] % [_hp_at(slot), hero.max_hp], HORIZONTAL_ALIGNMENT_CENTER,
-			rect.size.x, int(_cfg["hp_size"]), colour)
+			card.size.x, int(_cfg["hp_size"]), colour)
 
 
-## Draws a musician's silhouette and note with its feet at [param foot];
-## [param alpha] fades the whole figure.
+## Draws a musician's silhouette and unlit glyph preview with its feet at
+## [param foot]; [param alpha] fades the whole figure.
 func _draw_figure(hero: HeroDef, foot: Vector2, alpha: float) -> void:
-	var w: float = float(_cfg["figure_width"])
-	var h: float = float(_cfg["figure_height"])
+	var scale_to_px: float = float(_figures["heroes"][hero.id]["height"]) \
+			* float(_cfg["camera_zoom"]) / MournerShapes.DESIGN_HEIGHT
 	var body := Color(LineView.INK, alpha)
-	_board.draw_colored_polygon(PackedVector2Array([
-			foot + Vector2(-w * 0.5, 0.0), foot + Vector2(w * 0.5, 0.0),
-			foot + Vector2(w * 0.26, -h * 0.74), foot + Vector2(-w * 0.26, -h * 0.74)]), body)
-	_board.draw_colored_polygon(PackedVector2Array([
-			foot + Vector2(-w * 0.2, -h * 0.8), foot + Vector2(w * 0.2, -h * 0.8),
-			foot + Vector2(w * 0.2, -h), foot + Vector2(-w * 0.2, -h)]), body)
-	_board.draw_colored_polygon(PackedVector2Array([
-			foot + Vector2(-w * 0.36, -h * 0.8), foot + Vector2(w * 0.36, -h * 0.8),
-			foot + Vector2(w * 0.36, -h * 0.76), foot + Vector2(-w * 0.36, -h * 0.76)]), body)
+	MournerShapes.draw_hero(_board, hero.id,
+			Transform2D(0.0, Vector2(scale_to_px, scale_to_px), 0.0, foot), body, 0.0, 0.0,
+			_figures)
+	_board.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var centre: Vector2 = _note_pos(foot)
 	var radius: float = float(_cfg["note_size"])
-	var halo: Color = hero.color
-	halo.a = LineView.HALO_ALPHA * alpha
-	_board.draw_colored_polygon(NoteGlyph.grown(hero.shape, centre, radius,
-			radius * (float(_cfg["note_halo_scale"]) - 1.0)), halo)
+	# Unlit: flat hue and Ink keyline, no white core and no halo.
 	_board.draw_colored_polygon(NoteGlyph.grown(hero.shape, centre, radius,
 			float(_cfg["keyline_px"])), body)
 	_board.draw_colored_polygon(NoteGlyph.polygon(hero.shape, centre, radius),
-			Color(LineView.NOTE_CORE, alpha))
+			Color(hero.color, alpha))

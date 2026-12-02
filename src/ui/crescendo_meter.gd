@@ -1,6 +1,6 @@
 class_name CrescendoMeter
 extends CanvasLayer
-## The Crescendo meter: a labelled bar on an Ink plate in the top-right corner,
+## The Crescendo meter: a labelled bar on an Ink card in the top-right corner,
 ## above the fight, camp offer and reorder screens (design/art/art-bible.md
 ## sections 4 and 7). Implements design/game-brief.md Your systems: Crescendo
 ## (story-009-crescendo-thin). Display only: it reads the meter and takes no input.
@@ -16,6 +16,7 @@ const CONFIG_PATH: String = "res://data/config.json"
 
 var _crescendo: Crescendo
 var _cfg: Dictionary = {}
+var _stationery: Dictionary = {}
 var _board: Control
 
 
@@ -26,7 +27,9 @@ func _init() -> void:
 func _ready() -> void:
 	var file: FileAccess = FileAccess.open(CONFIG_PATH, FileAccess.READ)
 	assert(file != null, "CrescendoMeter: missing %s" % CONFIG_PATH)
-	_cfg = JSON.parse_string(file.get_as_text())["crescendo"]
+	var data: Dictionary = JSON.parse_string(file.get_as_text())
+	_cfg = data["crescendo"]
+	_stationery = data["stationery"]
 	_board = Control.new()
 	_board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -54,10 +57,8 @@ func _draw_meter() -> void:
 	var plate_size := Vector2(width + pad * 2.0, text_h + bar_h + pad * 3.0)
 	var origin := Vector2(_board.size.x - float(_cfg["margin_right_px"]) - plate_size.x,
 			float(_cfg["margin_top_px"]))
-	var plate := Color(_cfg["plate"])
-	plate.a = float(_cfg["plate_alpha"])
-	var bone := Color(_cfg["text_colour"])
-	_board.draw_rect(Rect2(origin, plate_size), plate)
+	var bone := Color(_stationery["bone"])
+	_board.draw_style_box(Stationery.card(_stationery, plate_size.y), Rect2(origin, plate_size))
 	_board.draw_string(font, origin + Vector2(pad, pad + font.get_ascent(font_size)),
 			_cfg["text"]["label"], HORIZONTAL_ALIGNMENT_LEFT, width, font_size, bone)
 	var bar := Rect2(origin + Vector2(pad, pad * 2.0 + text_h), Vector2(width, bar_h))

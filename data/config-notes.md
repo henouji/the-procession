@@ -26,19 +26,19 @@ Each file is a `HeroDef` (src/data/hero_def.gd): `shape` 0 circle, 1 triangle, 2
 - `harmony.band_width_px`: thickness of the band's coloured halo (14).
 - `harmony.band_keyline_px`: extra thickness of the black keyline around the band (3).
 - `harmony.band_core_px`: thickness of the white centre line of the band (3).
-- `harmony.popup_beats`: how long the pair popup lives, in beats (2.0; keep >= 1 so it is readable a full beat).
+- `harmony.popup_beats`: how long the pair popup lives, in beats (4.5: with the 0.5 fade it is held one full bar).
 - `harmony.popup_font_size`: popup text size in pixels (30).
 - `harmony.popup_rise_px`: how far the popup drifts upward over its life (16).
-- `harmony.popup_stack_gap_px`: vertical gap between popups from chords on the same beat (44).
-- `harmony.popup_above_px`: gap from the higher chord note up to the popup centre, so the plate clears the light band (72).
+- `harmony.popup_stack_gap_px`: step a new popup moves up while it would cover one still held (74). `harmony.popup_min_y`: highest the popup centre may start (34).
+- `harmony.popup_above_px`: gap from the higher chord note up to the popup centre (84).
 - `harmony.popup_glyph_scale`: popup note-glyph radius as a fraction of `popup_font_size` (0.55).
 - `harmony.popup_fade_beats`: beats at the end of the popup's life spent fading out (0.5).
 - `harmony.flash_beats`: beats both musicians of a chord stay flashing (0.5).
 - `harmony.bob_beats`: beats one bob (rise and fall) takes (0.5).
 - `harmony.bob_px`: height of the bob in pixels (16).
 - `line_view.first_column_x`, `column_spacing`: screen x of column 0 and the gap between columns (250, 150).
-- `line_view.ground_y`, `stacked_rise`: screen y of the ground musicians' feet and how much higher the stacked row stands (470, 170).
-- `line_view.figure_width`, `figure_height`: musician silhouette size in pixels (56, 110).
+- `line_view.ground_y`, `stacked_rise`: screen y of the ground musicians' feet and how much higher the stacked row stands (470, 190). `hp_gap`: HP ribbon distance below the feet (8).
+- `line_view.figure_height`: height the notes sit above, at least the tallest hero (124). Hero heights are in `figures`.
 - `line_view.note_size`: radius of the note glyph (circle, triangle, diamond, cross or heart; set by `shape` in the hero file) above each head (16); `note_halo_scale`: halo size relative to the note (1.9); `keyline_px`: black outline width (3).
 
 # data/harmonies/*.tres notes
@@ -70,24 +70,25 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `run.result_beats`: beats the "Fight cleared" pause lasts before camp or the win screen (4).
 - `run.text.*`: every on-screen word of the fights, camp and end screens (`%d`/`%s` are filled in by the code).
 - `enemy_view.first_x`, `ground_y`, `gap_px`: screen x of the front enemy's centre, its feet y, and the gap between neighbouring enemies (860, 470, 30).
-- `enemy_view.body`, `outline`, `eye`, `hurt_flash`: hex colours of an enemy: Mourner Ink body, Bruise Crimson outline, Bone eyes and hit flash. `outline_px`, `eye_px`: line width and eye radius (2, 4).
-- `enemy_view.hp_bar_h`, `hp_bar_gap`, `hp_bar_back`, `hp_bar_fill`, `hp_bar_line`: enemy HP bar height, distance below the feet, and colours (6, 12, Ink, Crimson, Bone).
-- `enemy_view.band_bar_w`, `band_bar_h`, `band_bar_gap`, `band_bar_back`, `band_bar_fill`: the ground musicians' HP bar size, distance below their feet, colours (56, 6, 14, Ink, Bone).
+- `enemy_view.body`, `hurt_flash`: Mourner Ink body and the Bone flash on a hit.
+- `enemy_view.hp_bar_h`, `hp_bar_gap`: enemy HP bar height and its distance above the enemy (8, 8). Colours come from `stationery` (crimson on Ink).
+- `enemy_view.tell_beats`, `tell_rear_deg`: beats before an attack during which the cracks show and the enemy rears, and the rear angle (1, 8). `card_pad_px`: padding of the fight title card (16).
 - `enemy_view.hurt_beats`, `lunge_beats`, `lunge_px`: hit flash length, attack lunge length (beats) and lunge distance (0.5, 0.5, 40).
-- `enemy_view.title_x`, `title_y`, `title_size`, `ward_y`, `ward_size`, `text_colour`, `text_outline`, `text_outline_px`: fight title and ward text position, size, colour and outline (40, 50, 24, 84, 18, Bone, Ink, 6).
+- `enemy_view.title_x`, `title_y`, `title_size`, `ward_y`, `ward_size`: fight title and ward text position and size (40, 50, 24, 84, 18).
 - `end_screen.win_fill`, `win_text`, `lose_fill`, `lose_text`: hex colours (win Parade Marigold with Ink text; loss Silence with Bone text). `fill_alpha`: fill opacity (0.92); `title_size`, `subtitle_size`, `gap_px`: text sizes and spacing (56, 24, 24).
 
 # reorder screen (story 005)
 
-- `reorder.fill`, `plate`, `plate_alpha`, `text_colour`, `select_colour`: hex colours and opacity: sky fill (opaque, hides the fight), Mourner Ink plates behind text (0.88), Bone text, Brass selection (6C7A9C, 121014, 0.88, D8CFBF, B08D45). `reorder.label_colour`: Ink, for the name and HP text under each musician, which sits on the sky (121014).
-- `reorder.select_px`, `slot_outline`, `slot_outline_alpha`, `slot_outline_px`, `hover_alpha`: Brass selection border width (5); empty-slot outline colour, opacity and width (Ink, 0.35, 2); outline opacity of the slot under a dragged musician (0.8).
-- `reorder.first_column_x`, `column_spacing`, `ground_y`, `stacked_rise`: screen x of column 0, gap between columns, feet y of the ground row, how much higher the stacked row stands (340, 200, 500, 220).
-- `reorder.figure_width`, `figure_height`, `note_size`, `note_halo_scale`, `keyline_px`: same meaning as the `line_view` keys (56, 110, 16, 1.9, 3).
-- `reorder.slot_w`, `slot_top_pad`, `slot_bottom_pad`: touch target of one slot: width, pixels above the note centre, pixels below the feet for the labels (150, 20, 56); targets are well over the 64 px floor.
+- `reorder.stage_face`, `stage_lip`, `stage_x`, `stage_w`, `stage_lip_h`, `stage_overhang_px`: raised stage colours and shape; its top is `ground_y`. `camera_zoom`: Arrangement closer camera (1.12). `band_alpha`: opacity of the preview chord bands (0.4).
+- `reorder.select_px`, `slot_outline_alpha`, `slot_outline_px`, `hover_alpha`: Brass selection border width (5); Ink slot outline opacity and width; outline opacity of the slot under a dragged musician (0.8).
+- `reorder.first_column_x`, `column_spacing`, `ground_y`, `stacked_rise`: screen x of column 0, gap between columns, feet y of the ground row, how much higher the stacked row stands (340, 200, 522, 240).
+- `reorder.figure_height`: height the glyph previews sit above (138). `note_size`, `keyline_px`: glyph preview radius and Ink outline (14, 3).
+- `reorder.slot_w`, `slot_top_pad`, `slot_bottom_pad`: touch target of one slot: width, pixels above the glyph centre, pixels below the feet (150, 14, 62); well over the 64 px floor.
 - `reorder.drag_threshold_px`: pointer travel before a press counts as a drag rather than a click (12). `drag_alpha`: opacity of the figure held under the pointer (0.8).
-- `reorder.name_size`, `hp_size`, `label_gap_px`: size of the name and HP lines under each musician and the gap between them (20, 18, 22).
-- `reorder.title_size`, `hint_size`, `chord_size`, `title_y`, `hint_y`: text sizes and y positions of the title, hint line and chord list (36, 20, 22, 24, 76).
-- `reorder.chord_plate_y`, `chord_plate_h`, `chord_x`, `chord_line_gap_px`: the chord list plate: top y, height, left x of text, gap between lines (590, 130, 60, 6).
+- `reorder.name_size`, `hp_size`: name and HP text (18, 18). `hp_gap`, `label_top_px`, `label_h`, `label_line_px`: HP ribbon and name card placement below the feet.
+- `reorder.title_size`, `hint_size`, `chord_size`, `title_y`, `hint_y`: text sizes and text baselines of the title and hint (36, 20, 22, 42, 72). `header_y`, `header_h`, `header_pad_px`: the card behind them.
+- `reorder.chord_plate_y`, `chord_plate_h`, `chord_plate_margin_px`, `chord_x`, `chord_line_gap_px`: the chord list card: top y, height, side margin, left x of text, gap between lines (596, 118, 8, 60, 6).
+- `reorder.toggle_x`, `toggle_y`, `toggle_w`, `toggle_h`, `toggle_font_size`: the "Reduce screen pulse" button (16, 88, 240, 64, 18).
 - `reorder.button_w`, `button_h`, `button_font_size`, `margin_px`: Continue button size and font, and its distance from the bottom-right corner (220, 72, 26, 40).
 - `reorder.text.*`: on-screen words of the screen (`%s`/`%d` are filled by the code). The title and Continue button reuse `run.text.camp_title` and `run.text.camp_continue`.
 - `reorder.chord_rows`, `chord_column_w`: chord lines per column of the chord plate before wrapping into the next column, and the column width (3, 420).
@@ -115,9 +116,9 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `crescendo.layer_amplitude`: peak volume of the layer at full level, 0 to 1 (0.12).
 - `crescendo.layer_attack_seconds`: rise time at the start of each layer note, to avoid a click (0.02).
 - `crescendo.margin_right_px`, `margin_top_px`: distance of the meter plate from the top-right corner (16, 16).
-- `crescendo.width_px`, `bar_h_px`, `pad_px`: bar width and height and the plate padding around label and bar (140, 12, 8).
-- `crescendo.font_size`, `outline_px`: label text size (18) and width of the bar's outline (1).
-- `crescendo.plate`, `plate_alpha`, `text_colour`, `fill_colour`: Mourner Ink plate and its opacity (0.88), Bone label and outline, Bone bar fill (121014, 0.88, D8CFBF, D8CFBF).
+- `crescendo.width_px`, `bar_h_px`, `pad_px`: bar width and height and the card padding around label and bar (140, 12, 8).
+- `crescendo.font_size`, `outline_px`: label text size (18) and width of the bar's outline (2).
+- `crescendo.fill_colour`: Bone bar fill. The card and label colours come from `stationery`.
 - `crescendo.text.label`: the word above the meter bar.
 
 # baton (story 007)
@@ -140,19 +141,19 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `baton_view.landed_deg`: angle it lands at on a downbeat, and on each beat of the doubled bar (20).
 - `baton_view.flick_beats`: beats the upward flick takes (0.2).
 - `baton_view.land_beats`: beats before the downbeat at which the queued baton starts to fall (0.35).
-- `baton_view.dim_alpha`: opacity of the Ink held over the sky in the doubled bar (0.35).
+- `baton_view.dim_alpha`: opacity of the Ink held over the backdrop in the doubled bar (0.35); layers stop at `world.layer_floor_luma`.
 - `baton_view.dim_ease_beats`: beats the sky takes to darken and to return (0.5).
 - `baton_view.pip_w`: width of one charge bar (26).
 - `baton_view.pip_h`: height of one charge bar (8).
 - `baton_view.pip_gap`: gap between charge bars (10).
 - `baton_view.pip_y`: screen y of the top of the charge bars (608).
 - `baton_view.pip_fill`: Brass hex colour of a filled charge bar (B08D45).
+- `baton_view.pip_outline_px`: width of the Bone frame around each charge bar (2).
 - `baton_view.label_y`: screen y of the words' baseline (646).
 - `baton_view.label_w`: width the words are centred in (400).
 - `baton_view.label_size`: text size of the charging, ready and queued words (20).
 - `baton_view.amplified_label_size`: text size of the doubled-bar words (28).
-- `baton_view.text_colour`: Bone hex colour of the words (D8CFBF).
-- `baton_view.text_outline_px`: Ink outline width of the words (6).
+- `baton_view.card_w`, `card_y`, `card_h`: width, top and height of the Ink card behind the charge bars and words (240, 599, 60). Card and text colours come from `stationery`.
 - `baton_view.text.charging`: words while charging; the two `%d` are chords collected and needed.
 - `baton_view.text.ready`: words when a tap is ready.
 - `baton_view.text.queued`: words between the tap and its downbeat.
@@ -185,3 +186,23 @@ Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are H
 - `chord_book.text.open`: words on the camp screen button that opens the book.
 - `chord_book.text.close`: words on the button that closes the book.
 - `chord_book.text.pair_line`: a chord's pair; the two `%s` are the musicians' names.
+
+# art bible pass (story 014)
+
+- `stationery.ink`, `bone`, `brass`, `crimson`, `plate_alpha`: UI colours and card opacity (art bible section 4).
+- `stationery.border_px`, `select_px`, `corner_ratio`: card border, thicker Brass selection border, corner radius as a fraction of height (3, 6, 0.07).
+- `stationery.rule_px`, `rule_inset_px`: the two flat Brass rules on chord ribbons.
+- `stationery.display_font`, `display_axes`: bundled variable serif (licence `assets/fonts/OFL.txt`) and its OpenType axis values (`wdth` 70 condensed, `wght` 700 bold), for text of 28 px or more only.
+- `stationery.hp_ribbon`: hero HP ribbon width, height, end notch and fill inset.
+- `world.step`, `sky`: the fixed sky step (0-6 = K0-K6) and the zenith/horizon pairs.
+- `world.horizon_y`: y where the sky gradient reaches the horizon colour.
+- `world.far_luma_drop`, `mid_luma_drop`, `layer_floor_luma`: layer luma below the horizon (percent) and the floor.
+- `world.road_colour`, `road_luma`, `road_mark_luma`, `road_y`: road hue, value and top.
+- `world.wall_y`, `wall_h`, `mid_spacing_px`: mid wall and the prop spacing; one prop passes per bar.
+- `world.line_clearing`: mid wall and props behind the line. `half_width_px` kept clear either side of the outer columns (62), `fade_px` distance over which they fade outside that (60), `alpha` their opacity inside it (0, so nothing overlaps).
+- `world.far_scroll`, `road_scroll`: far and road speed relative to the mid layer.
+- `world.held_saturation`: sky saturation kept on the Arrangement screen (0.5).
+- `world.pulse`: horizon lift and its cap (luma points), length in beats, scale bump normally and with reduced pulse.
+- `figures.act_beats`: length of the act pose.
+- `figures.strut`: leg swing and head and instrument tilt (degrees), body lift (design units, figure = 100).
+- `figures.heroes.<id>.height`: pixel height at 720p. `act.<part>`: x, y (design units) and degrees of that part at the peak of the act pose.

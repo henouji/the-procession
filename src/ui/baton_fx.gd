@@ -1,12 +1,13 @@
 class_name BatonFx
 extends Node2D
 ## Draws the baton (one diagonal stroke: #FFF6E8 core and halo, Ink keyline; a dim
-## ghost while charging), its charge pips and words, and holds the sky darker for
-## the doubled bar. Also reads the tap. Implements design/game-brief.md Features
+## ghost while charging), its charge pips and words on an Ink card, and holds the
+## backdrop darker for the doubled bar. Also reads the tap. Implements design/game-brief.md Features
 ## item 5 and design/art/art-bible.md sections 3, 4 and 7 (story-007-baton-tap).
 ## Display and input only: a tap is requested through [signal tap_requested].
 ##
-## Add it above the sky and below the figures, so the darkening covers only the sky.
+## Add it above the backdrop and below the figures. The darkening is drawn by
+## [member world], which keeps its layers above their luma floor.
 ## One left press anywhere that no Control consumed is a tap. Touch arrives as the
 ## same press through Godot's default touch-to-mouse emulation, so screen-touch
 ## events are ignored here to avoid counting one touch twice.
@@ -14,6 +15,7 @@ extends Node2D
 ## Usage:
 ## [codeblock]
 ## var fx := BatonFx.new()
+## fx.world = world_view
 ## add_child(fx)
 ## fx.bind(run, Conductor)
 ## fx.tap_requested.connect(func() -> void: run.tap_baton())
@@ -24,10 +26,14 @@ signal tap_requested
 
 const CONFIG_PATH: String = "res://data/config.json"
 
+## The backdrop held darker during the doubled bar; may be null.
+var world: WorldView
+
 var _run: RunState
 var _conductor: Node
 var _cfg: Dictionary = {}
 var _text: Dictionary = {}
+var _stationery: Dictionary = {}
 var _since_beat: float = 0.0
 var _since_tap: float = 0.0
 var _dim: float = 0.0   # 0 normal sky, 1 fully held down for the doubled bar
@@ -39,7 +45,9 @@ func bind(run: RunState, conductor: Node) -> void:
 	_conductor = conductor
 	var file: FileAccess = FileAccess.open(CONFIG_PATH, FileAccess.READ)
 	assert(file != null, "BatonFx: missing %s" % CONFIG_PATH)
-	_cfg = JSON.parse_string(file.get_as_text())["baton_view"]
+	var data: Dictionary = JSON.parse_string(file.get_as_text())
+	_cfg = data["baton_view"]
+	_stationery = data["stationery"]
 	_text = _cfg["text"]
 	conductor.beat_hit.connect(
 			func(_bar: int, _beat_index: int, _is_downbeat: bool) -> void: _since_beat = 0.0)
@@ -62,17 +70,17 @@ func _process(delta: float) -> void:
 	var amplified: bool = _run.stage == RunState.Stage.FIGHT \
 			and _run.baton.state == Baton.State.AMPLIFYING
 	_dim = move_toward(_dim, 1.0 if amplified else 0.0, delta / _seconds("dim_ease_beats"))
+	if world != null:
+		world.dim = float(_cfg["dim_alpha"]) * _dim
 	queue_redraw()
 
 
 func _draw() -> void:
 	if _run == null:
 		return
-	if _dim > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size),
-				Color(LineView.INK, float(_cfg["dim_alpha"]) * _dim))
 	if _run.stage != RunState.Stage.FIGHT:
 		return
+	_draw_card()
 	_draw_stroke()
 	_draw_pips()
 	_draw_words()
@@ -133,6 +141,14 @@ func _draw_grown(outline: PackedVector2Array, grow: float, colour: Color) -> voi
 		draw_colored_polygon(part, colour)
 
 
+## The Ink card behind the charge bars and words; the stroke is drawn over it.
+func _draw_card() -> void:
+	var width: float = float(_cfg["card_w"])
+	var top: float = float(_cfg["card_y"])
+	var card := Rect2(float(_cfg["x"]) - width * 0.5, top, width, float(_cfg["card_h"]))
+	draw_style_box(Stationery.card(_stationery, card.size.y), card)
+
+
 ## One flat Brass bar per chord needed; filled bars are chords collected.
 func _draw_pips() -> void:
 	var count: int = _run.baton.chords_to_charge
@@ -144,6 +160,8 @@ func _draw_pips() -> void:
 		draw_rect(rect.grow(float(_cfg["keyline_px"])), LineView.INK)
 		if i < _run.baton.charge:
 			draw_rect(rect, Color(_cfg["pip_fill"]))
+		# Bone frame, so an empty bar shows on the Ink card.
+		draw_rect(rect, Color(_stationery["bone"]), false, float(_cfg["pip_outline_px"]))
 
 
 func _draw_words() -> void:
@@ -162,7 +180,5 @@ func _draw_words() -> void:
 	var font: Font = ThemeDB.fallback_font
 	var width: float = float(_cfg["label_w"])
 	var at := Vector2(float(_cfg["x"]) - width * 0.5, float(_cfg["label_y"]))
-	draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_CENTER, width, font_size,
-			int(_cfg["text_outline_px"]), LineView.INK)
 	draw_string(font, at, words, HORIZONTAL_ALIGNMENT_CENTER, width, font_size,
-			Color(_cfg["text_colour"]))
+			Color(_stationery["bone"]))

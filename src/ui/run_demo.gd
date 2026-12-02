@@ -4,14 +4,15 @@ extends Node2D
 ## offer (story 006), then the reorder screen (story 005). The Crescendo meter
 ## (story 009) stays on screen across all of them. The baton (story 007) is drawn
 ## between the sky and the figures, and its taps are passed to the run. The Chord
-## Book (story 010) opens over the reorder screen.
+## Book (story 010) opens over the reorder screen. The backdrop (story 014)
+## marches during fights and the result pause, and is still otherwise.
 
-const SKY: Color = Color("6C7A9C")
 const REORDER_SCENE: PackedScene = preload("res://src/ui/reorder_screen.tscn")
 const CHORD_BOOK_SCENE: PackedScene = preload("res://src/ui/chord_book.tscn")
 
 # Held as members: RefCounted objects are freed when _ready returns otherwise.
 var _run: RunState
+var _world: WorldView
 var _views: Node2D
 var _end_screen: EndScreen
 var _reorder: ReorderScreen
@@ -20,14 +21,12 @@ var _crescendo: Crescendo
 
 
 func _ready() -> void:
-	var sky := ColorRect.new()
-	sky.color = SKY
-	sky.size = get_viewport_rect().size
-	# Otherwise the sky swallows every press before it can reach the baton.
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(sky)
+	_world = WorldView.new()
+	add_child(_world)
+	_world.bind(Conductor)
 	_run = RunState.new()
 	var baton_fx := BatonFx.new()
+	baton_fx.world = _world
 	add_child(baton_fx)
 	baton_fx.bind(_run, Conductor)
 	baton_fx.tap_requested.connect(func() -> void: _run.tap_baton())
@@ -41,6 +40,8 @@ func _ready() -> void:
 	_reorder = REORDER_SCENE.instantiate() as ReorderScreen
 	add_child(_reorder)
 	_reorder.continue_requested.connect(func() -> void: _run.leave_camp())
+	_reorder.reduce_pulse_changed.connect(func(reduced: bool) -> void:
+			_world.reduce_pulse = reduced)
 	var chord_book := CHORD_BOOK_SCENE.instantiate() as ChordBook
 	add_child(chord_book)
 	_reorder.chord_book_requested.connect(func() -> void: chord_book.open(_run.chord_record))
@@ -68,9 +69,11 @@ func _on_run_started(line: Line, table: HarmonyTable) -> void:
 	_reorder.bind(line, table)
 	_crescendo.start_run(table)
 	var line_view := LineView.new()
+	line_view.world = _world
 	_views.add_child(line_view)
 	line_view.bind(line, table, Conductor.get_beat_length())
 	var enemy_view := EnemyView.new()
+	enemy_view.world = _world
 	_views.add_child(enemy_view)
 	enemy_view.bind(_run, Conductor.get_beat_length())
 	var notes := NotePlayer.new()
@@ -79,6 +82,7 @@ func _on_run_started(line: Line, table: HarmonyTable) -> void:
 
 
 func _on_stage_changed(stage: RunState.Stage) -> void:
+	_world.marching = stage == RunState.Stage.FIGHT or stage == RunState.Stage.RESULT
 	_reorder.close()
 	_reward_screen.close()
 	if stage == RunState.Stage.CAMP:

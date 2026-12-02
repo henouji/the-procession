@@ -243,11 +243,6 @@
             "type": "command",
             "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-assets.sh\"; exit $? #> ; exit 0",
             "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "echo `# <#` >/dev/null; bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-skill-change.sh\"; exit $? #> ; exit 0",
-            "timeout": 5
           }
         ]
       }

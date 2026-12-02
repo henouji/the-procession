@@ -23,5 +23,5 @@
 | 012 | Chord Book, built out | UI | Ready | N/A |
 | 013 | Flutist chord (Vigil) | Config/Data | Ready | N/A |
 | 014 | Art bible pass: March HUD and Arrangement screen | UI | Complete | N/A |
-| 015 | Beat pauses between fights | Integration | Ready | N/A |
+| 015 | Beat pauses between fights | Integration | Complete | N/A |
 | 016 | Stacked hero stands behind, not on top | UI | Ready | N/A |

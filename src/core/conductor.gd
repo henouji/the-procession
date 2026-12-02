@@ -42,6 +42,7 @@ var is_downbeat: bool:
 	get:
 		return beat_index == 0
 
+var _max_mix_age: float = 0.0
 var _player: AudioStreamPlayer
 var _music: AudioStreamSynchronized
 var _layer_config: Dictionary = {}
@@ -78,10 +79,29 @@ func get_beat_length() -> float:
 	return 60.0 / bpm
 
 
-## Pauses the base track and the clock. Example: [code]conductor.pause_clock()[/code]
+## Pauses the base track, the extra layer and the clock. No [signal beat_hit] fires
+## afterwards, even when this is called from a beat_hit handler.
+## Example: [code]conductor.pause_clock()[/code]
 func pause_clock() -> void:
 	_running = false
 	_player.stream_paused = true
+
+
+## Plays the base track from the start and counts beats from 0 again; the extra
+## layer keeps its level. The start screen calls this on the first tap
+## (story-008-web-windows-export), and every fight starts with it, on a downbeat
+## (story-015-beat-pause-between-fights).
+## Example: [code]conductor.restart_clock()[/code]
+func restart_clock() -> void:
+	_player.stream_paused = false
+	_player.play()
+	bar = 0
+	beat_index = 0
+	_loops = 0
+	_song_estimate = 0.0
+	_last_beat_number = -1
+	_last_tick_usec = Time.get_ticks_usec()
+	_running = true
 
 
 ## Resumes from the exact paused position; re-reads the position so no beat
@@ -112,12 +132,15 @@ func _advance() -> void:
 	_last_tick_usec = now_usec
 	_loops = maxi(_loops, roundi((_song_estimate + gap - position) / _loop_length))
 	_song_estimate = _loops * _loop_length + position
+	# The mix age is capped: while nothing is mixed (a browser before the first
+	# input) it grows without limit, and beats would run ahead of the audio.
 	var song_time: float = _loops * _loop_length + position \
-			+ AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency() \
-			- visual_offset
+			+ minf(AudioServer.get_time_since_last_mix(), _max_mix_age) \
+			- AudioServer.get_output_latency() - visual_offset
 	var beat_number: int = floori(song_time / get_beat_length())
-	# Monotonic guard: a beat number is emitted at most once.
-	while _last_beat_number < beat_number:
+	# Monotonic guard: a beat number is emitted at most once. A handler may pause
+	# the clock, which ends the loop.
+	while _running and _last_beat_number < beat_number:
 		_last_beat_number += 1
 		if _last_beat_number < 0:
 			continue
@@ -134,6 +157,7 @@ func _load_config() -> void:
 	bpm = float(section["bpm"])
 	beats_per_bar = int(section["beats_per_bar"])
 	visual_offset = float(section["visual_offset_ms"]) / 1000.0
+	_max_mix_age = float(section["max_mix_age_ms"]) / 1000.0
 	_layer_config = data["crescendo"]
 	assert(not _layer_config["layer_notes_hz"].is_empty(), "Conductor: no layer notes")
 

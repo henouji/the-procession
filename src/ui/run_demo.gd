@@ -5,7 +5,11 @@ extends Node2D
 ## (story 009) stays on screen across all of them. The baton (story 007) is drawn
 ## between the sky and the figures, and its taps are passed to the run. The Chord
 ## Book (story 010) opens over the reorder screen. The backdrop (story 014)
-## marches during fights and the result pause, and is still otherwise.
+## marches during fights and the result pause, and is still otherwise. A start
+## screen holds the first fight still until one tap (story 008): a browser plays no
+## sound before the first input. The beat runs only in fights and the result pause
+## (story 015): it stops at the camp and the end screens, and each fight restarts
+## it on a downbeat.
 
 const REORDER_SCENE: PackedScene = preload("res://src/ui/reorder_screen.tscn")
 const CHORD_BOOK_SCENE: PackedScene = preload("res://src/ui/chord_book.tscn")
@@ -56,6 +60,41 @@ func _ready() -> void:
 	meter.bind(_crescendo)
 	_run.connect_to(Conductor)
 	_restart()
+	_hold_for_first_tap()
+
+
+## Stops the clock and covers the screen with one full-screen button. The press is
+## taken by the button, so it never reaches the baton.
+func _hold_for_first_tap() -> void:
+	var file: FileAccess = FileAccess.open("res://data/config.json", FileAccess.READ)
+	assert(file != null, "RunDemo: missing config")
+	var data: Dictionary = JSON.parse_string(file.get_as_text())
+	var cfg: Dictionary = data["start_screen"]
+	var look: Dictionary = data["stationery"]
+	Conductor.pause_clock()
+	_world.marching = false
+	var layer := CanvasLayer.new()
+	layer.layer = 11  # above the end screen
+	add_child(layer)
+	var button := Button.new()
+	button.text = cfg["text"]
+	button.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(Color(look["ink"]), float(cfg["fill_alpha"]))
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, fill)
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color",
+			"font_hover_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(state, Color(look["bone"]))
+	button.add_theme_font_override("font", Stationery.display_font(look))
+	button.add_theme_font_size_override("font_size", int(cfg["font_size"]))
+	button.pressed.connect(func() -> void:
+			layer.queue_free()
+			_world.marching = true
+			Conductor.restart_clock())
+	layer.add_child(button)
+	button.grab_focus()
 
 
 func _restart() -> void:
@@ -83,6 +122,12 @@ func _on_run_started(line: Line, table: HarmonyTable) -> void:
 
 func _on_stage_changed(stage: RunState.Stage) -> void:
 	_world.marching = stage == RunState.Stage.FIGHT or stage == RunState.Stage.RESULT
+	# RESULT leaves the clock running: its length is counted in beats.
+	match stage:
+		RunState.Stage.FIGHT:
+			Conductor.restart_clock()
+		RunState.Stage.CAMP, RunState.Stage.WON, RunState.Stage.LOST:
+			Conductor.pause_clock()
 	_reorder.close()
 	_reward_screen.close()
 	if stage == RunState.Stage.CAMP:

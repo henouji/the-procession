@@ -6,6 +6,6 @@
 script = ExtResource("1_pair")
 hero_a = "drummer"
 hero_b = "viol"
-display_name = "DIRGE"
+display_name = "STOMP"
 damage = 5
 damage_to_all = true

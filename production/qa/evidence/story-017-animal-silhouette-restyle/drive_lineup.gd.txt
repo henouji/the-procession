@@ -1,0 +1,102 @@
+extends SceneTree
+## Story 017 Part A evidence: the seven musicians and both enemies on the twilight
+## backdrop, normal over fallen, and a 48 px solid-black silhouette sheet.
+
+const OUT := "res://production/qa/evidence/story-017-animal-silhouette-restyle/"
+const ORDER := ["flute", "lute", "bell", "cantor", "drummer", "viol", "horn"]
+
+var look: Dictionary
+var black: Dictionary
+var heroes := {}
+var canvas: Node2D
+var mode := "lineup"
+
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+
+func _shot(file: String) -> Image:
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.save_png(ProjectSettings.globalize_path(OUT + file))
+	return image
+
+
+func _go() -> void:
+	look = JSON.parse_string(FileAccess.get_file_as_string("res://data/config.json"))["style"]
+	black = look.duplicate(true)
+	for key in ["body", "line", "rim", "eye", "eye_glow", "instrument_core"]:
+		black[key] = "000000"
+	black["rim_px"] = 0.0
+	black["glow_px"] = 0.0
+	black["glow_alpha"] = 1.0
+	black["eye_halo_alpha"] = 0.0
+	for id in ORDER:
+		heroes[id] = load("res://data/heroes/%s.tres" % id)
+	var sky := TwilightBackdrop.new()
+	root.add_child(sky)
+	canvas = Node2D.new()
+	canvas.draw.connect(_draw_canvas)
+	root.add_child(canvas)
+	for i in 3:
+		await process_frame
+	await _shot("lineup.png")
+	mode = "fallen"
+	canvas.queue_redraw()
+	await process_frame
+	await _shot("fallen-compare.png")
+	sky.visible = false
+	mode = "sheet"
+	canvas.queue_redraw()
+	await process_frame
+	var image: Image = await _shot("silhouette-48px.png")
+	var crop := image.get_region(Rect2i(40, 330, 1200, 110))
+	crop.resize(2400, 220, Image.INTERPOLATE_NEAREST)
+	crop.save_png(ProjectSettings.globalize_path(OUT + "silhouette-48px-zoom2x.png"))
+	quit()
+
+
+func _hero(id: String, foot: Vector2, px: float, cfg: Dictionary, fallen := false) -> void:
+	AnimalShapes.draw_hero(canvas, id, Transform2D(0.0, Vector2(px, px), 0.0, foot),
+			Color.BLACK if cfg == black else heroes[id].color, 0.0, 0.0, 0.0, cfg, fallen)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _label(text: String, at: Vector2, colour: Color) -> void:
+	canvas.draw_string(ThemeDB.fallback_font, at - Vector2(60, 0), text, HORIZONTAL_ALIGNMENT_CENTER,
+			120, 16, colour)
+
+
+func _draw_canvas() -> void:
+	var font_colour := Color.WHITE
+	match mode:
+		"lineup":
+			for i in ORDER.size():
+				var id: String = ORDER[i]
+				var x: float = 70 + i * 128
+				_hero(id, Vector2(x, 590), float(look["heroes"][id]["height"]) / 100.0, look)
+				_label(heroes[id].display_name, Vector2(x, 630), font_colour)
+			AnimalShapes.draw_enemy(canvas, "wisp", Transform2D(0.0, Vector2(985, 590 - 44)),
+					Vector2(84, 96), 0.0, false, look)
+			AnimalShapes.draw_enemy(canvas, "brute", Transform2D(0.0, Vector2(1150, 590)),
+					Vector2(240, 225), 0.0, false, look)
+			canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+			_label("Wisp", Vector2(985, 630), font_colour)
+			_label("Brute", Vector2(1150, 630), font_colour)
+		"fallen":
+			for i in ORDER.size():
+				var id: String = ORDER[i]
+				var x: float = 110 + i * 170
+				var px: float = float(look["heroes"][id]["height"]) / 100.0
+				_hero(id, Vector2(x, 290), px, look)
+				_hero(id, Vector2(x, 590), px, look, true)
+			_label("normal", Vector2(60, 320), font_colour)
+			_label("fallen (rest)", Vector2(60, 630), font_colour)
+		"sheet":
+			canvas.draw_rect(Rect2(0, 0, 1280, 720), Color.WHITE)
+			for i in ORDER.size():
+				var id: String = ORDER[i]
+				var x: float = 120 + i * 160
+				_hero(id, Vector2(x, 400), 0.48, black)
+				_label(heroes[id].display_name, Vector2(x, 432), Color.BLACK)

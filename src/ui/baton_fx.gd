@@ -47,7 +47,7 @@ func bind(run: RunState, conductor: Node) -> void:
 	assert(file != null, "BatonFx: missing %s" % CONFIG_PATH)
 	var data: Dictionary = JSON.parse_string(file.get_as_text())
 	_cfg = data["baton_view"]
-	_stationery = data["stationery"]
+	_stationery = Stationery.section(data)
 	_text = _cfg["text"]
 	conductor.beat_hit.connect(
 			func(_bar: int, _beat_index: int, _is_downbeat: bool) -> void: _since_beat = 0.0)

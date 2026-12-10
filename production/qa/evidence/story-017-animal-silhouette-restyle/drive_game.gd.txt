@@ -1,0 +1,93 @@
+extends SceneTree
+## Story 017 Part B evidence: the real run_demo in the animal look: March, a fight
+## with a chord (greyscale and phone copies), Camp, Camp mid-drag, a Brute fight.
+
+const OUT := "res://production/qa/evidence/story-017-animal-silhouette-restyle/"
+
+var demo: Node
+var line
+
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _shot(file: String) -> Image:
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.save_png(ProjectSettings.globalize_path(OUT + file))
+	return image
+
+
+func _hero(id: String):
+	return load("res://data/heroes/%s.tres" % id)
+
+
+func _go() -> void:
+	var conductor: Node = root.get_node("Conductor")
+	demo = (load("res://src/ui/run_demo.tscn") as PackedScene).instantiate()
+	root.add_child(demo)
+	var run = demo._run
+	line = run.line
+	var button: Button = root.find_children("*", "Button", true, false).filter(
+			func(b): return b.text == "Tap to begin")[0]
+	button.pressed.emit()
+	var ground := ["horn", "viol", "drummer", "bell"]
+	var stacked := ["flute", "lute", "cantor", ""]
+	for c in 4:
+		line._stacked[c] = null
+	for c in 4:
+		line.place(c, _hero(ground[c]))
+		if stacked[c] != "":
+			line.place(c, _hero(stacked[c]), true)
+	await _wait(0.6)
+	await _shot("march.png")
+	var sky: TwilightBackdrop = demo._world._sky
+	print("PARALLAX scroll=%.1f layers=%s" % [sky.scroll, sky._layers.map(func(n): return n.position.x)])
+	var kept := false
+	for i in 24:
+		await _wait(0.2)
+		var popups: Array = root.find_children("*", "ChordPopup", true, false)
+		if not popups.is_empty() and not kept:
+			await _wait(0.15)
+			var image: Image = await _shot("fight-chord.png")
+			var grey := image.duplicate()
+			grey.convert(Image.FORMAT_L8)
+			grey.save_png(ProjectSettings.globalize_path(OUT + "fight-chord-greyscale.png"))
+			var phone := image.duplicate()
+			phone.resize(640, 360, Image.INTERPOLATE_LANCZOS)
+			phone.save_png(ProjectSettings.globalize_path(OUT + "fight-chord-phone-640.png"))
+			var small := image.duplicate()
+			small.resize(390, 219, Image.INTERPOLATE_LANCZOS)
+			small.save_png(ProjectSettings.globalize_path(OUT + "fight-chord-phone-390.png"))
+			kept = true
+	print("CHORD KEPT %s" % kept)
+	print("PARALLAX scroll=%.1f layers=%s" % [sky.scroll, sky._layers.map(func(n): return n.position.x)])
+	conductor.pause_clock()
+	demo._world.marching = false
+	var reorder = demo._reorder
+	reorder.bind(line, run.table)
+	reorder.open()
+	await _wait(0.5)
+	await _shot("camp.png")
+	for slot in 8:
+		print("SLOT %d rect=%s" % [slot, reorder._slot_rect(slot)])
+	var from: Vector2 = reorder._slot_rect(2).get_center()
+	var to: Vector2 = reorder._slot_rect(4).get_center()
+	reorder._on_press(from)
+	reorder._on_motion(from.lerp(to, 0.5))
+	reorder._on_motion(to)
+	await _wait(0.2)
+	await _shot("camp-dragging.png")
+	reorder._on_release(to)
+	print("AFTER DRAG col1=%s col2=%s" % [line.get_ground(1).id, line.get_ground(2).id])
+	reorder._on_press(reorder._slot_rect(0).get_center())
+	reorder._on_release(reorder._slot_rect(0).get_center())
+	reorder._on_press(reorder._slot_rect(6).get_center())
+	reorder._on_release(reorder._slot_rect(6).get_center())
+	print("AFTER TAP col0=%s col3=%s" % [line.get_ground(0).id, line.get_ground(3).id])
+	quit()

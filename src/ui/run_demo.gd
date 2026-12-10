@@ -15,6 +15,9 @@ extends Node2D
 const REORDER_SCENE: PackedScene = preload("res://src/ui/reorder_screen.tscn")
 const CHORD_BOOK_SCENE: PackedScene = preload("res://src/ui/chord_book.tscn")
 
+## Command-line argument that sets the starting Crescendo meter (debug).
+const METER_ARG: String = "--crescendo-meter="
+
 # Held as members: RefCounted objects are freed when _ready returns otherwise.
 var _run: RunState
 var _world: WorldView
@@ -57,6 +60,9 @@ func _ready() -> void:
 	_reward_screen.pick_requested.connect(_on_pick_requested)
 	_crescendo = Crescendo.new(Conductor)
 	add_child(_crescendo)
+	_crescendo.sky_moved.connect(func(step: float) -> void:
+			_world.sky_step = step
+			_reorder.sky_step = step)
 	var meter := CrescendoMeter.new()
 	add_child(meter)
 	meter.bind(_crescendo)
@@ -66,6 +72,7 @@ func _ready() -> void:
 	_audio.bind_screens(_reward_screen, _reorder)
 	_run.connect_to(Conductor)
 	_restart()
+	_force_meter_from_args()
 	_hold_for_first_tap()
 
 
@@ -76,7 +83,7 @@ func _hold_for_first_tap() -> void:
 	assert(file != null, "RunDemo: missing config")
 	var data: Dictionary = JSON.parse_string(file.get_as_text())
 	var cfg: Dictionary = data["start_screen"]
-	var look: Dictionary = data["stationery"]
+	var look: Dictionary = Stationery.section(data)
 	Conductor.pause_clock()
 	_world.marching = false
 	var layer := CanvasLayer.new()
@@ -103,6 +110,14 @@ func _hold_for_first_tap() -> void:
 	button.grab_focus()
 
 
+## Debug, for screenshots: run with [code]-- --crescendo-meter=N[/code] to start the
+## run with the Crescendo meter at N, its stems and sky already settled.
+func _force_meter_from_args() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with(METER_ARG):
+			_crescendo.force_meter(int(arg.trim_prefix(METER_ARG)))
+
+
 func _restart() -> void:
 	_run.restart(Conductor.beats_per_bar)
 
@@ -112,7 +127,7 @@ func _on_run_started(line: Line, table: HarmonyTable) -> void:
 	for child in _views.get_children():
 		child.queue_free()
 	_reorder.bind(line, table)
-	_crescendo.start_run(table)
+	_crescendo.start_run(table, line)
 	var line_view := LineView.new()
 	line_view.world = _world
 	_views.add_child(line_view)

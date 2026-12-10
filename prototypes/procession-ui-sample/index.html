@@ -1,0 +1,830 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Can you tell figures, world and music apart at a glance, and say which neighbours made which chord? -->
+<!-- Date: 2026-12-02 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procession UI Sample</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const W = 1280, H = 720;
+const PIXEL = false;
+const FONT = '"Segoe UI", "Noto Sans", system-ui, sans-serif';
+const DISPLAY = '"Bodoni MT Condensed", "Playfair Display", Didot, "Bodoni MT", Georgia, serif';
+const TITLE = 'The Procession';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = [];
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  const r = s * (devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener('resize', fit); fit();
+
+// ---- Palette (art bible section 4) ------------------------------------------------------
+const INK = '#121014', SLATE = '#3B3F5C', MAUVE = '#6B5A70', MARIGOLD = '#CC9C68';
+const CRIMSON = '#7A2333', BRASS = '#B08D45', BONE = '#D8CFBF', CORE = '#FFFDF5';
+const SKY = [ // zenith, horizon for K0..K6
+  ['#23243A', '#4E4A66'], ['#2B2B48', '#5E5470'], ['#3A3354', '#7A5E78'], ['#4A3858', '#946474'],
+  ['#5E3E5C', '#AC7470'], ['#72465C', '#BE8A68'], ['#844C5A', '#CC9C68'],
+];
+const HEROES = {
+  drum: { name: 'Drum', role: 'guard', hue: '#3DB8FF', glyph: 'cross', freq: 220, height: 112 },
+  horn: { name: 'Horn', role: 'strike', hue: '#B07CFF', glyph: 'heart', freq: 329.63, height: 140 },
+  bell: { name: 'Bell', role: 'mend', hue: '#FF5C86', glyph: 'circle', freq: 523.25, height: 124 },
+  viol: { name: 'Viol', role: 'drain', hue: '#FFC43D', glyph: 'triangle', freq: 392, height: 136 },
+};
+const CHORDS = { 'drum+horn': 'THUNDER', 'bell+drum': 'REQUIEM WARD', 'drum+viol': 'DIRGE' };
+const chordOf = (a, b) => CHORDS[[a, b].sort().join('+')] || null;
+const HERO_X = [250, 440, 630, 820];
+const GROUND = 596;
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const hexA = (h, a) => css(rgb(h), a);
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const luma = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 * 100;
+const shade = (c, delta) => { const l = luma(c), to = clamp(l + delta, 22, 70); return c.map(v => clamp(v * to / l, 0, 255)); };
+const desat = (c, t) => { const g = luma(c) / 100 * 255; return c.map(v => v + (g - v) * t); };
+
+// ---- Input ----------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+const pointerQ = [];
+const pointer = { x: 0, y: 0 };
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code === 'Tab' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+function toLogical(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+}
+addEventListener('pointerdown', e => { startAudio(); pointerQ.push({ type: 'down', ...toLogical(e) }); });
+addEventListener('pointermove', e => Object.assign(pointer, toLogical(e)));
+addEventListener('pointerup', e => pointerQ.push({ type: 'up', ...toLogical(e) }));
+addEventListener('blur', () => down.clear());
+
+// ---- Audio ----------------------------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'triangle', vol = 0.3) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+
+// ---- State ----------------------------------------------------------------------------
+let scene, state;
+const beatLen = () => 60 / tune.bpm;
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  state = {
+    t: 0, view: params.get('view') === 'arrange' ? 'arrange' : 'march',
+    line: ['drum', 'horn', 'bell', 'viol'],
+    swell: tune.swell_start, sky: tune.swell_start,
+    beat: -1, beatClock: 0, bar: 0, road: 0,
+    notes: [], bands: [], banners: [], sparks: [],
+    baton: { mode: 'ready', charge: 0, flick: 9 },
+    hp: [1, 1, 1, 1], enemyHp: [1, 1], act: [9, 9, 9, 9], recoil: [9, 9, 9, 9],
+    reducePulse: false, select: 0, held: -1, drag: null, chordsFired: 0, lastChord: '',
+  };
+}
+
+// ---- Simulation -----------------------------------------------------------------------
+function onBeat() {
+  state.beat = (state.beat + 1) % 4;
+  const b = state.beat;
+  if (b === 0) {
+    state.bar++;
+    if (state.baton.mode === 'queued') state.baton.mode = 'amped';
+    else if (state.baton.mode === 'amped') { state.baton.mode = 'dim'; state.baton.charge = 0; }
+    tone(82, 0.18, 'sine', 0.45);
+    state.sky += Math.sign(state.swell - state.sky); // the sky never jumps: one step per bar
+  }
+  const amp = state.baton.mode === 'amped' ? 1.45 : 1;
+  const key = state.line[b], h = HEROES[key];
+  state.act[b] = 0;
+  tone(h.freq, 0.4, 'triangle', 0.28 * amp);
+  state.notes.push({ x: HERO_X[b], y: GROUND - h.height - 28, key, age: 0, amp });
+  state.sparks.push({ role: h.role, hue: h.hue, from: b, age: 0, amp });
+  if (h.role === 'strike') state.enemyHp[0] -= 0.09 * amp;
+  if (h.role === 'drain') state.enemyHp[1] -= 0.11 * amp;
+  if (h.role === 'mend') state.hp = state.hp.map(v => Math.min(1, v + 0.08 * amp));
+  if (b > 0) {
+    const name = chordOf(state.line[b - 1], key);
+    if (name) {
+      state.chordsFired++; state.lastChord = name;
+      state.bands = state.bands.filter(x => x.i !== b - 1);
+      state.bands.push({ i: b - 1, age: 0, amp });
+      state.banners = state.banners.filter(x => x.i !== b - 1);
+      state.banners.push({ i: b - 1, name, a: state.line[b - 1], b: key, age: 0 });
+      tone(HEROES[state.line[b - 1]].freq * 2, 0.6, 'sine', 0.18);
+      tone(h.freq * 2, 0.6, 'sine', 0.18);
+      state.enemyHp = state.enemyHp.map(v => v - 0.07 * amp);
+      if (state.baton.mode === 'dim' && ++state.baton.charge >= tune.chords_to_charge) state.baton.mode = 'ready';
+    }
+  }
+  if (b === 2 && state.bar % 2 === 0) { // enemies lurch and hit the front hero
+    state.hp[3] = Math.max(0.3, state.hp[3] - (state.line.includes('drum') ? 0.12 : 0.2));
+    state.recoil[3] = 0;
+    tone(60, 0.25, 'sawtooth', 0.2);
+  }
+  state.enemyHp = state.enemyHp.map(v => v <= 0.02 ? 1 : v); // a fresh clump: nothing is won or lost
+}
+function advance(dt) {
+  state.t += dt;
+  for (let i = 0; i < 4; i++) { state.act[i] += dt; state.recoil[i] += dt; }
+  state.baton.flick += dt;
+  if (state.view !== 'march') return;
+  state.road += tune.road_speed * dt;
+  state.beatClock -= dt;
+  if (state.beatClock <= 0) { state.beatClock += beatLen(); onBeat(); }
+  for (const list of [state.notes, state.bands, state.banners, state.sparks]) list.forEach(o => o.age += dt);
+  state.notes = state.notes.filter(n => n.age < beatLen() * 3);
+  state.bands = state.bands.filter(n => n.age < beatLen() * 4);
+  state.banners = state.banners.filter(n => n.age < tune.banner_seconds);
+  state.sparks = state.sparks.filter(n => n.age < beatLen());
+}
+function tapBaton() {
+  if (state.baton.mode !== 'ready') return;
+  state.baton.mode = 'queued'; state.baton.flick = 0;
+  tone(1760, 0.08, 'sine', 0.15);
+}
+function setView(v) {
+  state.view = v; state.held = -1; state.drag = null;
+  state.notes = []; state.bands = []; state.banners = []; state.sparks = [];
+  state.beat = -1; state.beatClock = 0;
+  state.act = [9, 9, 9, 9];
+  if (state.baton.mode !== 'dim') state.baton.mode = 'ready';
+}
+function swap(i, j) {
+  [state.line[i], state.line[j]] = [state.line[j], state.line[i]];
+  [state.hp[i], state.hp[j]] = [state.hp[j], state.hp[i]];
+  state.select = j;
+  for (let k = 0; k < 3; k++) {
+    if ((k === i || k === i - 1 || k === j || k === j - 1) && chordOf(state.line[k], state.line[k + 1])) {
+      tone(HEROES[state.line[k]].freq, 0.7, 'sine', 0.2); tone(HEROES[state.line[k + 1]].freq, 0.7, 'sine', 0.2);
+    }
+  }
+}
+function pick(i) {
+  state.select = i;
+  if (state.held < 0) { state.held = i; tone(HEROES[state.line[i]].freq, 0.4); }
+  else { if (state.held !== i) swap(state.held, i); state.held = -1; }
+}
+
+// ---- Buttons (all at least 64 px tall) --------------------------------------------------
+const BTN = {
+  pause: { x: 1188, y: 20, w: 72, h: 68 },
+  arrange: { x: 24, y: 636, w: 178, h: 66 },
+  march: { x: 1030, y: 24, w: 226, h: 70 },
+  resume: { x: 470, y: 292, w: 340, h: 66 },
+  pulse: { x: 470, y: 376, w: 340, h: 66 },
+  sound: { x: 470, y: 460, w: 340, h: 66 },
+};
+const inside = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+function heroAt(p) {
+  const z = tune.arrange_zoom;
+  const wx = (p.x - W / 2) / z + W / 2, wy = (p.y - GROUND) / z + GROUND;
+  if (wy < GROUND - 200 || wy > GROUND + 40) return -1;
+  return HERO_X.map(x => x + 105).findIndex(x => Math.abs(wx - x) < 80);
+}
+
+// ---- Drawing helpers --------------------------------------------------------------------
+function path(pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
+function poly(pts, c) { path(pts); ctx.fillStyle = c; ctx.fill(); }
+function oval(x, y, rx, ry, c, rot = 0) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); }
+function text(s, x, y, size, c, align = 'center', font = FONT, weight = '') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+// The art bible asks for a condensed display serif: squeeze it, whatever face the system has.
+function title(s, x, y, size, c = BONE, align = 'center') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(0.8, 1); text(s, 0, 0, size, c, align, DISPLAY, 'bold'); ctx.restore();
+}
+
+function glyphPath(kind, r) {
+  ctx.beginPath();
+  if (kind === 'circle') ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+  else if (kind === 'triangle') { ctx.moveTo(0, -r); ctx.lineTo(r, r * 0.75); ctx.lineTo(-r, r * 0.75); ctx.closePath(); }
+  else if (kind === 'cross') {
+    const a = r * 0.38;
+    [[-a, -r], [a, -r], [a, -a], [r, -a], [r, a], [a, a], [a, r], [-a, r], [-a, a], [-r, a], [-r, -a], [-a, -a]]
+      .forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.closePath();
+  } else { // heart
+    ctx.moveTo(0, r * 0.95);
+    ctx.bezierCurveTo(-r * 1.5, -r * 0.1, -r * 0.7, -r * 1.25, 0, -r * 0.4);
+    ctx.bezierCurveTo(r * 0.7, -r * 1.25, r * 1.5, -r * 0.1, 0, r * 0.95);
+    ctx.closePath();
+  }
+}
+function halo(x, y, r, hue, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, hexA(hue, a)); g.addColorStop(0.5, hexA(hue, a * 0.45)); g.addColorStop(1, hexA(hue, 0));
+  oval(x, y, r, r, g);
+}
+// A lit note: black keyline, saturated hue, white core. Only notes use the white core.
+function litGlyph(key, x, y, r, alpha = 1) {
+  const h = HEROES[key];
+  ctx.save(); ctx.globalAlpha = alpha;
+  halo(x, y, r * 2.6, h.hue, 0.75);
+  ctx.translate(x, y); ctx.lineJoin = 'round';
+  glyphPath(h.glyph, r); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
+  ctx.strokeStyle = h.hue; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = CORE; ctx.fill();
+  ctx.restore();
+}
+// A flat, unlit glyph for UI and previews: hue plus shape, never near-white.
+function flatGlyph(key, x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round';
+  glyphPath(HEROES[key].glyph, r); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = HEROES[key].hue; ctx.fill();
+  ctx.restore();
+}
+function plate(x, y, w, h, border = INK, bw = 6, fill = hexA(INK, 0.9)) {
+  const r = Math.max(6, h * 0.07);
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = bw; ctx.stroke();
+  if (border === INK) { // a flat brass rule inside the black mourning border
+    ctx.beginPath(); ctx.roundRect(x + 7, y + 7, w - 14, h - 14, r / 2);
+    ctx.strokeStyle = hexA(BRASS, 0.55); ctx.lineWidth = 1.5; ctx.stroke();
+  }
+}
+function ribbon(cx, cy, w, h, unfurl) {
+  const half = w / 2 * unfurl, n = 18;
+  poly([[cx - half - n, cy - h / 2], [cx + half + n, cy - h / 2], [cx + half, cy], [cx + half + n, cy + h / 2],
+    [cx - half - n, cy + h / 2], [cx - half, cy]], INK);
+  ctx.fillStyle = BRASS;
+  ctx.fillRect(cx - half, cy - h / 2 + 5, half * 2, 2); ctx.fillRect(cx - half, cy + h / 2 - 7, half * 2, 2);
+}
+
+// ---- Figures: flat Ink cutouts. All detail is on the silhouette edge --------------------
+function legs(x1, x2, phase, len = 18) {
+  [[x1, phase], [x2, -phase]].forEach(([x, p]) => {
+    const lift = Math.max(0, p) * 7;
+    poly([[x - 4, -len - 6], [x + 4, -len - 6], [x + 5, -lift - 5], [x + 14, -lift - 4], [x + 14, -lift], [x - 5, -lift]], INK);
+  });
+}
+// Drawn with feet at 0,0, facing right. act: 0..1 pose toward the hero's role.
+const FIG = {
+  drum(phase, act) {
+    legs(-20, 12, phase, 16);
+    ctx.fillStyle = INK;
+    ctx.beginPath(); // squat urn
+    ctx.moveTo(-18, -18); ctx.bezierCurveTo(-52, -30, -48, -74, -22, -80); ctx.lineTo(-20, -86); ctx.lineTo(16, -86);
+    ctx.lineTo(18, -80); ctx.bezierCurveTo(38, -72, 42, -34, 18, -18); ctx.closePath(); ctx.fill();
+    poly([[-28, -86], [24, -86], [20, -94], [-24, -94]], INK); // lid
+    oval(-2, -98, 16, 10, INK); oval(-2, -111, 5, 5, INK);     // hooded lid and knob
+    poly([[-36, -70], [-50, -80], [-48, -62], [-40, -56]], INK); // urn handle
+    const brace = act * 6;
+    ctx.save(); ctx.translate(30 + brace, -46);                 // belly drum with tension lugs
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; oval(Math.cos(a) * 31, Math.sin(a) * 31, 6, 6, INK); }
+    oval(0, 0, 31, 31, INK); ctx.restore();
+    ctx.save(); ctx.translate(4, -76); ctx.rotate(-0.55 - act * 0.9); // beater
+    ctx.fillStyle = INK; ctx.fillRect(0, -3, 38, 6); oval(40, 0, 8, 8, INK); ctx.restore();
+  },
+  horn(phase, act) {
+    legs(-12, 8, phase, 22);
+    poly([[-22, -22], [-14, -66], [-8, -86], [10, -86], [16, -62], [20, -22]], INK); // long coat
+    poly([[-18, -40], [-34, -18], [-20, -22]], INK);                               // coat tail
+    oval(0, -92, 14, 13, INK);
+    poly([[-22, -100], [22, -100], [20, -105], [-20, -105]], INK);                 // stovepipe brim
+    poly([[-12, -104], [-15, -140], [14, -142], [12, -104]], INK);                 // stovepipe
+    ctx.save(); ctx.translate(8, -74); ctx.rotate(-0.18 - act * 0.42);            // flared horn
+    ctx.translate(act * 6, 0); ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(40, -5); ctx.quadraticCurveTo(58, -8, 72, -26);
+    ctx.lineTo(78, 24); ctx.quadraticCurveTo(60, 7, 40, 6); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(22, 13, 11, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  },
+  bell(phase, act) {
+    legs(-10, 10, phase, 14);
+    ctx.fillStyle = INK;
+    ctx.beginPath(); // bell skirt
+    ctx.moveTo(-12, -78); ctx.bezierCurveTo(-18, -44, -24, -28, -38, -16);
+    for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(-28.5 + i * 19, -8, -19 + i * 19, -16);
+    ctx.bezierCurveTo(24, -28, 18, -44, 10, -78); ctx.closePath(); ctx.fill();
+    oval(0, -90, 15, 17, INK);
+    ctx.beginPath(); // veil trailing behind
+    ctx.moveTo(8, -104); ctx.bezierCurveTo(-18, -124, -30, -84, -36 - phase * 3, -48);
+    ctx.lineTo(-24, -58); ctx.lineTo(-20, -46); ctx.bezierCurveTo(-14, -64, -8, -74, 6, -76); ctx.closePath(); ctx.fill();
+    poly([[-2, -104], [3, -122], [9, -104]], INK);                                // comb under the veil
+    const lift = act * 18;
+    ctx.save(); ctx.translate(34, -76 - lift); ctx.rotate(Math.sin(act * 9) * 0.25); // raised hand bell
+    ctx.fillStyle = INK; ctx.fillRect(-4, -36, 8, 18); oval(0, -38, 8, 6, INK);
+    ctx.beginPath(); ctx.moveTo(-14, -18); ctx.bezierCurveTo(-14, -26, 14, -26, 14, -18);
+    ctx.bezierCurveTo(15, -4, 18, 2, 25, 8); ctx.lineTo(-25, 8); ctx.bezierCurveTo(-18, 2, -15, -4, -14, -18);
+    ctx.fill(); oval(0, 12, 6, 6, INK); ctx.restore();
+    poly([[4, -72], [30, -92 - lift], [36, -86 - lift], [10, -64]], INK);          // arm
+  },
+  viol(phase, act) {
+    legs(-18, 0, phase, 20);
+    poly([[-26, -104], [-16, -122], [4, -122], [14, -104], [4, -20], [-18, -20]], INK); // coffin lid
+    poly([[-16, -122], [-14, -132], [2, -132], [4, -122]], INK);
+    poly([[-24, -100], [-40, -60], [-30, -58]], INK);                              // mourning sash
+    ctx.save(); ctx.translate(28, -58); ctx.rotate(0.14 - act * 0.2);             // hourglass viol
+    oval(0, 22, 22, 21, INK); oval(0, -12, 16, 15, INK); poly([[-9, -4], [9, -4], [9, 10], [-9, 10]], INK);
+    ctx.fillStyle = INK; ctx.fillRect(-3.5, -70, 7, 50); oval(0, -72, 8, 8, INK); ctx.fillRect(-11, -70, 22, 4);
+    ctx.restore();
+    ctx.save(); ctx.translate(30 - act * 22, -46); ctx.rotate(-0.12);             // bow
+    ctx.fillStyle = INK; ctx.fillRect(-30, -2, 74, 4); ctx.fillRect(-32, -6, 8, 10); ctx.restore();
+  },
+};
+const LIGHT_AT = { drum: [32, -46], horn: [74, -88], bell: [34, -76], viol: [28, -40] }; // the instrument's light
+function hero(key, x, y, o = {}) {
+  const { phase = 0, act = 0, lean = 0, scale = 1, lit = true } = o;
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.rotate(lean);
+  FIG[key](phase, act);
+  if (lit) {
+    const [lx, ly] = LIGHT_AT[key];
+    halo(lx, ly, 16 + act * 10, HEROES[key].hue, 0.85);
+    ctx.translate(lx, ly); glyphPath(HEROES[key].glyph, 6 + act * 2);
+    ctx.strokeStyle = HEROES[key].hue; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = CORE; ctx.fill();
+  }
+  ctx.restore();
+}
+// Enemies: wide, low, asymmetric, sawtooth on top, facing left, never lit.
+const ENEMY = {
+  brute(lurch, tell) {
+    const up = tell * 14;
+    poly([[-82, 0], [-96, -26], [-70, -28], [-78, -62 - up], [-44, -46], [-34, -88 - up], [-12, -54], [8, -76 - up],
+      [22, -50], [48, -66 - up], [50, -38], [78, -44], [66, -18], [88, 0], [52, -6], [40, 0], [4, -8], [-18, 0], [-48, -8]], INK);
+    poly([[-82, -8], [-106 - lurch, -12], [-80, -22]], INK);
+    if (tell > 0) { // crimson cut-out cracks are the attack tell only
+      poly([[-52, -34], [-38, -44], [-34, -30], [-20, -42], [-30, -22], [-40, -34]], CRIMSON);
+      poly([[2, -46], [14, -34], [26, -40], [18, -20], [12, -30]], CRIMSON);
+    }
+  },
+  crows(lurch, tell) {
+    [[-40, -20, 1], [10, -48, 0.82], [44, -12, 0.9]].forEach(([x, y, s], i) => {
+      ctx.save(); ctx.translate(x, y - Math.abs(Math.sin(lurch / 4 + i * 2)) * 7); ctx.scale(s, s);
+      poly([[-34, -2], [-18, -12], [-6, -12], [-2, -34 - tell * 8], [6, -18], [14, -30 - tell * 8], [18, -14],
+        [30, -22], [28, -4], [40, 4], [18, 6], [4, 14], [-14, 6]], INK);
+      poly([[-18, -6], [-38, 6], [-14, 0]], INK);
+      ctx.fillStyle = INK; ctx.fillRect(-4, 8, 3, 12); ctx.fillRect(8, 8, 3, 10);
+      if (tell > 0) poly([[-6, -8], [4, -2], [12, -8], [6, 6]], CRIMSON);
+      ctx.restore();
+    });
+  },
+};
+
+// ---- World ------------------------------------------------------------------------------
+function skyColours(step, held, lift) {
+  let z = rgb(SKY[step][0]), h = rgb(SKY[step][1]);
+  if (held) { z = desat(z, 0.5); h = desat(h, 0.5); }
+  if (lift) h = shade(h, lift);
+  return { z, h };
+}
+function world(step, o = {}) {
+  const { held = false, lift = 0, road = 0 } = o;
+  const { z, h } = skyColours(step, held, lift);
+  const g = ctx.createLinearGradient(0, 0, 0, 540);
+  g.addColorStop(0, css(z)); g.addColorStop(1, css(h));
+  ctx.fillStyle = g; ctx.fillRect(-40, -40, W + 80, H + 80);
+  const base = rgb(SKY[step][1]), tint = held ? desat(base, 0.5) : base;
+  const far = css(shade(tint, -8)), mid = css(shade(tint, -16)), ground = css(shade(mix(tint, rgb(MAUVE), 0.5), -14));
+  // far: long low hills and rooflines
+  const f = road * 0.2 % 640;
+  for (let k = -1; k < 4; k++) {
+    const x = k * 640 - f;
+    ctx.fillStyle = far; ctx.beginPath(); ctx.moveTo(x, 560); ctx.lineTo(x, 478);
+    ctx.bezierCurveTo(x + 130, 420, x + 260, 440, x + 330, 470);
+    ctx.bezierCurveTo(x + 420, 505, x + 520, 450, x + 640, 478); ctx.lineTo(x + 640, 560); ctx.fill();
+    ctx.fillRect(x + 160, 420, 96, 40);
+    ctx.beginPath(); ctx.arc(x + 208, 420, 48, Math.PI, 0); ctx.fill(); // mausoleum dome
+  }
+  // mid: one vertical per bar, passing like bar lines
+  const gap = Math.max(160, tune.road_speed * beatLen() * 4);
+  const off = road % (gap * 3), crowd = step >= 6;
+  for (let k = -2; k < W / gap + 4; k++) {
+    const x = k * gap + 70 - off, kind = ((k % 3) + 3) % 3;
+    ctx.fillStyle = mid;
+    if (kind === 0) { // cypress
+      ctx.beginPath(); ctx.moveTo(x, 560); ctx.bezierCurveTo(x - 38, 520, x - 24, 420, x, 372);
+      ctx.bezierCurveTo(x + 24, 420, x + 38, 520, x, 560); ctx.fill();
+    } else if (kind === 1) { // unlit street lamp: light belongs only to the music
+      ctx.fillRect(x - 3, 402, 6, 158); ctx.fillRect(x - 16, 416, 32, 4);
+      poly([[x - 11, 380], [x + 11, 380], [x + 7, 404], [x - 7, 404]], mid); ctx.fillRect(x - 14, 374, 28, 6);
+    } else { // tomb with a rounded arch
+      ctx.beginPath(); ctx.roundRect(x - 34, 482, 68, 80, [34, 34, 0, 0]); ctx.fill();
+      ctx.fillStyle = far; ctx.beginPath(); ctx.roundRect(x - 14, 510, 28, 52, [14, 14, 0, 0]); ctx.fill();
+    }
+    if (step >= 2) { // streamers: furled at K2, out from K3
+      ctx.strokeStyle = css(shade(rgb(CRIMSON), 4)); ctx.lineWidth = 4;
+      ctx.beginPath();
+      if (step === 2) { ctx.moveTo(x, 430); ctx.lineTo(x + 6, 452); }
+      else { ctx.moveTo(x, 430); ctx.quadraticCurveTo(x + gap / 2, 470 + (state.beat % 2) * 3, x + gap, 430); }
+      ctx.stroke();
+    }
+    if (step >= 4 && kind !== 1) { // parade umbrellas on the mid layer
+      const twirl = step >= 5 ? (state.beat % 2 ? 0.22 : -0.22) : 0;
+      ctx.save(); ctx.translate(x + gap / 2, 506); ctx.rotate(twirl);
+      ctx.fillStyle = mid; ctx.fillRect(-2, -34, 4, 70);
+      ctx.beginPath(); ctx.arc(0, -34, 34, Math.PI, 0);
+      for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(34 - i * 17 - 8.5, -44, 34 - (i + 1) * 17, -34);
+      ctx.fill(); ctx.restore();
+    }
+    if (crowd) for (let i = 0; i < 4; i++) {
+      const cx = x + 40 + i * 34;
+      ctx.fillStyle = mid; ctx.beginPath(); ctx.roundRect(cx - 12, 520 - (i % 2) * 12, 24, 60, [12, 12, 0, 0]); ctx.fill();
+    }
+  }
+  ctx.fillStyle = ground; ctx.fillRect(-40, 556, W + 80, 200);
+  ctx.fillStyle = css(shade(mix(tint, rgb(MAUVE), 0.5), -6));
+  for (let x = -(road % 160); x < W + 160; x += 160) { ctx.beginPath(); ctx.roundRect(x, 640, 72, 8, 4); ctx.fill(); }
+}
+
+// ---- March screen -------------------------------------------------------------------------
+function chordBand(x1, x2, y, a, b, alpha, thick) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  const g = ctx.createLinearGradient(x1, 0, x2, 0);
+  g.addColorStop(0, hexA(HEROES[a].hue, 0.9)); g.addColorStop(1, hexA(HEROES[b].hue, 0.9));
+  ctx.fillStyle = g;
+  ctx.globalAlpha = alpha * 0.4; ctx.beginPath(); ctx.roundRect(x1 - 14, y - thick, x2 - x1 + 28, thick * 2, thick); ctx.fill();
+  ctx.globalAlpha = alpha; ctx.beginPath(); ctx.roundRect(x1, y - thick / 2, x2 - x1, thick, thick / 2); ctx.fill();
+  ctx.fillStyle = CORE; ctx.fillRect(x1 + 4, y - 2, x2 - x1 - 8, 4);
+  ctx.restore();
+}
+function hpRibbon(x, y, v) {
+  poly([[x - 52, y - 7], [x + 52, y - 7], [x + 45, y], [x + 52, y + 7], [x - 52, y + 7], [x - 45, y]], INK);
+  ctx.fillStyle = BONE; ctx.fillRect(x - 40, y - 2.5, 80 * v, 5);
+  ctx.fillStyle = CRIMSON; ctx.fillRect(x - 40 + 80 * v, y - 2.5, 80 * (1 - v), 5);
+}
+function enemyBar(x, y, v) {
+  ctx.fillStyle = INK; ctx.fillRect(x - 46, y - 7, 92, 14);
+  ctx.fillStyle = CRIMSON; ctx.fillRect(x - 42, y - 3, 84 * v, 6);
+  ctx.strokeStyle = BRASS; ctx.lineWidth = 1; ctx.strokeRect(x - 46, y - 7, 92, 14);
+}
+function sparkFx(s) {
+  const t = s.age / beatLen(), x = HERO_X[s.from], a = 1 - t;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = s.hue; ctx.lineCap = 'round';
+  const stroke = () => {
+    ctx.lineWidth = 9 * s.amp; ctx.strokeStyle = s.hue; ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = CORE; ctx.stroke();
+  };
+  if (s.role === 'guard') { ctx.beginPath(); ctx.arc(x, GROUND - 56, 74 + t * 12, -0.8, 0.8); stroke(); }
+  else if (s.role === 'strike') {
+    const hx = x + 90 + (1010 - x - 90) * t, y = GROUND - 90 + 40 * t;
+    ctx.beginPath(); ctx.moveTo(hx - 50, y - 8); ctx.lineTo(hx, y); ctx.lineTo(hx - 50, y + 8); stroke();
+  } else if (s.role === 'mend') { ctx.beginPath(); ctx.ellipse(x, GROUND - 20 - t * 130, 52, 14, 0, 0, Math.PI * 2); stroke(); }
+  else {
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40, ang = u * Math.PI * 4 + t * 5, r = 46 * (1 - u) * (1 - t * 0.4);
+      const px = 1150 + Math.cos(ang) * r, py = GROUND - 48 + Math.sin(ang) * r;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    stroke();
+  }
+  ctx.restore();
+}
+function batonLight() {
+  const m = state.baton.mode, x = 1196, y = 650;
+  const flick = Math.min(1, state.baton.flick / 0.15);
+  const up = m === 'queued' ? -34 * flick : 0, tilt = m === 'queued' ? -0.35 * flick : 0;
+  ctx.save(); ctx.translate(x, y + up); ctx.rotate(-0.9 + tilt); ctx.lineCap = 'round';
+  const line = (w, c) => { ctx.beginPath(); ctx.moveTo(-48, 0); ctx.lineTo(52, 0); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); };
+  if (m === 'dim') { line(10, hexA(INK, 0.75)); line(4, hexA(BONE, 0.35)); }
+  else {
+    line(36, 'rgba(255,246,232,0.16)'); line(22, 'rgba(255,246,232,0.3)');
+    line(13, INK); line(8, '#FFF6E8'); line(4, CORE);
+  }
+  ctx.restore();
+  plate(1030, 640, 112, 58);
+  const label = { ready: 'Ready', queued: 'Queued', amped: 'Now', dim: `${state.baton.charge} / ${tune.chords_to_charge}` }[m];
+  text('Baton', 1086, 658, 16, BRASS);
+  text(label, 1086, 680, 20, BONE);
+}
+function hud() {
+  // layer pips: one per live harmony layer, top corner, away from the thumb
+  const n = state.swell;
+  plate(20, 20, 262, 68);
+  title('Swell', 40, 55, 30, BONE, 'left');
+  for (let i = 0; i < 6; i++) {
+    const x = 128 + i * 24;
+    ctx.beginPath(); ctx.roundRect(x, 40, 16, 28, 5);
+    ctx.fillStyle = i < n ? BRASS : MAUVE; ctx.globalAlpha = i < n ? 1 : 0.5; ctx.fill(); ctx.globalAlpha = 1;
+  }
+  const p = BTN.pause;
+  plate(p.x, p.y, p.w, p.h);
+  ctx.fillStyle = BONE; ctx.fillRect(p.x + 24, p.y + 20, 8, 28); ctx.fillRect(p.x + 40, p.y + 20, 8, 28);
+  const a = BTN.arrange;
+  plate(a.x, a.y, a.w, a.h);
+  title('Arrange', a.x + a.w / 2, a.y + 26, 30);
+  text('Tab', a.x + a.w / 2, a.y + 50, 16, BRASS);
+  plate(430, 664, 420, 40);
+  text('Space: baton   Up / Down: swell   P: pulse', 640, 685, 16, BONE);
+  if (state.reducePulse) { plate(300, 24, 190, 40); text('Pulse reduced', 395, 45, 16, BONE); }
+}
+function drawMarch() {
+  const bl = beatLen(), since = bl - state.beatClock;
+  const decay = Math.max(0, 1 - since / bl) ** 2;
+  const down = state.beat === 0 ? decay : 0;
+  const lift = state.reducePulse ? 0 : tune.pulse_lift * down;
+  const k = state.reducePulse ? 0 : tune.pulse_scale * down;
+  const sky = state.sky;
+  ctx.save();
+  ctx.translate(W / 2, GROUND); ctx.scale(1 + k, 1 + k); ctx.translate(-W / 2, -GROUND);
+  world(sky, { lift, road: state.road });
+  const bounce = [1, 3, 4, 6, 7, 10, 11][sky];
+  for (const b of state.bands) {
+    const fade = Math.min(1, (bl * 4 - b.age) / bl);
+    chordBand(HERO_X[b.i] + 6, HERO_X[b.i + 1] - 6, GROUND - 58, state.line[b.i], state.line[b.i + 1], fade, 20 * b.amp);
+  }
+  state.line.forEach((key, i) => {
+    const phase = Math.sin((state.road / tune.road_speed / bl + i * 0.02) * Math.PI);
+    const act = Math.max(0, 1 - state.act[i] / (bl * 0.8));
+    const recoil = Math.max(0, 1 - state.recoil[i] / (bl / 2));
+    hero(key, HERO_X[i] - recoil * 12, GROUND - Math.abs(phase) * bounce,
+      { phase, act, lean: Math.sin(state.t * Math.PI / bl / 2) * 0.012 * sky - recoil * 0.12 });
+    hpRibbon(HERO_X[i], GROUND + 18, state.hp[i]);
+  });
+  // enemies lurch on the off-beat; cracks show just before the hit
+  const lurch = since > bl / 2 ? 8 * (1 - (since - bl / 2) / (bl / 2)) : 0;
+  const tell = state.bar % 2 === 0 && state.beat === 1 ? Math.min(1, since / bl + 0.3) : 0;
+  [['brute', 1020, 0], ['crows', 1165, 1]].forEach(([kind, x, i]) => {
+    ctx.save(); ctx.translate(x - lurch, GROUND); ENEMY[kind](lurch, tell); ctx.restore();
+    enemyBar(x, GROUND - 112, clamp(state.enemyHp[i], 0, 1));
+  });
+  state.sparks.forEach(sparkFx);
+  for (const n of state.notes) {
+    const t = n.age / (bl * 3), y = n.y - 210 * (1 - (1 - t) ** 2);
+    const trail = sky >= 4 ? 3 : sky >= 2 ? 1 : 0;
+    for (let j = trail; j > 0; j--) halo(n.x, y + j * 22, 20 - j * 3, HEROES[n.key].hue, 0.35 * (1 - t));
+    litGlyph(n.key, n.x, y, 17 * n.amp * (1 + Math.max(0, 0.25 - n.age)), Math.min(1, (1 - t) * 2));
+  }
+  ctx.restore();
+  for (const b of state.banners) {
+    const unfurl = 1 - (1 - Math.min(1, b.age / 0.2)) ** 3;
+    const cx = (HERO_X[b.i] + HERO_X[b.i + 1]) / 2, cy = 134 + (b.i % 2) * 74;
+    const w = b.name.length > 8 ? 336 : 276;
+    ribbon(cx, cy, w, 60, unfurl);
+    if (unfurl > 0.9) {
+      flatGlyph(b.a, cx - w / 2 + 24, cy, 12); flatGlyph(b.b, cx + w / 2 - 24, cy, 12);
+      title(b.name, cx, cy + 1, 32);
+    }
+  }
+  batonLight();
+  hud();
+}
+
+// ---- Arrangement screen -------------------------------------------------------------------
+function drawArrange() {
+  const z = tune.arrange_zoom;
+  world(state.sky, { held: true });
+  // one framing element: a crooked arch
+  const { h } = skyColours(state.sky, true, 0);
+  ctx.strokeStyle = css(shade(h, -16)); ctx.lineWidth = 34;
+  ctx.beginPath(); ctx.moveTo(132, 600); ctx.lineTo(150, 300); ctx.bezierCurveTo(200, 40, 1060, 20, 1128, 292); ctx.lineTo(1140, 600); ctx.stroke();
+  ctx.save();
+  ctx.translate(W / 2, GROUND); ctx.scale(z, z); ctx.translate(-W / 2, -GROUND);
+  const xs = HERO_X.map(x => x + 105);
+  ctx.fillStyle = css(shade(h, -18));
+  ctx.beginPath(); ctx.roundRect(xs[0] - 105, GROUND, xs[3] - xs[0] + 210, 44, 8); ctx.fill(); // raised stage
+  ctx.fillStyle = BRASS; ctx.fillRect(xs[0] - 105, GROUND + 6, xs[3] - xs[0] + 210, 3);
+  // faint 40% bands between neighbours that harmonize
+  for (let i = 0; i < 3; i++) {
+    if (chordOf(state.line[i], state.line[i + 1])) chordBand(xs[i] + 6, xs[i + 1] - 6, GROUND - 58, state.line[i], state.line[i + 1], 0.4, 18);
+  }
+  const dragging = state.drag && state.drag.moved ? state.drag.i : -1;
+  state.line.forEach((key, i) => {
+    const sway = Math.sin(state.t * Math.PI + i * 0.4) * 0.025;
+    const selected = state.held === i;
+    // mourning-card slot: a thicker brass border means selected
+    plate(xs[i] - 72, GROUND + 14, 144, 52, selected ? BRASS : (state.select === i ? BONE : INK), selected ? 7 : state.select === i ? 2 : 4);
+    title(HEROES[key].name, xs[i] - 8, GROUND + 41, 28);
+    text(String(i + 1), xs[i] + 50, GROUND + 41, 18, BRASS);
+    if (i !== dragging) {
+      flatGlyph(key, xs[i], GROUND - HEROES[key].height - 40, 15);
+      hero(key, xs[i], GROUND - (selected ? 14 : 0), { lean: sway, lit: false });
+    }
+  });
+  if (dragging >= 0) {
+    const key = state.line[dragging];
+    const wx = (pointer.x - W / 2) / z + W / 2, wy = (pointer.y - GROUND) / z + GROUND;
+    flatGlyph(key, wx, wy - HEROES[key].height / 2 - 40, 15);
+    hero(key, wx, wy + HEROES[key].height / 2, { lit: false });
+  }
+  ctx.restore();
+
+  plate(340, 18, 600, 92);
+  title('Arrange the Procession', 640, 52, 44);
+  text('Neighbours that harmonize make a chord', 640, 88, 18, BRASS);
+
+  // chords this order will play
+  const found = [];
+  for (let i = 0; i < 3; i++) {
+    const name = chordOf(state.line[i], state.line[i + 1]);
+    if (name) found.push({ name, a: state.line[i], b: state.line[i + 1] });
+  }
+  if (!found.length) {
+    plate(480, 124, 320, 60); text('No chords in this order', 640, 155, 18, BONE);
+  } else {
+    const cw = 322, total = found.length * cw - 22;
+    found.forEach((c, i) => {
+      const x = 640 - total / 2 + i * cw;
+      plate(x, 124, 300, 64);
+      flatGlyph(c.a, x + 34, 156, 13); flatGlyph(c.b, x + 266, 156, 13);
+      title(c.name, x + 150, 157, 30);
+    });
+  }
+  const m = BTN.march;
+  plate(m.x, m.y, m.w, m.h, BRASS, 6);
+  title('March on', m.x + m.w / 2, m.y + 28, 36);
+  text('Tab', m.x + m.w / 2, m.y + 53, 16, BRASS);
+  plate(24, 26, 236, 66);
+  text('Drag, or click two to swap', 142, 48, 16, BONE);
+  text('Left / Right, then Enter', 142, 73, 16, BONE);
+}
+
+// ---- Scenes -------------------------------------------------------------------------------
+function drawTitle() {
+  state.beat = -1;
+  world(0, {});
+  state.line.forEach((key, i) => hero(key, HERO_X[i] + 105, GROUND, { lean: Math.sin(state.t * 1.6 + i * 0.5) * 0.02, lit: false }));
+  ctx.save(); ctx.translate(1136, 560); ctx.rotate(-0.9); ctx.lineCap = 'round'; // the baton is the only light
+  [[34, 'rgba(255,246,232,0.18)'], [20, 'rgba(255,246,232,0.32)'], [12, INK], [7, CORE]].forEach(([w, c]) => {
+    ctx.beginPath(); ctx.moveTo(-48, 0); ctx.lineTo(52, 0); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke();
+  });
+  ctx.restore();
+  plate(340, 70, 600, 252);
+  title(TITLE, 640, 140, 76);
+  ctx.fillStyle = BRASS; ctx.fillRect(470, 184, 340, 3);
+  text('UI sample, drawn from the art bible', 640, 214, 20, BONE);
+  text('Space: baton    Tab: arrange    Up / Down: swell', 640, 252, 18, BONE);
+  text('P: reduce pulse    M: mute    Esc: pause    R: reset', 640, 282, 18, BONE);
+  ribbon(640, 664, 300, 56, 1);
+  title('Enter or tap to begin', 640, 665, 30);
+}
+function drawPlay() { state.view === 'march' ? drawMarch() : drawArrange(); }
+
+function updatePlay(dt) {
+  if (pressed('Escape')) { scene = 'pause'; return; }
+  if (pressed('KeyR')) { reset(); return; }
+  if (pressed('Tab')) setView(state.view === 'march' ? 'arrange' : 'march');
+  if (pressed('KeyP')) state.reducePulse = !state.reducePulse;
+  const d = (pressed('ArrowUp') ? 1 : 0) - (pressed('ArrowDown') ? 1 : 0);
+  if (d) { state.swell = clamp(state.swell + d, 0, 6); if (state.view === 'arrange') state.sky = state.swell; }
+  if (state.view === 'march') {
+    if (pressed('Space')) tapBaton();
+  } else {
+    const move = (pressed('ArrowRight') ? 1 : 0) - (pressed('ArrowLeft') ? 1 : 0);
+    if (move) state.select = (state.select + move + 4) % 4;
+    if (pressed('Enter') || pressed('Space')) pick(state.select);
+  }
+  for (const p of pointerQ) {
+    if (state.view === 'march') {
+      if (p.type !== 'down') continue;
+      if (inside(p, BTN.pause)) scene = 'pause';
+      else if (inside(p, BTN.arrange)) setView('arrange');
+      else tapBaton();
+    } else if (p.type === 'down') {
+      if (inside(p, BTN.march)) { setView('march'); continue; }
+      const i = heroAt(p);
+      if (i >= 0) state.drag = { i, x: p.x, y: p.y, moved: false };
+    } else if (state.drag) {
+      const i = state.drag.i, j = heroAt(p), moved = Math.hypot(p.x - state.drag.x, p.y - state.drag.y) > 24;
+      state.drag = null;
+      if (!moved) pick(i);
+      else if (j >= 0 && j !== i) { swap(i, j); state.held = -1; }
+    }
+  }
+  if (state.drag && Math.hypot(pointer.x - state.drag.x, pointer.y - state.drag.y) > 24) state.drag.moved = true;
+  advance(dt);
+}
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      state.beat = -1;
+      ctx.fillStyle = '#946474'; ctx.fillRect(0, 0, W, H);
+      Object.keys(HEROES).forEach((key, i) => {
+        const x = 150 + i * 220;
+        hero(key, x, 300, {});
+        plate(x - 70, 322, 140, 44); title(HEROES[key].name, x, 345, 28);
+        flatGlyph(key, x, 120, 16);
+      });
+      [['brute', 'Brute', 320], ['crows', 'Crows', 720]].forEach(([kind, name, x]) => {
+        ctx.save(); ctx.translate(x, 540); ENEMY[kind](0, 0); ctx.restore();
+        plate(x - 70, 574, 140, 44); title(name, x, 597, 28);
+      });
+    },
+  },
+  title: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('Enter') || pressed('Space') || pointerQ.some(p => p.type === 'down')) { reset(); scene = 'play'; }
+    },
+    draw: drawTitle,
+  },
+  play: { update: updatePlay, draw: drawPlay },
+  pause: {
+    update() {
+      if (pressed('Escape')) scene = 'play';
+      if (pressed('KeyP')) state.reducePulse = !state.reducePulse;
+      for (const p of pointerQ) {
+        if (p.type !== 'down') continue;
+        if (inside(p, BTN.resume)) scene = 'play';
+        else if (inside(p, BTN.pulse)) state.reducePulse = !state.reducePulse;
+        else if (inside(p, BTN.sound)) setMuted(!muted);
+      }
+    },
+    draw() {
+      drawPlay();
+      ctx.fillStyle = hexA(INK, 0.55); ctx.fillRect(0, 0, W, H);
+      plate(420, 180, 440, 380);
+      title('Paused', 640, 236, 52);
+      [['resume', 'Resume (Esc)'], ['pulse', `Reduce screen pulse: ${state.reducePulse ? 'on' : 'off'}`], ['sound', `Sound: ${muted ? 'off' : 'on'} (M)`]]
+        .forEach(([id, label]) => {
+          const r = BTN[id];
+          plate(r.x, r.y, r.w, r.h, BRASS, 3);
+          text(label, r.x + r.w / 2, r.y + r.h / 2 + 1, 20, BONE);
+        });
+    },
+  },
+};
+
+// ---- Loop ---------------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); pointerQ.length = 0;
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

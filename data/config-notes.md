@@ -91,7 +91,7 @@ Base loop (`audio.groove`), one seamless loop; the Conductor's beat length is th
 - `bars`: loop length in bars (2). `gain`: level of the whole groove (0.31, about 2 dB under the musicians).
 - `hits`: each `sound` on listed `beats` (within the loop, from 0) or `every` n beats from `offset`, at an optional `gain`. Kick on 1 and 3 plus the and-of-4 in bar 2, snare on 2 and 4, closed hats on the beat, open on the off-beat.
 - `bass_hz`, `bass_sound`, `bass_gain`: one bass note per beat, oom-pah in A minor then C (A1 E2 A1 E2 | C2 G2 E2 G1).
-- `audio.layer`: the Crescendo layer's `sound` (one per beat, pitched from `crescendo.layer_notes_hz`) and `gain` at full level (0.16).
+- `audio.stems`: the Crescendo's music stems, in the order their thresholds bring them in (story 011). Each has a `sound` (from `audio.sounds`), `gain` at full level and `notes_hz`, the pitch of its note on each beat, repeating through the loop. Stem 1 is the arpeggio (0.16, 220-329 Hz), stem 2 the pad, a sustained fifth (0.14, 147-196 Hz), stem 3 the sparkle, a sixteenth-note run (0.1, 392-523 Hz). One sub-stream of the Conductor's synchronized stream each.
 
 Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by name). A spec has `layers`, optional `gain`, `echo_beats` / `echo_gain` (the whole sound again, later and quieter), and for voices `trim`. A layer has:
 - `wave`: `pulse`, `tri` (4-bit stepped), `noise`, or `metal` (93-step repeating noise, pitched like a hi-hat).
@@ -154,12 +154,13 @@ Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by n
 - `reward.slide_px`, `slide_seconds`: the screen slides up this far and fades in over this time, ease-out (24, 0.2).
 - `reward.text.*`: every word of the offer. `{n}` is the amount; `chord_line` takes chord name, offered hero, band partner; `actions` is keyed by the `HeroDef.Action` name in lowercase; `effects` by chord effect, joined with `effect_joiner`.
 
-# crescendo (story 009)
+# crescendo (story 009, built out in story 011)
 
 - `crescendo.gain_per_chord`: meter points added each time a chord fires (1).
-- `crescendo.threshold`: meter points at which the extra music layer fades in, and a full meter bar; must be above 0 (12).
-- `crescendo.fade_beats`: beats the layer takes to rise from silent to full (4, one bar).
-- `crescendo.layer_notes_hz`: pitch in Hz of the layer's note on each beat, repeating through the loop (220.0, 329.63, 261.63, 329.63). The layer's sound and level are `audio.layer` (story 018).
+- `crescendo.loss_per_fall`: meter points lost when a musician falls, floored at 0 (3).
+- `crescendo.stem_thresholds`: meter points that bring in stem 1, 2 and 3 (6, 12, 18); must strictly increase and the first must be above `release_margin`, else the game asserts. The last is also a full meter bar; the others are its ticks.
+- `crescendo.release_margin`: points below its threshold a stem leaves at, so it does not flutter (2, so out at 4, 10, 16).
+- `crescendo.fade_beats`: beats a stem and the sky take to move from one end to the other, counted on the Conductor clock: a paused clock holds them (4, one bar).
 - `crescendo.margin_right_px`, `margin_top_px`: distance of the meter plate from the top-right corner (16, 16).
 - `crescendo.width_px`, `bar_h_px`, `pad_px`: bar width and height and the card padding around label and bar (140, 12, 8).
 - `crescendo.font_size`, `outline_px`: label text size (18) and width of the bar's outline (2).
@@ -239,7 +240,7 @@ Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by n
 - `stationery.rule_px`, `rule_inset_px`: the two flat Brass rules on chord ribbons.
 - `stationery.display_font`, `display_axes`: bundled variable serif (licence `assets/fonts/OFL.txt`) and its OpenType axis values (`wdth` 70 condensed, `wght` 700 bold), for text of 28 px or more only.
 - `stationery.hp_ribbon`: hero HP ribbon width, height, end notch and fill inset.
-- `world.step`, `sky`: the fixed sky step (0-6 = K0-K6) and the zenith/horizon pairs.
+- `world.step`, `sky`: the sky step before any Crescendo stem (0-6 = K0-K6; 0, so a run starts at K0) and the zenith/horizon pairs. The Arrangement screen's held backdrop still uses `step` alone.
 - `world.horizon_y`: y where the sky gradient reaches the horizon colour.
 - `world.far_luma_drop`, `mid_luma_drop`, `layer_floor_luma`: layer luma below the horizon (percent) and the floor.
 - `world.road_colour`, `road_luma`, `road_mark_luma`, `road_y`: road hue, value and top.
@@ -262,10 +263,26 @@ Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by n
 - `style.instrument_core`: pale centre of lit instruments (drum head, bow).
 - `style.glow_px`, `glow_alpha`, `glow_flash_alpha`: instrument glow width and opacity at rest and at a chord flash.
 - `style.squash`: strut squash and stretch (fraction of height); `act_deg`: arm swing at the act pose.
-- `style.heroes.<id>.height`: pixel height of each animal at 720p (bear 108, heron 132).
+- `style.heroes.<id>.height`: pixel height of 100 design units of each animal at 720p; the drawn figure is this times its top (hare 120, fox 116, tortoise 112, frog 104, bear 128, heron 140, elephant 140; all draw 96-140 px tall).
 - `style.enemy.*`: enemy kind, position (`x`, `foot_y`), size, body, cold rim and width, outer glow (colour, width, opacity) and eye colour and glow.
-- `style.backdrop.step`, `steps`: fixed sky step and its zenith, middle and horizon colours (indigo to burnt orange); `mid_y`, `horizon_y`: where the middle and horizon colours sit.
+- `style.backdrop.steps`: the sky's K0-K5 ramp, each step's zenith, middle and horizon colours, coolest (violet-blue) first, each visibly warmer than the last; K3-K5 are the original indigo-to-burnt-orange anchors and K5's horizon (F09A44) is the warmest, leaving K6 for the Mourning King. The Crescendo's sky step blends between neighbours (story 011). `mid_y`, `horizon_y`: where the middle and horizon colours sit. The sun, hills and ground stay fixed.
 - `style.backdrop.sun`: low sun position, radius, colour and glow rings (count, spacing, opacity).
 - `style.backdrop.hills`: three hazy hill layers (base height, wave height and length, phase, colour); `landmarks`: towers, arches and banners on a layer (position, size); `ridge_step_px`: hill outline spacing.
 - `style.backdrop.ground_y`, `ground_colour`: dark ground. `grain`: paper grain tile size, opacity, seed.
 - `style.ribbon.*`: cream chord ribbon colours, border, tail width and drop, notch, lettering size, glyph size and glyph keyline.
+- `style.line_y`, `figure_height` (try 2): ground line and note-clearance height of the animal look's line (590, 152); `line_view.ground_y` and `figure_height` stay for the old look.
+- `style.eye_glow`: warm colour of the soft glow round each eye (the dot itself is `style.eye`). `style.enemy.mouth`: glowing zigzag mouth colour. `style.enemy.id` is now `howler`, the style test's own outline.
+- `style.enabled`: true draws the March, fights and Camp figures, enemies and backdrop in the animal silhouette look; false keeps the old look (story 017).
+- `style.camp_scale`: animal height on the Camp (reorder) screen as a fraction of `style.heroes.<id>.height` (0.92), so the notes clear the tallest.
+- `style.march.*`: ground marks that scroll under the band over the still twilight backdrop: top y, width, height, spacing and colour.
+- `style.fallen.*`: the silent rest look of a fallen musician: ash body, cold grey rim, inner line colour, shut-eye lid colour and minimum half height in px, unlit note fill, backward slump in degrees and height squash (`sink`).
+- `style.fight.first_x`, `gap_px`: x of the first enemy and gap between enemies in the animal look (`enemy_view.first_x`/`gap_px` stay for the old look).
+- `style.enemies.<id>.width`, `height`, `lift`: drawn size of each enemy kind in the animal look and how far it hovers above the ground (the Wisp floats).
+- `style.enemy.hurt_flash`: body colour at the moment of a hit; `tell_halo_alpha`: eye and mouth glow opacity during the attack tell. `style.enemy.id` (style test) is now `brute`.
+- `stationery.card_border`, `hp_border`: border of a resting card and of an HP ribbon (both Ink in the old look).
+- `style.hud.*` (story 017 Part B): laid over `stationery` when `style.enabled`, so every plate, button, meter frame and HP ribbon on the March, fights and Camp takes the animal look: dark plum plate (`ink` 1C1426, `plate_alpha` 0.94), warm rim (`card_border`, `hp_border` B8763A), bright warm hover/selection (`brass` F0A050, the figures' rim colour), cream text and HP fill (`bone` F4EAD0, the chord ribbon's cream) and a warm red enemy HP fill (`crimson` E2603E).
+- `style.columns.*`: the fight/March line in the animal look, laid over `line_view`: columns at 190 + 190 px each, the back row 95 px to the rear (so front and back alternate every 95 px), 40 px higher and drawn at `back_scale` 0.88 of its height; `hp_gap` 5 px from feet to HP ribbon (clear of the baton's Chords card at y 599).
+- `style.camp.*`: laid over `reorder` in the animal look: back row 100 px to the rear (swap targets stay 100 px wide and tile), stage face and lip in twilight plum; the chord list plate starts at y 586 and is 128 px tall (was 596 and 118), so a header and three chords fit with room under the last line.
+- `style.line_y` is 582 (was 590) so the HP ribbons under the figures clear the Chords card; `style.fight.first_x` is 930 (was 900) and `gap_px` 16 (was 24) so the front right musician's instrument clears the first enemy and the Brute-and-two-Wisps fight still ends on screen (last Wisp's right edge 1250).
+- `style.heroes.cantor.height` is 132: the frog is now wide and flat (top at 75 design units), drawing 99 px tall.
+- `style.backdrop.hills[].scroll`: parallax speed of each hill layer and its landmarks as a fraction of the March scroll (far 0.08, middle 0.18, near 0.34); sky, sun, ground and grain stay still. `tile_px`: width after which the hills repeat (their waves are rounded to whole cycles of it).

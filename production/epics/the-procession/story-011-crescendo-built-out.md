@@ -1,13 +1,13 @@
 # Story 011: Crescendo, built out
 
 > **Epic**: The Procession
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Build step**: deepen — Crescendo
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:
+> **Last Updated**:2026-12-03
 
 ## Context
 
@@ -45,9 +45,15 @@ Pillar 3: Swell to the Finale. Expected to grow thin story 009 into several stem
 
 ## Files
 
-- src/core/crescendo.gd
-
----
+src/core/crescendo.gd
+src/core/conductor.gd
+src/ui/world_view.gd
+src/ui/crescendo_meter.gd
+src/ui/run_demo.gd
+src/ui/reorder_screen.gd
+src/ui/twilight_backdrop.gd
+data/config.json
+data/config-notes.md
 
 ## QA Test Cases
 

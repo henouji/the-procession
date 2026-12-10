@@ -12,6 +12,12 @@ extends Node2D
 ## out behind the line's columns, so nothing on that layer overlaps the line. A [param held] view is the
 ## Arrangement tableau: half-saturation sky, no mid layer, nothing moves.
 ##
+## With [code]style.enabled[/code] in data/config.json the view (marching or held)
+## puts a [TwilightBackdrop] behind itself, following [member sky_step] and passing it
+## the scroll so its hills slide at their parallax speeds, and draws only the
+## scrolling ground marks ([code]style.march[/code]) and the baton's dim over it;
+## scroll, march state and the downbeat pulse of the figures are unchanged.
+##
 ## Usage:
 ## [codeblock]
 ## var world := WorldView.new()
@@ -63,6 +69,16 @@ var marching: bool = false:
 		marching = value
 		_since_downbeat = INF
 		queue_redraw()
+## The sky's place on the K0-K6 ramp; a fraction blends the two steps around it. Set
+## it from [signal Crescendo.sky_moved]. It starts at [code]world.step[/code].
+var sky_step: float = 0.0:
+	set(value):
+		sky_step = value
+		if not _cfg.is_empty():
+			_build_colours()
+			queue_redraw()
+			if _sky != null:
+				_sky.sky_step = value
 ## The "Reduce screen pulse" setting: no horizon lift and a smaller scale bump.
 var reduce_pulse: bool = false:
 	set(value):
@@ -78,6 +94,9 @@ var dim: float = 0.0:
 			queue_redraw()
 
 var _held: bool = false
+var _twilight: bool = false
+var _sky: TwilightBackdrop
+var _march: Dictionary = {}
 var _cfg: Dictionary = {}
 var _pulse_cfg: Dictionary = {}
 var _beat: float = 0.5
@@ -119,9 +138,16 @@ func _ready() -> void:
 	_cfg = data["world"]
 	_pulse_cfg = _cfg["pulse"]
 	_ink = Color(data["stationery"]["ink"])
-	_build_colours()
+	sky_step = float(_cfg["step"])  # builds the colours
 	_build_shapes()
 	_build_line_clearing(data["line_view"], int(data["conductor"]["beats_per_bar"]))
+	_twilight = bool(data["style"]["enabled"])
+	if _twilight:
+		_march = data["style"]["march"]
+		_sky = TwilightBackdrop.new()
+		_sky.show_behind_parent = true
+		_sky.sky_step = sky_step
+		add_child(_sky)
 
 
 ## Follows [param conductor]'s downbeats and takes its bar length for scrolling.
@@ -147,6 +173,8 @@ func _process(delta: float) -> void:
 		return
 	_since_downbeat += delta
 	_scroll += float(_cfg["mid_spacing_px"]) / _bar_seconds * delta
+	if _sky != null:
+		_sky.scroll = _scroll
 	queue_redraw()
 
 
@@ -157,6 +185,11 @@ func _pulse_amount() -> float:
 
 func _draw() -> void:
 	var frame: Transform2D = frame_transform()
+	if _twilight:
+		_draw_march_marks(frame)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(_ink, dim))
+		return
 	var horizon: Color = _horizon
 	if not reduce_pulse:
 		var lift: float = minf(float(_pulse_cfg["lift_luma"]),
@@ -226,12 +259,27 @@ func _draw_road(frame: Transform2D) -> void:
 				ROAD_MARK.size), mark)
 
 
-## Sky from the configured step; each layer takes the horizon's hue at a lower
+## Marks on the twilight ground that scroll at the road's speed, so the band is
+## seen to march over the still backdrop.
+func _draw_march_marks(frame: Transform2D) -> void:
+	draw_set_transform_matrix(frame)
+	var period: float = float(_march["mark_period_px"])
+	var size := Vector2(float(_march["mark_w"]), float(_march["mark_h"]))
+	var colour := Color(_march["mark_colour"])
+	var start: float = -fposmod(_scroll * float(_cfg["road_scroll"]), period)
+	for index in ceili(SCREEN.x / period) + 1:
+		draw_rect(Rect2(Vector2(start + index * period, float(_march["mark_y"])), size), colour)
+
+
+## Sky from [member sky_step]; each layer takes the horizon's hue at a lower
 ## luma, never under the floor.
 func _build_colours() -> void:
-	var step: int = clampi(int(_cfg["step"]), 0, _cfg["sky"].size() - 1)
-	_zenith = Color(_cfg["sky"][step][0])
-	_horizon = Color(_cfg["sky"][step][1])
+	var sky: Array = _cfg["sky"]
+	var step: float = clampf(sky_step, 0.0, sky.size() - 1)
+	var low: int = floori(step)
+	var high: int = mini(low + 1, sky.size() - 1)
+	_zenith = Color(sky[low][0]).lerp(Color(sky[high][0]), step - low)
+	_horizon = Color(sky[low][1]).lerp(Color(sky[high][1]), step - low)
 	if _held:
 		var keep: float = float(_cfg["held_saturation"])
 		_zenith.s *= keep

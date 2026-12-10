@@ -6,6 +6,6 @@
 script = ExtResource("1_pair")
 hero_a = "bell"
 hero_b = "drummer"
-display_name = "REQUIEM WARD"
+display_name = "ECHO WARD"
 ward = 7
 heal_all = 1

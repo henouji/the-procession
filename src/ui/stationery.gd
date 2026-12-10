@@ -12,9 +12,21 @@ extends RefCounted
 ## [/codeblock]
 
 
-## An Ink card [param height] pixels tall with a thick Ink border.
+## The [code]stationery[/code] section of the whole config [param data], with
+## [code]style.hud[/code] laid over it when [code]style.enabled[/code] is true: the
+## animal look's dark plum plates, warm rims and cream text (story 017).
+## Example: [code]_stationery = Stationery.section(data)[/code]
+static func section(data: Dictionary) -> Dictionary:
+	var cfg: Dictionary = data["stationery"].duplicate()
+	if bool(data["style"]["enabled"]):
+		cfg.merge(data["style"]["hud"], true)
+	return cfg
+
+
+## An Ink card [param height] pixels tall with a thick border of
+## [code]card_border[/code] (Ink in the old look, a warm rim in the animal look).
 static func card(cfg: Dictionary, height: float) -> StyleBoxFlat:
-	return bordered(cfg, height, Color(cfg["ink"]), int(cfg["border_px"]))
+	return bordered(cfg, height, Color(cfg["card_border"]), int(cfg["border_px"]))
 
 
 ## A card with a border of [param colour] and [param border_px], such as the
@@ -77,15 +89,38 @@ static func draw_ribbon(canvas: CanvasItem, rect: Rect2, notch: float, cfg: Dict
 				Color(cfg["brass"]))
 
 
-## A hero's HP: a thin mourning ribbon, Bone for what is left, centred at
-## [param top_centre]. [param fraction] is HP over max HP.
+## The cream chord ribbon of the animal look: a tan tail piece dropped behind and
+## swallowtailed at both ends, a cream plate over it, each with a dark border.
+## [param rect] is the plate; the tails stick out [code]tail_w[/code] either side.
+## [param look] is the [code]style.ribbon[/code] config section.
+static func draw_cream_ribbon(canvas: CanvasItem, rect: Rect2, look: Dictionary) -> void:
+	var border: float = float(look["border_px"])
+	var ink := Color(look["ink"])
+	var tail_w: float = float(look["tail_w"])
+	var tails := Rect2(rect.position + Vector2(-tail_w, float(look["tail_drop"])),
+			rect.size + Vector2(tail_w * 2.0, 0.0))
+	var outline: PackedVector2Array = swallowtail(tails, float(look["notch"]))
+	_draw_grown(canvas, outline, border, ink)
+	canvas.draw_colored_polygon(outline, Color(look["tail"]))
+	for part: PackedVector2Array in Geometry2D.offset_polygon(PackedVector2Array([rect.position,
+			Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]),
+			border, Geometry2D.JOIN_ROUND):
+		canvas.draw_colored_polygon(part, ink)
+	canvas.draw_rect(rect, Color(look["cream"]))
+
+
+## A hero's HP: a thin swallowtail ribbon with a [code]hp_border[/code] edge over
+## Ink, Bone for what is left, centred at [param top_centre]. [param fraction] is
+## HP over max HP.
 static func draw_hp_ribbon(canvas: CanvasItem, top_centre: Vector2, fraction: float,
 		cfg: Dictionary) -> void:
 	var ribbon: Dictionary = cfg["hp_ribbon"]
 	var size := Vector2(float(ribbon["w"]), float(ribbon["h"]))
 	var notch: float = float(ribbon["notch"])
 	var rect := Rect2(top_centre - Vector2(size.x * 0.5, 0.0), size)
-	_draw_grown(canvas, swallowtail(rect, notch), float(cfg["border_px"]), Color(cfg["ink"]))
+	_draw_grown(canvas, swallowtail(rect, notch), float(cfg["border_px"]),
+			Color(cfg["hp_border"]))
+	canvas.draw_colored_polygon(swallowtail(rect, notch), Color(cfg["ink"]))
 	var inset: float = float(ribbon["inset"])
 	var bar: Rect2 = rect.grow_individual(-notch, -inset, -notch, -inset)
 	bar.size.x *= clampf(fraction, 0.0, 1.0)

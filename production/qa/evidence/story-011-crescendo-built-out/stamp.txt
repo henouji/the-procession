@@ -1,0 +1,9 @@
+Reviewed-Content-Hash: src/core/crescendo.gd 0b8e5eea8bd6f938d0269f5ed3f4c2ecda3a313e
+Reviewed-Content-Hash: src/core/conductor.gd 6ce90614f834590091158ba080e54847cb216f45
+Reviewed-Content-Hash: src/ui/world_view.gd e929ad1b288a16e81e960206b2738ee9dfc6e91b
+Reviewed-Content-Hash: src/ui/crescendo_meter.gd a3ead2e81c36f33107e6c18775ac9742c1ab2028
+Reviewed-Content-Hash: src/ui/run_demo.gd 936c7bfb33271f3f32cda5d03b4459a2387c1575
+Reviewed-Content-Hash: src/ui/reorder_screen.gd a38d3ee3063f10b2d3fc76f19ec4b6f43f02147c
+Reviewed-Content-Hash: src/ui/twilight_backdrop.gd 7cda51df0f091bd211432caaf607d0a2804b3990
+Reviewed-Content-Hash: data/config.json 0f26470be66bd1091353d49e45c7d2230391ac5f
+Reviewed-Content-Hash: data/config-notes.md 2a0eeedf15cc0269b9a16ff9ef6cedf7c4f5e4e2

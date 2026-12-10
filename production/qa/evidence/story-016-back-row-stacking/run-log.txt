@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.11.2.261114 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 9060 XT
+
+SLOT 0 [P: (340.0, 346.2), S: (100.0, 237.8)]
+SLOT 1 [P: (240.0, 228.2), S: (100.0, 271.8)]
+SLOT 2 [P: (540.0, 346.2), S: (100.0, 237.8)]
+SLOT 3 [P: (440.0, 228.2), S: (100.0, 271.8)]
+SLOT 4 [P: (740.0, 346.2), S: (100.0, 237.8)]
+SLOT 5 [P: (640.0, 228.2), S: (100.0, 271.8)]
+SLOT 6 [P: (940.0, 346.2), S: (100.0, 237.8)]
+SLOT 7 [P: (840.0, 228.2), S: (100.0, 271.8)]
+OVERLAPS 0
+MARCH LINE lute/drummer flute/bell cantor/viol drummer/horn
+BEFORE drummer/flute horn/- bell/horn viol/-
+  tap slot 1 -> selected=1 line: drummer/flute horn/- bell/horn viol/-
+  tap slot 3 -> selected=-1 line: drummer/- horn/flute bell/horn viol/-
+TAP back0 -> empty back1: drummer/- horn/flute bell/horn viol/-
+DRAG back1 -> empty back3: drummer/- horn/- bell/horn viol/flute
+DRAG back2 -> occupied back3: drummer/- horn/- bell/flute viol/horn
+  tap slot 0 -> selected=0 line: drummer/- horn/- bell/flute viol/horn
+  tap slot 1 -> selected=-1 line: drummer/- horn/- bell/flute viol/horn
+TAP front0 -> empty back0: drummer/- horn/- bell/flute viol/horn
+WARNING: 39 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 21 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

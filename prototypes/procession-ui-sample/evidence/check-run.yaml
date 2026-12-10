@@ -1,0 +1,113 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/158.0.0.0"
+time: "2026-12-02 17:55:23"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: flat vector cutout figures in Mourner Ink on a gradient sky (K0-K6), with three parallax layers. Notes have a white core, hue halo and black keyline. Chords are bands of light, and the baton is the one white diagonal. UI is funeral stationery: Ink cards with thick borders, Bone text, Brass for selection, swallowtail ribbons. Every figure is drawn, with no emoji, no eyes and no plain circles."
+  - id: L2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "References: `design/art/art-bible.md`, including its Patapon, Reiniger, Mary Blair and Victorian mourning stationery notes."
+  - id: L3
+    result: pass
+    evidence: "evidence/arrange.png"
+    item: "View: 2D · Camera: fixed side-on; closer, on a raised stage, in Arrangement."
+  - id: F1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "March HUD: HP ribbons under feet, crimson enemy HP bars, layer pips, pause button, baton (ready, queued, dim)"
+  - id: F2
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Four distinct hero silhouettes and a jagged enemy clump"
+  - id: F3
+    result: pass
+    evidence: "index.html:68"
+    item: "Note glyphs, chord bands and ribbon banners (THUNDER, REQUIEM WARD, DIRGE)"
+  - id: F4
+    result: pass
+    evidence: "evidence/arrange.png"
+    item: "Arrangement screen: raised stage, glyph previews, 40% bands between harmonizing neighbours"
+  - id: F5
+    result: pass
+    evidence: "index.html:425"
+    item: "Swell preview K0-K6 with parade props, beat pulse and a reduce-pulse toggle"
+  - id: F6
+    result: not_run
+    mark: not assessed
+    why: "tones are coded; sound cannot be heard in a headless check"
+    evidence: "index.html:114"
+    item: "Simple generated tones, with mute *(guessed)*"
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "The March opens with Drum, Horn, Bell and Viol strutting at 120 BPM."
+  - id: M2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Each plays on its beat, and a glyph rises above its head."
+  - id: M3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Drum and Horn start adjacent, so a band joins them and a THUNDER banner shows both glyphs."
+  - id: M4
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Tap the baton and it lands on the next downbeat."
+  - id: M5
+    result: pass
+    evidence: "index.html:206"
+    item: "Press Tab, swap two heroes, see the faint bands change, and march again."
+  - id: M6
+    result: pass
+    evidence: "evidence/play.png"
+    item: "*(guessed)*"
+  - id: C1
+    result: pass
+    evidence: "index.html:180"
+    item: "None: this is a look sample."
+  - id: C2
+    result: pass
+    evidence: "index.html:495"
+    item: "Enemies and HP bars are there to show their styling, and nothing can be lost."
+  - id: C3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "*(provisional)*"
+measures:
+  - id: step-time
+    value: 1.100
+    unit: ms
+    by: browser
+    detail: "mean 0.012 ms, slowest 1.100 ms, 318 steps"

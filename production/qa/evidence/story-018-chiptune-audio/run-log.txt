@@ -1,0 +1,431 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 24.7.1.240618 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon(TM) Graphics
+
+   0.000  AUDIO driver WASAPI, mix rate 48000, output latency 0.010
+   0.963  TIMING conductor loops render 193 ms; GameAudio.bind (fixed sounds) 768 ms
+   2.176  TIMING run_demo ready 1142 ms
+   3.030  SHOT start.png
+   0.000  TAP begin
+   0.006  BEAT bar 0 beat 0 stage 0 scale 1
+   0.504  BEAT bar 0 beat 1 stage 0 scale 1
+   1.006  BEAT bar 0 beat 2 stage 0 scale 1
+   1.517  SHOT win-fight1.png
+   1.519  CHORD DIRGE
+   1.523  ATTACK wisp 2 ward 4
+   1.524  BEAT bar 0 beat 3 stage 0 scale 1
+   2.007  ATTACK wisp 2 ward 2
+   2.009  BEAT bar 1 beat 0 stage 0 scale 1
+   2.525  ATTACK wisp 2 ward 0
+   2.526  BEAT bar 1 beat 1 stage 0 scale 1
+   3.010  BEAT bar 1 beat 2 stage 0 scale 1
+   3.508  CHORD DIRGE
+   3.509  ATTACK wisp 2 ward 4
+   3.510  BEAT bar 1 beat 3 stage 0 scale 1
+   4.004  ATTACK wisp 2 ward 2
+   4.005  BEAT bar 2 beat 0 stage 0 scale 1
+   4.508  ENEMY_FELL wisp
+   4.509  ATTACK wisp 2 ward 0
+   4.510  BEAT bar 2 beat 1 stage 0 scale 1
+   5.011  BEAT bar 2 beat 2 stage 0 scale 1
+   5.501  BATON 1
+   5.503  CHORD DIRGE
+   5.506  BEAT bar 2 beat 3 stage 0 scale 1
+   5.799  BATON 2
+   5.803  TAP baton -> true
+   6.005  BATON 3
+   6.006  ATTACK wisp 2 ward 4
+   6.007  BEAT bar 3 beat 0 stage 0 scale 2
+   6.516  ENEMY_FELL wisp
+   6.517  ATTACK wisp 2 ward 2
+   6.518  BEAT bar 3 beat 1 stage 0 scale 2
+   7.012  BEAT bar 3 beat 2 stage 0 scale 2
+   7.509  ENEMY_FELL wisp
+   7.510  BATON 0
+   7.511  STAGE 1
+   7.512  CHORD DIRGE
+   7.513  BEAT bar 3 beat 3 stage 1 scale 1
+   8.006  BEAT bar 4 beat 0 stage 1 scale 1
+   8.510  BEAT bar 4 beat 1 stage 1 scale 1
+   9.006  BEAT bar 4 beat 2 stage 1 scale 1
+   9.506  STAGE 2
+   9.508  BEAT bar 4 beat 3 stage 2 scale 1
+  10.505  HOVER card 0
+  10.506  UI HOVERED Flutist
+  10.905  HOVER card 1
+  10.906  UI HOVERED Cantor
+ 160.026  SHOT win-offer.png
+ 160.027  PICK card 0
+ 160.057  UI PICKED 0 Flutist
+ 160.789  TAP SWAP column 1 <-> column 3
+ 160.797  UI LIFTED column 1
+ 160.820  TAPPED slot 2: line Bell-ringer, Hornist, Violist, Drummer
+ 161.223  UI LIFTED column 3
+ 161.254  TAPPED slot 6: line Bell-ringer, Hornist, Violist, Drummer
+ 161.757  SET ORDER: Bell-ringer, Drummer, Violist, Hornist
+ 162.117  SHOT win-reorder.png
+ 162.119  CONTINUE
+ 162.120  BATON 0
+ 162.195  FIGHT_STARTED 2 The Brute
+ 162.196  STAGE 0
+ 162.198  BEAT bar 0 beat 0 stage 0 scale 1
+ 162.707  CHORD REQUIEM WARD
+ 162.711  BEAT bar 0 beat 1 stage 0 scale 1
+ 163.207  CHORD DIRGE
+ 163.209  BEAT bar 0 beat 2 stage 0 scale 1
+ 163.636  SHOT win-fight2.png
+ 163.691  ATTACK brute 18 ward 15
+ 163.693  BEAT bar 0 beat 3 stage 0 scale 1
+ 164.193  BEAT bar 1 beat 0 stage 0 scale 1
+ 164.693  BATON 1
+ 164.694  CHORD REQUIEM WARD
+ 164.695  BEAT bar 1 beat 1 stage 0 scale 1
+ 164.997  BATON 2
+ 164.999  TAP baton -> true
+ 165.195  CHORD DIRGE
+ 165.197  BEAT bar 1 beat 2 stage 0 scale 1
+ 165.712  ATTACK brute 18 ward 15
+ 165.714  BEAT bar 1 beat 3 stage 0 scale 1
+ 166.196  BATON 3
+ 166.197  BEAT bar 2 beat 0 stage 0 scale 2
+ 166.697  CHORD REQUIEM WARD
+ 166.698  BEAT bar 2 beat 1 stage 0 scale 2
+ 167.200  CHORD DIRGE
+ 167.203  BEAT bar 2 beat 2 stage 0 scale 2
+ 167.699  ATTACK brute 18 ward 20
+ 167.757  BEAT bar 2 beat 3 stage 0 scale 2
+ 168.199  BATON 0
+ 168.201  BEAT bar 3 beat 0 stage 0 scale 1
+ 168.701  CHORD REQUIEM WARD
+ 168.704  BEAT bar 3 beat 1 stage 0 scale 1
+ 169.201  CHORD DIRGE
+ 169.202  BEAT bar 3 beat 2 stage 0 scale 1
+ 169.705  ATTACK brute 18 ward 17
+ 169.708  BEAT bar 3 beat 3 stage 0 scale 1
+ 170.208  BEAT bar 4 beat 0 stage 0 scale 1
+ 170.706  BATON 1
+ 170.707  CHORD REQUIEM WARD
+ 170.708  BEAT bar 4 beat 1 stage 0 scale 1
+ 171.206  CHORD DIRGE
+ 171.209  BEAT bar 4 beat 2 stage 0 scale 1
+ 171.690  ATTACK brute 18 ward 15
+ 171.732  BEAT bar 4 beat 3 stage 0 scale 1
+ 172.191  BEAT bar 5 beat 0 stage 0 scale 1
+ 172.700  CHORD REQUIEM WARD
+ 172.701  BEAT bar 5 beat 1 stage 0 scale 1
+ 173.197  CHORD DIRGE
+ 173.199  BEAT bar 5 beat 2 stage 0 scale 1
+ 173.712  ATTACK brute 18 ward 15
+ 173.714  BEAT bar 5 beat 3 stage 0 scale 1
+ 174.197  BEAT bar 6 beat 0 stage 0 scale 1
+ 174.698  CHORD REQUIEM WARD
+ 174.700  BEAT bar 6 beat 1 stage 0 scale 1
+ 175.199  CHORD DIRGE
+ 175.200  BEAT bar 6 beat 2 stage 0 scale 1
+ 175.700  ATTACK brute 18 ward 15
+ 175.701  BEAT bar 6 beat 3 stage 0 scale 1
+ 176.201  BEAT bar 7 beat 0 stage 0 scale 1
+ 176.702  CHORD REQUIEM WARD
+ 176.703  BEAT bar 7 beat 1 stage 0 scale 1
+ 177.203  CHORD DIRGE
+ 177.206  BEAT bar 7 beat 2 stage 0 scale 1
+ 177.704  ATTACK brute 18 ward 15
+ 177.705  BEAT bar 7 beat 3 stage 0 scale 1
+ 178.204  BEAT bar 8 beat 0 stage 0 scale 1
+ 178.706  CHORD REQUIEM WARD
+ 178.707  BEAT bar 8 beat 1 stage 0 scale 1
+ 179.207  CHORD DIRGE
+ 179.211  BEAT bar 8 beat 2 stage 0 scale 1
+ 179.690  ATTACK brute 18 ward 15
+ 179.691  BEAT bar 8 beat 3 stage 0 scale 1
+ 180.191  BEAT bar 9 beat 0 stage 0 scale 1
+ 180.693  CHORD REQUIEM WARD
+ 180.717  BEAT bar 9 beat 1 stage 0 scale 1
+ 181.193  CHORD DIRGE
+ 181.197  BEAT bar 9 beat 2 stage 0 scale 1
+ 181.711  ATTACK brute 18 ward 15
+ 181.713  BEAT bar 9 beat 3 stage 0 scale 1
+ 182.195  BEAT bar 10 beat 0 stage 0 scale 1
+ 182.697  CHORD REQUIEM WARD
+ 182.698  BEAT bar 10 beat 1 stage 0 scale 1
+ 183.197  CHORD DIRGE
+ 183.198  BEAT bar 10 beat 2 stage 0 scale 1
+ 183.698  ATTACK brute 18 ward 15
+ 183.700  BEAT bar 10 beat 3 stage 0 scale 1
+ 184.198  BEAT bar 11 beat 0 stage 0 scale 1
+ 184.700  CHORD REQUIEM WARD
+ 184.701  BEAT bar 11 beat 1 stage 0 scale 1
+ 185.201  CHORD DIRGE
+ 185.205  BEAT bar 11 beat 2 stage 0 scale 1
+ 185.703  ATTACK brute 18 ward 15
+ 185.704  BEAT bar 11 beat 3 stage 0 scale 1
+ 186.202  BEAT bar 12 beat 0 stage 0 scale 1
+ 186.704  CHORD REQUIEM WARD
+ 186.707  BEAT bar 12 beat 1 stage 0 scale 1
+ 187.205  CHORD DIRGE
+ 187.209  BEAT bar 12 beat 2 stage 0 scale 1
+ 187.705  ATTACK brute 18 ward 15
+ 187.706  BEAT bar 12 beat 3 stage 0 scale 1
+ 188.207  BEAT bar 13 beat 0 stage 0 scale 1
+ 188.691  CHORD REQUIEM WARD
+ 188.692  BEAT bar 13 beat 1 stage 0 scale 1
+ 189.192  CHORD DIRGE
+ 189.196  BEAT bar 13 beat 2 stage 0 scale 1
+ 189.709  ATTACK brute 18 ward 15
+ 189.711  BEAT bar 13 beat 3 stage 0 scale 1
+ 190.211  BEAT bar 14 beat 0 stage 0 scale 1
+ 190.711  CHORD REQUIEM WARD
+ 190.712  BEAT bar 14 beat 1 stage 0 scale 1
+ 191.196  CHORD DIRGE
+ 191.200  BEAT bar 14 beat 2 stage 0 scale 1
+ 191.697  ATTACK brute 18 ward 15
+ 191.700  BEAT bar 14 beat 3 stage 0 scale 1
+ 192.197  BEAT bar 15 beat 0 stage 0 scale 1
+ 192.699  CHORD REQUIEM WARD
+ 192.700  BEAT bar 15 beat 1 stage 0 scale 1
+ 193.199  CHORD DIRGE
+ 193.203  BEAT bar 15 beat 2 stage 0 scale 1
+ 193.700  ENEMY_FELL brute
+ 193.701  BATON 0
+ 193.702  STAGE 1
+ 193.704  BEAT bar 15 beat 3 stage 1 scale 1
+ 194.201  BEAT bar 16 beat 0 stage 1 scale 1
+ 194.702  BEAT bar 16 beat 1 stage 1 scale 1
+ 195.203  BEAT bar 16 beat 2 stage 1 scale 1
+ 195.706  STAGE 2
+ 195.708  BEAT bar 16 beat 3 stage 2 scale 1
+ 196.708  HOVER card 0
+ 196.709  UI HOVERED Lutenist
+ 197.109  HOVER card 1
+ 197.111  UI HOVERED Cantor
+ 197.509  PICK card 0
+ 197.529  UI PICKED 0 Lutenist
+ 198.312  CONTINUE
+ 198.317  BATON 0
+ 198.366  FIGHT_STARTED 3 The Brute and its Wisps
+ 198.368  STAGE 0
+ 198.372  BEAT bar 0 beat 0 stage 0 scale 1
+ 198.877  CHORD REQUIEM WARD
+ 198.878  BEAT bar 0 beat 1 stage 0 scale 1
+ 199.378  CHORD DIRGE
+ 199.381  BEAT bar 0 beat 2 stage 0 scale 1
+ 199.879  ATTACK brute 20 ward 15
+ 199.880  BEAT bar 0 beat 3 stage 0 scale 1
+ 200.380  ATTACK wisp 3 ward 0
+ 200.383  BEAT bar 1 beat 0 stage 0 scale 1
+ 200.880  BATON 1
+ 200.881  CHORD REQUIEM WARD
+ 200.883  ATTACK wisp 3 ward 15
+ 200.883  BEAT bar 1 beat 1 stage 0 scale 1
+ 201.185  BATON 2
+ 201.186  TAP baton -> true
+ 201.381  CHORD DIRGE
+ 201.383  BEAT bar 1 beat 2 stage 0 scale 1
+ 201.883  ATTACK brute 20 ward 12
+ 201.884  BEAT bar 1 beat 3 stage 0 scale 1
+ 202.383  BATON 3
+ 202.387  ATTACK wisp 3 ward 0
+ 202.388  BEAT bar 2 beat 0 stage 0 scale 2
+ 202.885  CHORD REQUIEM WARD
+ 202.886  ENEMY_FELL wisp
+ 202.887  ATTACK wisp 3 ward 20
+ 202.888  BEAT bar 2 beat 1 stage 0 scale 2
+ 203.385  CHORD DIRGE
+ 203.386  BEAT bar 2 beat 2 stage 0 scale 2
+ 203.886  ATTACK brute 20 ward 17
+ 203.887  BEAT bar 2 beat 3 stage 0 scale 2
+ 204.387  BATON 0
+ 204.391  BEAT bar 3 beat 0 stage 0 scale 1
+ 204.871  CHORD REQUIEM WARD
+ 204.873  ATTACK wisp 3 ward 15
+ 204.874  BEAT bar 3 beat 1 stage 0 scale 1
+ 205.389  CHORD DIRGE
+ 205.390  BEAT bar 3 beat 2 stage 0 scale 1
+ 205.890  ATTACK brute 20 ward 12
+ 205.891  BEAT bar 3 beat 3 stage 0 scale 1
+ 206.374  BEAT bar 4 beat 0 stage 0 scale 1
+ 206.875  BATON 1
+ 206.879  CHORD REQUIEM WARD
+ 206.879  ENEMY_FELL wisp
+ 206.880  BEAT bar 4 beat 1 stage 0 scale 1
+ 207.376  CHORD DIRGE
+ 207.380  BEAT bar 4 beat 2 stage 0 scale 1
+ 207.876  ATTACK brute 20 ward 15
+ 207.878  BEAT bar 4 beat 3 stage 0 scale 1
+ 208.378  BEAT bar 5 beat 0 stage 0 scale 1
+ 208.879  CHORD REQUIEM WARD
+ 208.880  BEAT bar 5 beat 1 stage 0 scale 1
+ 209.380  CHORD DIRGE
+ 209.381  BEAT bar 5 beat 2 stage 0 scale 1
+ 209.881  ATTACK brute 20 ward 15
+ 209.882  BEAT bar 5 beat 3 stage 0 scale 1
+ 210.381  BEAT bar 6 beat 0 stage 0 scale 1
+ 210.882  CHORD REQUIEM WARD
+ 210.884  BEAT bar 6 beat 1 stage 0 scale 1
+ 211.384  CHORD DIRGE
+ 211.386  BEAT bar 6 beat 2 stage 0 scale 1
+ 211.885  ATTACK brute 20 ward 15
+ 211.886  BEAT bar 6 beat 3 stage 0 scale 1
+ 212.385  BEAT bar 7 beat 0 stage 0 scale 1
+ 212.886  CHORD REQUIEM WARD
+ 212.887  BEAT bar 7 beat 1 stage 0 scale 1
+ 213.387  CHORD DIRGE
+ 213.392  BEAT bar 7 beat 2 stage 0 scale 1
+ 213.888  ATTACK brute 20 ward 15
+ 213.889  BEAT bar 7 beat 3 stage 0 scale 1
+ 214.389  BEAT bar 8 beat 0 stage 0 scale 1
+ 214.890  CHORD REQUIEM WARD
+ 214.892  BEAT bar 8 beat 1 stage 0 scale 1
+ 215.391  CHORD DIRGE
+ 215.393  BEAT bar 8 beat 2 stage 0 scale 1
+ 215.875  ATTACK brute 20 ward 15
+ 215.876  BEAT bar 8 beat 3 stage 0 scale 1
+ 216.376  BEAT bar 9 beat 0 stage 0 scale 1
+ 216.877  CHORD REQUIEM WARD
+ 216.879  BEAT bar 9 beat 1 stage 0 scale 1
+ 217.378  CHORD DIRGE
+ 217.380  BEAT bar 9 beat 2 stage 0 scale 1
+ 217.879  ATTACK brute 20 ward 15
+ 217.882  BEAT bar 9 beat 3 stage 0 scale 1
+ 218.380  BEAT bar 10 beat 0 stage 0 scale 1
+ 218.881  CHORD REQUIEM WARD
+ 218.882  BEAT bar 10 beat 1 stage 0 scale 1
+ 219.382  CHORD DIRGE
+ 219.386  BEAT bar 10 beat 2 stage 0 scale 1
+ 219.883  ATTACK brute 20 ward 15
+ 219.886  BEAT bar 10 beat 3 stage 0 scale 1
+ 220.384  BEAT bar 11 beat 0 stage 0 scale 1
+ 220.868  CHORD REQUIEM WARD
+ 220.869  BEAT bar 11 beat 1 stage 0 scale 1
+ 221.386  CHORD DIRGE
+ 221.390  BEAT bar 11 beat 2 stage 0 scale 1
+ 221.886  ATTACK brute 20 ward 15
+ 221.890  BEAT bar 11 beat 3 stage 0 scale 1
+ 222.387  BEAT bar 12 beat 0 stage 0 scale 1
+ 222.889  CHORD REQUIEM WARD
+ 222.891  BEAT bar 12 beat 1 stage 0 scale 1
+ 223.372  ENEMY_FELL brute
+ 223.376  BATON 0
+ 223.377  STAGE 1
+ 223.379  CHORD DIRGE
+ 223.381  BEAT bar 12 beat 2 stage 1 scale 1
+ 223.873  BEAT bar 12 beat 3 stage 1 scale 1
+ 224.374  BEAT bar 13 beat 0 stage 1 scale 1
+ 224.875  BEAT bar 13 beat 1 stage 1 scale 1
+ 225.393  STAGE 3
+ 225.397  BEAT bar 13 beat 2 stage 3 scale 1
+ 229.444  SHOT win-end.png
+ 230.007  SAVED run-win.wav (229.4 s, 48000 Hz, stereo true)
+   0.000  RESTART
+   0.056  BATON 0
+   0.060  FIGHT_STARTED 1 A swarm of Wisps
+   0.061  STAGE 0
+   0.066  BEAT bar 0 beat 0 stage 0 scale 1
+   0.574  BEAT bar 0 beat 1 stage 0 scale 1
+   1.075  BEAT bar 0 beat 2 stage 0 scale 1
+   1.469  SHOT loss-fight1.png
+   1.560  CHORD DIRGE
+   1.561  ATTACK wisp 2 ward 4
+   1.564  BEAT bar 0 beat 3 stage 0 scale 1
+   2.060  ATTACK wisp 2 ward 2
+   2.067  BEAT bar 1 beat 0 stage 0 scale 1
+   2.561  ATTACK wisp 2 ward 0
+   2.562  BEAT bar 1 beat 1 stage 0 scale 1
+   3.079  BEAT bar 1 beat 2 stage 0 scale 1
+   3.580  CHORD DIRGE
+   3.582  ATTACK wisp 2 ward 4
+   3.583  BEAT bar 1 beat 3 stage 0 scale 1
+   4.064  ATTACK wisp 2 ward 2
+   4.068  BEAT bar 2 beat 0 stage 0 scale 1
+   4.565  ENEMY_FELL wisp
+   4.567  ATTACK wisp 2 ward 0
+   4.568  BEAT bar 2 beat 1 stage 0 scale 1
+   5.066  BEAT bar 2 beat 2 stage 0 scale 1
+   5.567  BATON 1
+   5.568  CHORD DIRGE
+   5.569  BEAT bar 2 beat 3 stage 0 scale 1
+   5.853  BATON 2
+   5.854  TAP baton -> true
+   6.068  BATON 3
+   6.072  ATTACK wisp 2 ward 4
+   6.073  BEAT bar 3 beat 0 stage 0 scale 2
+   6.569  ENEMY_FELL wisp
+   6.572  ATTACK wisp 2 ward 2
+   6.573  BEAT bar 3 beat 1 stage 0 scale 2
+   7.070  BEAT bar 3 beat 2 stage 0 scale 2
+   7.568  ENEMY_FELL wisp
+   7.570  BATON 0
+   7.571  STAGE 1
+   7.572  CHORD DIRGE
+   7.573  BEAT bar 3 beat 3 stage 1 scale 1
+   8.072  BEAT bar 4 beat 0 stage 1 scale 1
+   8.572  BEAT bar 4 beat 1 stage 1 scale 1
+   9.071  BEAT bar 4 beat 2 stage 1 scale 1
+   9.573  STAGE 2
+   9.575  BEAT bar 4 beat 3 stage 2 scale 1
+  10.575  HOVER card 0
+  10.579  UI HOVERED Flutist
+  10.975  HOVER card 1
+  10.977  UI HOVERED Cantor
+  11.376  PICK card 0
+  11.381  UI PICKED 0 Flutist
+  12.179  CONTINUE
+  12.181  BATON 0
+  12.182  FIGHT_STARTED 2 The Brute
+  12.183  STAGE 0
+  12.193  BEAT bar 0 beat 0 stage 0 scale 1
+  12.694  BEAT bar 0 beat 1 stage 0 scale 1
+  13.195  BEAT bar 0 beat 2 stage 0 scale 1
+  13.680  CHORD DIRGE
+  13.681  ATTACK brute 18 ward 4
+  13.682  BEAT bar 0 beat 3 stage 0 scale 1
+  13.725  SHOT loss-fight2.png
+  14.181  BEAT bar 1 beat 0 stage 0 scale 1
+  14.684  BEAT bar 1 beat 1 stage 0 scale 1
+  15.185  BEAT bar 1 beat 2 stage 0 scale 1
+  15.687  CHORD DIRGE
+  15.688  ATTACK brute 18 ward 4
+  15.689  BEAT bar 1 beat 3 stage 0 scale 1
+  16.187  BEAT bar 2 beat 0 stage 0 scale 1
+  16.687  BEAT bar 2 beat 1 stage 0 scale 1
+  17.188  BEAT bar 2 beat 2 stage 0 scale 1
+  17.687  BATON 1
+  17.689  CHORD DIRGE
+  17.689  ATTACK brute 18 ward 4
+  17.690  FELL Drummer column 3
+  17.692  BEAT bar 2 beat 3 stage 0 scale 1
+  17.990  BATON 2
+  17.991  TAP baton -> true
+  18.188  BATON 3
+  18.190  BEAT bar 3 beat 0 stage 0 scale 2
+  18.689  BEAT bar 3 beat 1 stage 0 scale 2
+  19.190  BEAT bar 3 beat 2 stage 0 scale 2
+  19.691  ATTACK brute 18 ward 0
+  19.692  FELL Violist column 2
+  19.693  BEAT bar 3 beat 3 stage 0 scale 2
+  20.192  BATON 0
+  20.196  BEAT bar 4 beat 0 stage 0 scale 1
+  20.693  BEAT bar 4 beat 1 stage 0 scale 1
+  21.193  BEAT bar 4 beat 2 stage 0 scale 1
+  21.678  ATTACK brute 18 ward 0
+  21.679  FELL Hornist column 1
+  21.680  BEAT bar 4 beat 3 stage 0 scale 1
+  22.179  BEAT bar 5 beat 0 stage 0 scale 1
+  22.682  BEAT bar 5 beat 1 stage 0 scale 1
+  23.183  BEAT bar 5 beat 2 stage 0 scale 1
+  23.685  ATTACK brute 18 ward 0
+  23.686  FELL Bell-ringer column 0
+  23.687  BEAT bar 5 beat 3 stage 0 scale 1
+  24.185  BEAT bar 6 beat 0 stage 0 scale 1
+  24.686  BEAT bar 6 beat 1 stage 0 scale 1
+  25.187  BEAT bar 6 beat 2 stage 0 scale 1
+  25.685  ATTACK brute 18 ward 0
+  25.686  FELL Flutist column 0
+  25.687  BATON 0
+  25.689  STAGE 4
+  25.691  BEAT bar 6 beat 3 stage 4 scale 1
+  29.740  SHOT loss-end.png
+  29.816  SAVED run-loss.wav (29.7 s, 48000 Hz, stereo true)
+WARNING: 32 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

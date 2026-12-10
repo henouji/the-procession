@@ -1,0 +1,38 @@
+extends SceneTree
+## Story 017 check: the AnimalShapes mesh cache stays constant through downbeat
+## pulses, and every enemy polygon triangulates.
+
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+
+func _go() -> void:
+	var look: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string("res://data/config.json"))["style"]
+	for id in ["brute", "wisp"]:
+		var kind: Dictionary = look["enemies"][id]
+		var size := Vector2(float(kind["width"]), float(kind["height"]))
+		var body: PackedVector2Array = AnimalShapes._scaled(AnimalShapes.ENEMY_OUTLINES[id], size)
+		var report := ["body=%d" % Geometry2D.triangulate_polygon(body).size()]
+		for slit: Array in AnimalShapes.ENEMY_EYES[id]:
+			report.append("eye=%d" % Geometry2D.triangulate_polygon(
+					AnimalShapes._scaled(slit, size)).size())
+		report.append("mouth=%d" % Geometry2D.triangulate_polygon(
+				AnimalShapes._zigzag(AnimalShapes.ENEMY_MOUTH[id], size)).size())
+		for grown in Geometry2D.offset_polygon(body, float(look["enemy"]["rim_px"]),
+				Geometry2D.JOIN_MITER):
+			report.append("rim=%d" % Geometry2D.triangulate_polygon(grown).size())
+		var built: Dictionary = AnimalShapes._build_enemy(id, size, look["enemy"])
+		for part in built:
+			report.append("%s_mesh=%s" % [part, built[part] != null])
+		print("TRI %s %s" % [id, " ".join(report)])
+	var demo: Node = (load("res://src/ui/run_demo.tscn") as PackedScene).instantiate()
+	root.add_child(demo)
+	root.find_children("*", "Button", true, false).filter(
+			func(b): return b.text == "Tap to begin")[0].pressed.emit()
+	await create_timer(5.0).timeout
+	print("BUILT at 5 s: %d" % AnimalShapes._built.size())
+	await create_timer(10.0).timeout
+	print("BUILT at 15 s: %d" % AnimalShapes._built.size())
+	quit()

@@ -2,10 +2,13 @@
 
 ## In your words
 "lets do design/game-brief.md" (hint to /brainstorm). Concept picked earlier: The Procession, "arrange a funeral procession of cursed musician-heroes so neighbours harmonize, then watch your band fight to the beat." From playtest: "seeing the combos look awesome"; "just the 4"; "don't balance yet, the idea is an MVP of the roguelike element and the team building."
+2026-12-02: "theme hint, the theme we're going for is like this video https://www.youtube.com/watch?v=Ty98RIcrO7c"; asked which direction: "the art style". Picked: funeral-object musicians, Claude vectors for the style test, a dusk sky that warms.
+2026-12-02: "remove the \"funeral idea\""; asked what the musicians should be: "animals?". Chose to drop the funeral wording too and keep the title. This replaces the funeral-object pick above.
+2026-12-02: after comparing felt puppets, mascot suits, cut-paper puppets and a Patapon-style prompt, picked "silhouettes".
 
-**Pitch:** Arrange a marching band of doomed heroes: who stands next to whom decides the music and the fight.
+**Pitch:** Arrange a marching band of heroes: who stands next to whom decides the music and the fight.
 
-**Genre:** Side-scrolling dark-fantasy roguelike auto-battler / musical party builder.
+**Genre:** Side-scrolling silhouette-fantasy roguelike auto-battler / musical party builder.
 
 **Controls:** Drag or click to reorder musicians between fights; one tap on the baton mid-fight snaps to the next downbeat and amplifies that bar. Touch-first. *(guessed)*
 
@@ -16,15 +19,16 @@
 **Intent:**
 
 ## Look and references
-- Look: 2D flat silhouettes and cutout parts. The mourners are the darkest thing on screen, the song is the brightest. Notes, chord bands and the baton glow (white core, hue halo, black keyline), and the frame pulses on the downbeat. Every figure drawn, no emoji, no plain circles. Detail in `design/art/art-bible.md`.
-- References: Patapon (marching band, beat-pulsed frame), Darkest Dungeon 2 (position matters, loss matters), Super Auto Pets / Loop Hero (build, then watch), Peglin (one satisfying gesture).
-- View: 2D · Camera: fixed side-on, parallax fog layers.
+- Look: 2D silhouette marching band at twilight. The musicians are animals in solid black silhouette, each a clearly different species and outline (bear, elephant, tortoise, heron, fox, hare, frog), with two small glowing eyes, a warm rim of sunset light and a few faint inner lines. Colour lives in the song: instruments, notes, chord bands and the baton glow in their pitch colours, and each pitch keeps its own note shape. Enemies are jagged and cold: blue-black bodies with a cold rim and glowing eyes, with bosses towering over the band. A twilight sky from indigo to burnt orange with a low sun, warming as chords stack, over layered hazy hills, distant landmarks and light paper grain. Chord names in bold dark lettering on cream ribbon banners; squash-and-stretch on the beat. Every figure drawn, no emoji, no plain circles. Original characters and scenery: no one-eyed round warriors, tribal masks or totems. Style test drawn as vectors by Claude. *(details guessed from the mock-up)*
+- `design/art/art-bible.md` describes the earlier silhouette look. Its palette, sky and silhouette rules may carry over, but its funeral content does not.
+- References: Ratatan (the starting point; not its characters, scenery, lettering or HUD), Patapon (marching band, beat-pulsed frame, black silhouettes against a twilight sky; not its one-eyed warriors, masks or totems), Darkest Dungeon 2 (position matters, loss matters), Super Auto Pets / Loop Hero (build, then watch), Peglin (one satisfying gesture).
+- View: 2D · Camera: fixed side-on, parallax scenery layers.
 
 ## First minute
-Three musicians march in with one chord pair already adjacent. The first fight starts. On the 4-beat bar each musician plays its note, the pair fires, a light band joins them and a popup names the pair ("V + D DIRGE"). The hook pays off at that first chord. *(guessed)*
+Three musicians march in with one chord pair already adjacent. The first fight starts. On the 4-beat bar each musician plays its note, the pair fires, a glowing band joins them and a popup names the pair ("V + D STOMP"). The hook pays off at that first chord. *(guessed)*
 
 ## Challenge
-Fight 2 is the first real trouble: the starting order loses unless the player reorders. A loss costs the run. Enemy HP and damage rise each fight, and the Mourning King comes later. *(guessed)*
+Fight 2 is the first real trouble: the starting order loses unless the player reorders. A loss costs the run. Enemy HP and damage rise each fight, and the Hush King comes later. *(guessed)*
 
 ## Core loop
 - Fight: the line plays itself on the beat and chords fire from neighbours, with a baton tap to amplify a bar.
@@ -41,8 +45,8 @@ Fight 2 is the first real trouble: the starting order loses unless the player re
 - [x] Harmony table: 3+ chord pairs with icon, sound, light band and a popup naming the pair
 - [x] Fights: 2 enemy types, 3 fights, win/lose, one-tap restart
 - [x] Baton tap snapping to the next downbeat
-- [x] Reorder between fights, and a pick-1-of-2 chord hero reward
-- [x] Web and Windows builds
+- [x] Reorder between fights, and a pick-1-of-2 chord hero reward (web and Windows builds done)
+- [ ] Art restyle: musicians, enemies, backgrounds, effects, lettering, HUD and menu screens in the new look, and rename Dirge to Stomp and Requiem Ward to Echo Ward
 
 ## Your systems
 - Conductor · in the slice
@@ -62,10 +66,11 @@ Fight 2 is the first real trouble: the starting order loses unless the player re
 - No permanent stat upgrades across runs.
 - No music theory required.
 - No lines longer than 4 beats (the 6-beat bar broke the groove).
+- No funeral or mourning theme.
 
 ## Out of scope
 - Crescendo stems and colour returning to the world
-- Rest, tune, 6-march runs, the Mourning King
+- Rest, tune, 6-march runs, the Hush King
 - Chord Book and unlocks
 - Android build
 - Multiplayer, saves, balance tuning (deliberately rough)
@@ -76,10 +81,15 @@ Fight 2 is the first real trouble: the starting order loses unless the player re
 3. Chord hero reward and stacking
 4. Baton tap (the passivity answer)
 5. Web and Windows export
+6. Style test in the running game: two neighbouring musicians that fire a chord, one enemy, one background, one chord banner (riskiest: can we draw it well enough, and do chords and sides still read)
+7. Remaining musicians and enemies
+8. Remaining backgrounds, effects, lettering, HUD and screens
 
 ---
 **Kill condition:** If an untold player still cannot say which chord fired after the popup, or the baton stays a reflex after two tries. *(guessed)*
 
-**Who it's for / what they feel:** Synergy-hunting party builders who like dark fantasy; they feel like a conductor of a doomed funeral band.
+**Restyle stop condition:** Keep the current look if, after two tries at the style test, an untold player cannot say which chord fired and why, or cannot tell band from enemies at a glance, or you would not choose it over the current screen. *(guessed)*
+
+**Who it's for / what they feel:** Synergy-hunting party builders who like stylish dark-and-bright fantasy; they feel like the conductor of a marching band playing into the dusk. *(guessed)*
 
 **Games you love / don't:** Love Patapon (the march and the swell), Darkest Dungeon 2 (position and loss). Don't want rhythm grading.

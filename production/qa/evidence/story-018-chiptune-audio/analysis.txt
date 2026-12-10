@@ -1,0 +1,22 @@
+Story 018 audio analysis: the game's own Master-bus output (AudioEffectRecord); events in event-log.txt
+Note: run-win.wav's first camp (9.5-160 s) is long because the window was hidden: the driver's screenshot waited for a drawn frame.
+== run-win.wav: 229.4 s at 48000 Hz
+  peak L -2.7 / R -0.0 dBFS, samples at full scale: 1
+    0.00-  7.51s fight   RMS  -20.2 dBFS, peak  -1.4 dBFS
+    7.51-  9.51s result  RMS  -21.0 dBFS, peak  -2.0 dBFS
+    9.51-162.20s camp    RMS  -53.3 dBFS, peak -16.2 dBFS
+  162.20-193.70s fight   RMS  -18.9 dBFS, peak  -0.4 dBFS
+  193.70-195.71s result  RMS  -20.7 dBFS, peak  -1.5 dBFS
+  195.71-198.37s camp    RMS  -37.5 dBFS, peak -19.7 dBFS
+  198.37-223.38s fight   RMS  -18.1 dBFS, peak  -0.0 dBFS
+  223.38-225.39s result  RMS  -19.9 dBFS, peak  -1.9 dBFS
+  225.39-229.44s won     RMS  -22.0 dBFS, peak -10.1 dBFS
+  kick beats 70: kick onset minus logged beat_hit: median +12 ms, IQR +2..+51 ms, drift +3.7 ms per minute
+== run-loss.wav: 29.7 s at 48000 Hz
+  peak L -5.4 / R 0.0 dBFS, samples at full scale: 13
+    0.06-  7.57s fight   RMS  -20.2 dBFS, peak  -0.9 dBFS
+    7.57-  9.57s result  RMS  -21.2 dBFS, peak  -2.0 dBFS
+    9.57- 12.18s camp    RMS  -37.1 dBFS, peak -13.7 dBFS
+   12.18- 25.69s fight   RMS  -20.5 dBFS, peak   0.0 dBFS
+   25.69- 29.74s lost    RMS  -22.3 dBFS, peak  -4.2 dBFS
+  kick beats 24: kick onset minus logged beat_hit: median -1 ms, IQR -6..+8 ms, drift -24.9 ms per minute

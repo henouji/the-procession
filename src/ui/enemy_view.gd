@@ -1,8 +1,12 @@
 class_name EnemyView
 extends Node2D
-## Draws the enemies (wide, low, jagged, facing left, flat Ink with no eyes and
-## never lit; Bruise Crimson cracks only as the attack tell: art bible sections 3
-## to 5), their HP bars above them, and the card with the fight title and ward.
+## Draws the enemies, their HP bars above them, and the card with the fight title
+## and ward. With [code]style.enabled[/code] in data/config.json each kind is its
+## own jagged blue-black [AnimalShapes] figure with a cold rim and glowing eyes,
+## sized and placed by [code]style.enemies[/code] and [code]style.fight[/code]; the
+## eye glow flares as the attack tell. Otherwise the old look: wide, low, jagged,
+## facing left, flat Ink with no eyes, Bruise Crimson cracks as the attack tell
+## (art bible sections 3 to 5).
 ## Reads the fight and the line; it never changes either.
 ## Implements design/game-brief.md Features item 4 (story-004-fights).
 ##
@@ -26,6 +30,8 @@ var _hurt: Dictionary = {}    # Enemy -> seconds since hit
 var _lunge: Dictionary = {}   # Enemy -> seconds since attack
 var _outlines: Dictionary = {}  # enemy id -> unit outline
 var _cracks: Dictionary = {}    # enemy id -> unit crack polygons
+var _look: Dictionary = {}
+var _animal: bool = false
 
 
 ## Starts drawing [param run]'s current fight, following each new fight and run.
@@ -37,8 +43,10 @@ func bind(run: RunState, beat_length: float) -> void:
 	assert(file != null, "EnemyView: missing config")
 	var data: Dictionary = JSON.parse_string(file.get_as_text())
 	_cfg = data["enemy_view"]
-	_stationery = data["stationery"]
+	_stationery = Stationery.section(data)
 	_text = data["run"]["text"]
+	_look = data["style"]
+	_animal = bool(_look["enabled"])
 	run.fight_started.connect(_on_fight_started)
 
 
@@ -60,6 +68,8 @@ func _on_fight_started(fight: Fight, _index: int, _name: String) -> void:
 	_hurt.clear()
 	_lunge.clear()
 	for enemy in fight.enemies:
+		if _animal:
+			break
 		_outlines[enemy.def.id] = MournerShapes.enemy_outline(enemy.def.id)
 		_cracks[enemy.def.id] = MournerShapes.enemy_cracks(enemy.def.id)
 	fight.enemy_hit.connect(func(enemy: Fight.Enemy, _amount: int) -> void: _hurt[enemy] = 0.0)
@@ -69,29 +79,42 @@ func _on_fight_started(fight: Fight, _index: int, _name: String) -> void:
 func _draw_enemies() -> void:
 	var colour_body := Color(_cfg["body"])
 	var frame: Transform2D = world.frame_transform() if world != null else Transform2D.IDENTITY
-	var x: float = float(_cfg["first_x"])
+	var layout: Dictionary = _look["fight"] if _animal else _cfg
+	var x: float = float(layout["first_x"])
+	var ground_y: float = float(_look["line_y"] if _animal else _cfg["ground_y"])
 	var previous_width: float = 0.0
 	for i in _run.fight.enemies.size():
 		var enemy: Fight.Enemy = _run.fight.enemies[i]
 		var w: float = enemy.def.width
 		var h: float = enemy.def.height
+		var lift: float = 0.0
+		if _animal:
+			var kind: Dictionary = _look["enemies"][enemy.def.id]
+			w = float(kind["width"])
+			h = float(kind["height"])
+			lift = float(kind["lift"])
 		if i > 0:
-			x += (previous_width + w) * 0.5 + float(_cfg["gap_px"])
+			x += (previous_width + w) * 0.5 + float(layout["gap_px"])
 		previous_width = w
-		var foot := Vector2(x - _lunge_offset(enemy), float(_cfg["ground_y"]))
+		var foot := Vector2(x - _lunge_offset(enemy), ground_y - lift)
 		var telling: bool = not _run.fight.is_over and enemy.cooldown <= int(_cfg["tell_beats"])
-		var pose := Transform2D(0.0, Vector2(w, h), 0.0, foot)
+		var place := Transform2D(0.0, foot)
 		if telling:
 			# Rears on its back foot, lifting the head toward the line.
 			var heel: Vector2 = foot + Vector2(w * 0.4, 0.0)
-			pose = Transform2D(deg_to_rad(float(_cfg["tell_rear_deg"])), heel) \
-					* Transform2D(0.0, -heel) * pose
-		draw_set_transform_matrix(frame * pose)
-		draw_colored_polygon(_outlines[enemy.def.id],
-				colour_body.lerp(Color(_cfg["hurt_flash"]), _hurt_amount(enemy)))
-		if telling:
-			for crack: PackedVector2Array in _cracks[enemy.def.id]:
-				draw_colored_polygon(crack, Color(_stationery["crimson"]))
+			place = Transform2D(deg_to_rad(float(_cfg["tell_rear_deg"])), heel) \
+					* Transform2D(0.0, -heel) * place
+		if _animal:
+			AnimalShapes.draw_enemy(self, enemy.def.id, frame * place, Vector2(w, h),
+					_hurt_amount(enemy), telling, _look)
+		else:
+			draw_set_transform_matrix(frame * place * Transform2D(0.0, Vector2(w, h), 0.0,
+					Vector2.ZERO))
+			draw_colored_polygon(_outlines[enemy.def.id],
+					colour_body.lerp(Color(_cfg["hurt_flash"]), _hurt_amount(enemy)))
+			if telling:
+				for crack: PackedVector2Array in _cracks[enemy.def.id]:
+					draw_colored_polygon(crack, Color(_stationery["crimson"]))
 		# The bar is UI: outside the frame's scale and the lunge's rear.
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		_draw_hp_bar(Vector2(foot.x, foot.y - h - float(_cfg["hp_bar_gap"])), w,
@@ -103,7 +126,8 @@ func _draw_hp_bar(bottom_centre: Vector2, width: float, fraction: float) -> void
 	var height: float = float(_cfg["hp_bar_h"])
 	var border: float = float(_stationery["border_px"])
 	var bar := Rect2(bottom_centre - Vector2(width * 0.5, height + border), Vector2(width, height))
-	draw_rect(bar.grow(border), Color(_stationery["ink"]))
+	draw_rect(bar.grow(border), Color(_stationery["card_border"]))
+	draw_rect(bar, Color(_stationery["ink"]))
 	draw_rect(Rect2(bar.position, Vector2(width * clampf(fraction, 0.0, 1.0), height)),
 			Color(_stationery["crimson"]))
 

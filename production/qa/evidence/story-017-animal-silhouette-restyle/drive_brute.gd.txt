@@ -1,0 +1,55 @@
+extends SceneTree
+## Story 017 Part B evidence: the real run_demo in the animal look: March, a fight
+## with a chord (greyscale and phone copies), Camp, Camp mid-drag, a Brute fight.
+
+const OUT := "res://production/qa/evidence/story-017-animal-silhouette-restyle/"
+
+var demo: Node
+var line
+
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _shot(file: String) -> Image:
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.save_png(ProjectSettings.globalize_path(OUT + file))
+	return image
+
+
+func _hero(id: String):
+	return load("res://data/heroes/%s.tres" % id)
+
+
+func _go() -> void:
+	var conductor: Node = root.get_node("Conductor")
+	demo = (load("res://src/ui/run_demo.tscn") as PackedScene).instantiate()
+	root.add_child(demo)
+	var run = demo._run
+	line = run.line
+	var button: Button = root.find_children("*", "Button", true, false).filter(
+			func(b): return b.text == "Tap to begin")[0]
+	button.pressed.emit()
+	var ground := ["horn", "viol", "drummer", "bell"]
+	var stacked := ["flute", "lute", "cantor", ""]
+	for c in 4:
+		line._stacked[c] = null
+	for c in 4:
+		line.place(c, _hero(ground[c]))
+		if stacked[c] != "":
+			line.place(c, _hero(stacked[c]), true)
+	for target in [1, 2]:
+		run.fight_index = target - 1
+		run.stage = RunState.Stage.CAMP
+		await _wait(0.2)
+		run.leave_camp()
+		await _wait(3.0)
+		await _shot("fight-brute.png" if target == 1 else "fight-brute-wisps.png")
+		print("BRUTE title=%s stage=%s" % [run.fight_name(), run.stage])
+	quit()

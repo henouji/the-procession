@@ -38,12 +38,23 @@ signal musicians_swapped(from_column: int, to_column: int)
 
 const CONFIG_PATH: String = "res://data/config.json"
 
+## The held backdrop's sky step; set it from [signal Crescendo.sky_moved] so the
+## Arrangement screen shows the run's current sky (story-011-crescendo-built-out).
+var sky_step: float = 0.0:
+	set(value):
+		sky_step = value
+		if _world != null:
+			_world.sky_step = value
+
+var _world: WorldView
 var _line: Line
 var _table: HarmonyTable
 var _cfg: Dictionary = {}
 var _text: Dictionary = {}
 var _camp_text: Dictionary = {}
 var _figures: Dictionary = {}
+var _look: Dictionary = {}
+var _animal: bool = false  # style.enabled: musicians drawn as animal silhouettes
 var _harmony: Dictionary = {}
 var _stationery: Dictionary = {}
 var _display_font: Font
@@ -75,11 +86,17 @@ func _ready() -> void:
 	_text = _cfg["text"]
 	_camp_text = data["run"]["text"]
 	_figures = data["figures"]
+	_look = data["style"]
+	_animal = bool(_look["enabled"])
+	if _animal:  # twilight stage colours, a wider back-row offset
+		_cfg = _cfg.duplicate()
+		_cfg.merge(_look["camp"], true)
 	_harmony = data["harmony"]
-	_stationery = data["stationery"]
+	_stationery = Stationery.section(data)
 	_display_font = Stationery.display_font(_stationery)
 	# The held backdrop, seen by a closer camera that keeps the road's top in place.
 	var world := WorldView.new(true)
+	_world = world
 	var zoom: float = float(_cfg["camera_zoom"])
 	var anchor := Vector2(WorldView.SCREEN.x * 0.5, float(data["world"]["road_y"]))
 	world.scale = Vector2(zoom, zoom)
@@ -323,6 +340,11 @@ func _draw_board() -> void:
 			if hero == null:
 				continue
 			var lifted: bool = _dragging and slot == _pressed
+			if _animal:
+				# A rim already parts the two; the lifted one is drawn only under the pointer.
+				if not lifted:
+					_draw_figure(hero, _foot(slot), 1.0)
+				continue
 			if not stacked and not lifted and _line.get_stacked(column) != null:
 				LineView.draw_separator(_board, hero.id, _figure_base(hero, _foot(slot)), 0.0,
 						0.0, _figures)
@@ -381,7 +403,8 @@ func _draw_chord_list() -> void:
 	var x: float = float(_cfg["chord_x"])
 	var y: float = plate_y + line_h
 	_board.draw_string(font, Vector2(x, y), _text["chords_header"],
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, chord_size, bone)
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, chord_size,
+			Color(_stationery["brass"]) if _animal else bone)
 	# A bigger band makes more chords than one column holds: wrap into more columns.
 	var rows: int = int(_cfg["chord_rows"])
 	for i in _chord_lines.size():
@@ -453,14 +476,23 @@ func _draw_labels(slot: int, hero: HeroDef) -> void:
 func _figure_base(hero: HeroDef, foot: Vector2) -> Transform2D:
 	var scale_to_px: float = float(_figures["heroes"][hero.id]["height"]) \
 			* float(_cfg["camera_zoom"]) / MournerShapes.DESIGN_HEIGHT
+	if _animal:
+		scale_to_px = float(_look["heroes"][hero.id]["height"]) * float(_look["camp_scale"]) \
+				/ MournerShapes.DESIGN_HEIGHT
 	return Transform2D(0.0, Vector2(scale_to_px, scale_to_px), 0.0, foot)
 
 
 ## Draws a musician's silhouette and unlit glyph preview with its feet at
-## [param foot]; [param alpha] fades the whole figure.
+## [param foot]; [param alpha] fades the whole figure (the glyph only, in the
+## animal look).
 func _draw_figure(hero: HeroDef, foot: Vector2, alpha: float) -> void:
 	var body := Color(LineView.INK, alpha)
-	MournerShapes.draw_hero(_board, hero.id, _figure_base(hero, foot), body, 0.0, 0.0, _figures)
+	if _animal:
+		AnimalShapes.draw_hero(_board, hero.id, _figure_base(hero, foot), hero.color, 0.0, 0.0,
+				0.0, _look)
+	else:
+		MournerShapes.draw_hero(_board, hero.id, _figure_base(hero, foot), body, 0.0, 0.0,
+				_figures)
 	_board.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var centre: Vector2 = _note_pos(foot)
 	var radius: float = float(_cfg["note_size"])

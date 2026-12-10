@@ -1,0 +1,154 @@
+extends SceneTree
+## Story 016 evidence driver: March and Camp with full and partial back rows,
+## tap and drag onto empty and occupied back slots, slot targets, all heroes.
+
+const OUT := "res://production/qa/evidence/story-016-back-row-stacking/"
+
+var demo: Node
+var screen
+var line
+
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _shot(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + file))
+
+
+func _mouse(at: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	event.pressed = pressed
+	event.position = at
+	event.global_position = at
+	root.push_input(event, true)
+	await process_frame
+
+
+func _move(at: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.position = at
+	event.global_position = at
+	root.push_input(event, true)
+	await process_frame
+
+
+func _centre(slot: int) -> Vector2:
+	return screen._slot_rect(slot).get_center()
+
+
+func _tap(slot: int) -> void:
+	await _mouse(_centre(slot), true)
+	await _mouse(_centre(slot), false)
+	print("  tap slot %d -> selected=%d line: %s" % [slot, screen._selected, _names()])
+
+
+func _drag(from: int, to: int, file: String = "") -> void:
+	await _mouse(_centre(from), true)
+	await _move(_centre(from).lerp(_centre(to), 0.5))
+	await _move(_centre(to))
+	if file != "":
+		await _shot(file)
+	await _mouse(_centre(to), false)
+
+
+func _names() -> String:
+	var parts: Array[String] = []
+	for c in 4:
+		var g = line.get_ground(c)
+		var s = line.get_stacked(c)
+		parts.append("%s/%s" % [g.id if g else "-", s.id if s else "-"])
+	return " ".join(parts)
+
+
+func _hero(id: String):
+	return load("res://data/heroes/%s.tres" % id)
+
+
+func _set_line(ground: Array, stacked: Array) -> void:
+	for c in 4:
+		line._stacked[c] = null
+	for c in 4:
+		line.place(c, _hero(ground[c]))
+		if stacked[c] != "":
+			line.place(c, _hero(stacked[c]), true)
+
+
+func _march(prefix: String, count: int) -> void:
+	for i in count:
+		await _wait(0.23)
+		await _shot("%s-%02d.png" % [prefix, i])
+
+
+func _go() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	var conductor: Node = root.get_node("Conductor")
+	demo = (load("res://src/ui/run_demo.tscn") as PackedScene).instantiate()
+	root.add_child(demo)
+	var run = demo._run
+	line = run.line
+	screen = demo._reorder
+	var button: Button = root.find_children("*", "Button", true, false).filter(
+			func(b): return b.text == "Tap to begin")[0]
+	button.pressed.emit()
+
+	var rects: Array[Rect2] = []
+	for slot in 8:
+		rects.append(screen._slot_rect(slot))
+		print("SLOT %d %s" % [slot, rects[slot]])
+	var overlaps := 0
+	for a in 8:
+		for b in range(a + 1, 8):
+			if rects[a].intersects(rects[b]):
+				overlaps += 1
+	print("OVERLAPS %d" % overlaps)
+
+	var ground := ["drummer", "horn", "bell", "viol"]
+	_set_line(ground, ["", "lute", "", "cantor"])
+	await _wait(0.9)
+	await _shot("march-partial.png")
+	_set_line(ground, ["flute", "lute", "horn", "cantor"])
+	await _march("march-full", 8)
+	_set_line(["lute", "flute", "cantor", "drummer"], ["drummer", "bell", "viol", "horn"])
+	await _march("march-swapped", 4)
+	print("MARCH LINE %s" % _names())
+
+	conductor.pause_clock()
+	demo._world.marching = false
+	_set_line(ground, ["flute", "lute", "horn", "cantor"])
+	screen.bind(line, run.table)
+	screen.open()
+	await _wait(0.5)
+	await _shot("camp-full.png")
+	_set_line(["lute", "flute", "cantor", "drummer"], ["drummer", "bell", "viol", "horn"])
+	screen.bind(line, run.table)
+	await _wait(0.2)
+	await _shot("camp-full-swapped.png")
+
+	_set_line(ground, ["flute", "", "horn", ""])
+	screen.bind(line, run.table)
+	await _wait(0.2)
+	await _shot("camp-partial.png")
+	print("BEFORE %s" % _names())
+	await _tap(1)
+	await _shot("camp-selected-back.png")
+	await _tap(3)
+	print("TAP back0 -> empty back1: %s" % _names())
+	await _drag(3, 7, "camp-dragging.png")
+	print("DRAG back1 -> empty back3: %s" % _names())
+	await _drag(5, 7)
+	print("DRAG back2 -> occupied back3: %s" % _names())
+	await _tap(0)
+	await _tap(1)
+	print("TAP front0 -> empty back0: %s" % _names())
+	await _shot("camp-after-moves.png")
+	quit()

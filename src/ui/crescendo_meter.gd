@@ -3,7 +3,9 @@ extends CanvasLayer
 ## The Crescendo meter: a labelled bar on an Ink card in the top-right corner,
 ## above the fight, camp offer and reorder screens (design/art/art-bible.md
 ## sections 4 and 7). Implements design/game-brief.md Your systems: Crescendo
-## (story-009-crescendo-thin). Display only: it reads the meter and takes no input.
+## (story-009-crescendo-thin). The bar's full scale is the top stem threshold, with a
+## tick at each lower one (story-011-crescendo-built-out). Display only: it reads the
+## meter and takes no input.
 ##
 ## Usage:
 ## [codeblock]
@@ -29,7 +31,7 @@ func _ready() -> void:
 	assert(file != null, "CrescendoMeter: missing %s" % CONFIG_PATH)
 	var data: Dictionary = JSON.parse_string(file.get_as_text())
 	_cfg = data["crescendo"]
-	_stationery = data["stationery"]
+	_stationery = Stationery.section(data)
 	_board = Control.new()
 	_board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -62,7 +64,15 @@ func _draw_meter() -> void:
 	_board.draw_string(font, origin + Vector2(pad, pad + font.get_ascent(font_size)),
 			_cfg["text"]["label"], HORIZONTAL_ALIGNMENT_LEFT, width, font_size, bone)
 	var bar := Rect2(origin + Vector2(pad, pad * 2.0 + text_h), Vector2(width, bar_h))
-	var fraction: float = clampf(float(_crescendo.meter) / _crescendo.threshold, 0.0, 1.0)
+	var full: int = _crescendo.stem_thresholds[-1]
+	var fraction: float = clampf(float(_crescendo.meter) / full, 0.0, 1.0)
 	_board.draw_rect(Rect2(bar.position, Vector2(width * fraction, bar_h)),
 			Color(_cfg["fill_colour"]))
+	# A tick at each stem threshold below the full scale: Ink over the fill, Bone over
+	# the empty bar.
+	var tick_px: float = float(_cfg["outline_px"])
+	for threshold in _crescendo.stem_thresholds.slice(0, -1):
+		var x: float = bar.position.x + width * float(threshold) / full
+		var colour: Color = Color(_stationery["ink"]) if _crescendo.meter >= threshold else bone
+		_board.draw_rect(Rect2(x - tick_px * 0.5, bar.position.y, tick_px, bar_h), colour)
 	_board.draw_rect(bar, bone, false, float(_cfg["outline_px"]))

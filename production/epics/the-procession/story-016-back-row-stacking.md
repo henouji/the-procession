@@ -1,12 +1,12 @@
 # Story 016: Stacked hero stands behind, not on top
 
 > **Epic**: The Procession
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-02
+> **Last Updated**: 2026-12-03
 
 ## Context
 
@@ -59,8 +59,6 @@
 - src/ui/reorder_screen.gd
 - data/config.json
 - data/config-notes.md
-
----
 
 ## QA Test Cases
 

@@ -20,6 +20,9 @@ const PADDING: float = 0.6  # plate padding as a fraction of the text height
 var age: float = 0.0
 ## Size of the ribbon, for keeping popups clear of each other.
 var ribbon_size: Vector2 = Vector2.ZERO
+## The [code]style.ribbon[/code] config section for the animal look (cream ribbon, dark
+## lettering, keylined glyphs); empty keeps the Ink ribbon. Set before [method show_chord].
+var cream_look: Dictionary = {}
 
 var _first: HeroDef
 var _second: HeroDef
@@ -58,6 +61,8 @@ func show_chord(pair: HarmonyPair, first: HeroDef, second: HeroDef, center: Vect
 			maxf(_typeface.get_height(_font_size), _glyph_radius * 2.0))
 	var pad: float = _size.y * PADDING
 	ribbon_size = _size + Vector2(pad * 2.0, pad)
+	if not cream_look.is_empty():
+		ribbon_size += Vector2(float(cream_look["tail_w"]) * 2.0, float(cream_look["tail_drop"]))
 	queue_redraw()
 
 
@@ -75,18 +80,31 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	Stationery.draw_ribbon(self, Rect2(-ribbon_size * 0.5, ribbon_size),
-			_size.y * PADDING * 0.8, _style)
 	var bone := Color(_style["bone"])
+	var creamy: bool = not cream_look.is_empty()
+	if creamy:
+		var plate_size: Vector2 = _size + Vector2(_size.y * PADDING * 2.0, _size.y * PADDING)
+		Stationery.draw_cream_ribbon(self, Rect2(-plate_size * 0.5 - Vector2(0.0,
+				float(cream_look["tail_drop"]) * 0.5), plate_size), cream_look)
+		bone = Color(cream_look["ink"])
+	else:
+		Stationery.draw_ribbon(self, Rect2(-ribbon_size * 0.5, ribbon_size),
+				_size.y * PADDING * 0.8, _style)
 	var x: float = -_size.x * 0.5
-	draw_colored_polygon(NoteGlyph.polygon(_first.shape,
-			Vector2(x + _glyph_radius, 0.0), _glyph_radius), _first.color)
+	_draw_glyph(_first, Vector2(x + _glyph_radius, 0.0))
 	x += _glyph_radius * 2.0
 	x = _draw_text(" + ", x, bone)
-	draw_colored_polygon(NoteGlyph.polygon(_second.shape,
-			Vector2(x + _glyph_radius, 0.0), _glyph_radius), _second.color)
+	_draw_glyph(_second, Vector2(x + _glyph_radius, 0.0))
 	x += _glyph_radius * 2.0
 	_draw_text(_name, x, bone)
+
+
+## A hero's note glyph in its hue; the animal look adds a dark keyline so it reads on cream.
+func _draw_glyph(hero: HeroDef, at: Vector2) -> void:
+	if not cream_look.is_empty():
+		draw_colored_polygon(NoteGlyph.grown(hero.shape, at, _glyph_radius,
+				float(cream_look["keyline_px"])), Color(cream_look["ink"]))
+	draw_colored_polygon(NoteGlyph.polygon(hero.shape, at, _glyph_radius), hero.color)
 
 
 ## Draws [param text] vertically centred with its left edge at [param x]; returns the right edge.

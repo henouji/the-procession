@@ -1,0 +1,38 @@
+time	2026-12-02 17:55:23
+keep	lines	0	pinned	0
+briefword	side-scrolling	shown	evidence/play.png
+checklist	L1	unlisted	-	Look: flat vector cutout figures in Mourner Ink on a gradient sky (K0-K6), with three parallax layers. Notes have a white core, hue halo and black keyline. Chords are bands of light, and the baton is the one white diagonal. UI is funeral stationery: Ink cards with thick borders, Bone text, Brass for selection, swallowtail ribbons. Every figure is drawn, with no emoji, no eyes and no plain circles.	
+checklist	L2	unlisted	-	References: `design/art/art-bible.md`, including its Patapon, Reiniger, Mary Blair and Victorian mourning stationery notes.	
+checklist	L3	unlisted	-	View: 2D · Camera: fixed side-on; closer, on a raised stage, in Arrangement.	
+checklist	F1	unlisted	-	March HUD: HP ribbons under feet, crimson enemy HP bars, layer pips, pause button, baton (ready, queued, dim)	
+checklist	F2	unlisted	-	Four distinct hero silhouettes and a jagged enemy clump	
+checklist	F3	unlisted	-	Note glyphs, chord bands and ribbon banners (THUNDER, REQUIEM WARD, DIRGE)	
+checklist	F4	unlisted	-	Arrangement screen: raised stage, glyph previews, 40% bands between harmonizing neighbours	
+checklist	F5	unlisted	-	Swell preview K0-K6 with parade props, beat pulse and a reduce-pulse toggle	
+checklist	F6	unlisted	-	Simple generated tones, with mute *(guessed)*	
+checklist	M1	unlisted	-	The March opens with Drum, Horn, Bell and Viol strutting at 120 BPM.	
+checklist	M2	unlisted	-	Each plays on its beat, and a glyph rises above its head.	
+checklist	M3	unlisted	-	Drum and Horn start adjacent, so a band joins them and a THUNDER banner shows both glyphs.	
+checklist	M4	unlisted	-	Tap the baton and it lands on the next downbeat.	
+checklist	M5	unlisted	-	Press Tab, swap two heroes, see the faint bands change, and march again.	
+checklist	M6	unlisted	-	*(guessed)*	
+checklist	C1	unlisted	-	None: this is a look sample.	
+checklist	C2	unlisted	-	Enemies and HP bars are there to show their styling, and nothing can be lost.	
+checklist	C3	unlisted	-	*(provisional)*	
+browser	HeadlessChrome/158.0.0.0
+console	play	6821	[ProtocolLaunch] handler constructed; wiring port events.
+scene	play	0	title
+scene	play	1	play
+measure	step-time	play	0.012	1.100	318
+lane	play	stop	5.3	115
+uncaught	play	0
+text	play	canvas	272,122,418,144	43.5	12.25	inside	THUNDER
+text	play	canvas	1066,651,1107,662	22.5	5.80	inside	Baton
+text	play	canvas	1066,672,1107,686	28.5	11.70	inside	Now
+text	play	canvas	40,40,107,63	42.0	11.72	inside	Swell
+text	play	canvas	61,649,164,677	42.0	11.70	inside	Arrange
+text	play	canvas	101,678,125,690	22.5	5.80	inside	Tab
+text	play	canvas	495,677,785,693	22.5	11.70	inside	Space: baton   Up / Down: swell   P: pulse
+screen	play	drawn
+shot	play	prototypes/procession-ui-sample/evidence/play.png
+responds	changed	148

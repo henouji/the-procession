@@ -1,0 +1,18 @@
+L1	pass	evidence/play.png	ink cutouts, gradient sky, 3 layers, glyph notes, bands, baton, stationery UI
+L2	pass	evidence/play.png	palette, shapes and UI grammar follow the art bible; hero height-to-width rule not met
+L3	pass	evidence/arrange.png	2D side-on; closer camera and raised stage in Arrangement
+F1	pass	evidence/play.png	HP ribbons, enemy bars, pips, pause, baton; states at index.html:528
+F2	pass	evidence/figures.png	four hero outlines, brute and crows
+F3	pass	index.html:68	THUNDER seen in play shot; all three names defined and fired from index.html:159
+F4	pass	evidence/arrange.png	stage, glyph previews, faint THUNDER band
+F5	pass	index.html:425	K0-K6 sky and props; reduce pulse at index.html:712; K3 and K4 seen, others not shot
+F6	not_assessed	index.html:114	tones are coded; sound cannot be heard in a headless check
+M1	pass	evidence/play.png	Drum Horn Bell Viol march at 120 BPM
+M2	pass	evidence/play.png	glyphs rise above heads
+M3	pass	evidence/play.png	band and THUNDER banner with both glyphs
+M4	pass	evidence/play.png	after Space the baton reads Now on the next bar; index.html:145
+M5	pass	index.html:206	swap and Tab are coded; not played through in the check
+M6	pass	evidence/play.png	a guessed or provisional mark on the paragraph, nothing to build
+C1	pass	index.html:180	no loss or win state exists
+C2	pass	index.html:495	bars shown; HP floors and enemy clump refills
+C3	pass	evidence/play.png	a guessed or provisional mark on the paragraph, nothing to build

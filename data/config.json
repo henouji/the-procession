@@ -88,7 +88,11 @@
 			"bass_gain": 0.8,
 			"bass_hz": [55.0, 82.41, 55.0, 82.41, 65.41, 98.0, 82.41, 49.0]
 		},
-		"layer": {"sound": "layer_note", "gain": 0.16},
+		"stems": [
+			{"sound": "layer_note", "gain": 0.16, "notes_hz": [220.0, 329.63, 261.63, 329.63]},
+			{"sound": "stem_pad", "gain": 0.14, "notes_hz": [146.83, 174.61, 146.83, 196.0]},
+			{"sound": "stem_sparkle", "gain": 0.1, "notes_hz": [440.0, 523.25, 440.0, 392.0]}
+		],
 		"voices": {
 			"drummer": {"trim": 0.8, "layers": [
 				{"wave": "tri", "dur": 0.38, "sweep_from": 2.6, "sweep_tau": 0.028, "env": {"decay": 0.17}},
@@ -134,6 +138,16 @@
 			"layer_note": {"layers": [
 				{"wave": "pulse", "duty": 0.5, "dur": 0.225, "env": {"adsr": [0.005, 0.1, 0.5, 0.03]}},
 				{"wave": "pulse", "duty": 0.5, "ratio": 2.0, "at_beats": 0.5, "dur": 0.225, "env": {"adsr": [0.005, 0.1, 0.5, 0.03]}}
+			]},
+			"stem_pad": {"layers": [
+				{"wave": "pulse", "duty": 0.25, "dur": 0.48, "env": {"adsr": [0.02, 0.1, 0.7, 0.05]}},
+				{"wave": "pulse", "duty": 0.25, "ratio": 1.5, "dur": 0.48, "env": {"adsr": [0.02, 0.1, 0.7, 0.05]}, "gain": 0.6}
+			]},
+			"stem_sparkle": {"layers": [
+				{"wave": "pulse", "duty": 0.125, "dur": 0.08, "env": {"decay": 0.06}},
+				{"wave": "pulse", "duty": 0.125, "ratio": 1.5, "at_beats": 0.25, "dur": 0.08, "env": {"decay": 0.06}},
+				{"wave": "pulse", "duty": 0.125, "ratio": 2.0, "at_beats": 0.5, "dur": 0.08, "env": {"decay": 0.06}},
+				{"wave": "pulse", "duty": 0.125, "ratio": 1.5, "at_beats": 0.75, "dur": 0.08, "env": {"decay": 0.06}}
 			]},
 			"crash": {"layers": [{"wave": "noise", "hz": 26000, "dur": 1.4, "env": {"decay": 0.38}, "gain": 0.45}]},
 			"chord_sting": {"gain": 0.55, "fold_hz": [400, 1600], "step": 0.035, "layers": [
@@ -536,14 +550,10 @@
 	},
 	"crescendo": {
 		"gain_per_chord": 1,
-		"threshold": 12,
+		"loss_per_fall": 3,
+		"stem_thresholds": [6, 12, 18],
+		"release_margin": 2,
 		"fade_beats": 4,
-		"layer_notes_hz": [
-			220.0,
-			329.63,
-			261.63,
-			329.63
-		],
 		"margin_right_px": 16,
 		"margin_top_px": 16,
 		"width_px": 140,
@@ -561,6 +571,8 @@
 		"bone": "D8CFBF",
 		"brass": "B08D45",
 		"crimson": "7A2333",
+		"card_border": "121014",
+		"hp_border": "121014",
 		"plate_alpha": 0.88,
 		"border_px": 3,
 		"select_px": 6,
@@ -580,7 +592,7 @@
 		}
 	},
 	"world": {
-		"step": 3,
+		"step": 0,
 		"sky": [
 			["23243A", "4E4A66"],
 			["2B2B48", "5E5470"],
@@ -684,13 +696,29 @@
 		}
 	},
 	"style": {
+		"enabled": true,
+		"camp_scale": 0.92,
+		"hud": {"ink": "1C1426", "bone": "F4EAD0", "brass": "F0A050", "crimson": "E2603E",
+			"card_border": "B8763A", "hp_border": "B8763A", "plate_alpha": 0.94},
+		"columns": {"first_column_x": 190, "column_spacing": 190, "stacked_offset_x": -95,
+			"stacked_rise": 40, "back_scale": 0.88, "hp_gap": 5},
+		"camp": {"stacked_offset_x": -100, "stage_face": "2A1E36", "stage_lip": "4A3458",
+			"chord_plate_y": 586, "chord_plate_h": 128},
+		"march": {"mark_y": 604, "mark_w": 56, "mark_h": 5, "mark_period_px": 160, "mark_colour": "2A1B38"},
+		"fallen": {"body": "4A4152", "rim": "8C8296", "line": "5E5468", "lid": "B4AABA", "lid_px": 1.2,
+			"note": "6E6478", "slump_deg": -14, "sink": 0.86},
+		"fight": {"first_x": 930, "gap_px": 16},
+		"enemies": {
+			"brute": {"width": 240, "height": 225, "lift": 0},
+			"wisp": {"width": 84, "height": 96, "lift": 44}
+		},
 		"test": {
 			"line": ["", "drummer", "viol", ""]
 		},
 		"body": "0A0910",
 		"line": "3A3042",
 		"eye_glow": "FFB45A",
-		"line_y": 590,
+		"line_y": 582,
 		"figure_height": 152,
 		"rim": "F0A050",
 		"rim_px": 2.2,
@@ -704,11 +732,16 @@
 		"squash": 0.04,
 		"act_deg": 24,
 		"heroes": {
+			"flute": {"height": 120},
+			"lute": {"height": 116},
+			"bell": {"height": 112},
+			"cantor": {"height": 132},
 			"drummer": {"height": 128},
-			"viol": {"height": 140}
+			"viol": {"height": 140},
+			"horn": {"height": 140}
 		},
 		"enemy": {
-			"id": "howler",
+			"id": "brute",
 			"x": 1010,
 			"foot_y": 590,
 			"width": 320,
@@ -722,11 +755,15 @@
 			"eye": "FFD23F",
 			"mouth": "FF9A3C",
 			"eye_halo_px": 7.0,
-			"eye_halo_alpha": 0.3
+			"eye_halo_alpha": 0.3,
+			"hurt_flash": "C8D4F0",
+			"tell_halo_alpha": 0.7
 		},
 		"backdrop": {
-			"step": 1,
 			"steps": [
+				["14123A", "2E2A5E", "5A4A86"],
+				["191540", "3A2E66", "8A4A7E"],
+				["1E1846", "4C3468", "A8505A"],
 				["241C4A", "603A6C", "C46A3C"],
 				["2E2258", "86416C", "E27F3A"],
 				["3A2A62", "A04A66", "F09A44"]
@@ -735,10 +772,11 @@
 			"horizon_y": 500,
 			"sun": {"x": 560, "y": 470, "r": 74, "colour": "FFC47E", "rings": 6, "ring_step_px": 26, "ring_alpha": 0.09},
 			"hills": [
-				{"base_y": 440, "amp": 22, "wavelength": 520, "phase": 0.3, "colour": "A0566E"},
-				{"base_y": 480, "amp": 26, "wavelength": 380, "phase": 1.7, "colour": "6A3A63"},
-				{"base_y": 520, "amp": 18, "wavelength": 300, "phase": 3.1, "colour": "3A2552"}
+				{"base_y": 440, "amp": 22, "wavelength": 520, "phase": 0.3, "colour": "A0566E", "scroll": 0.08},
+				{"base_y": 480, "amp": 26, "wavelength": 380, "phase": 1.7, "colour": "6A3A63", "scroll": 0.18},
+				{"base_y": 520, "amp": 18, "wavelength": 300, "phase": 3.1, "colour": "3A2552", "scroll": 0.34}
 			],
+			"tile_px": 1280,
 			"landmarks": [
 				{"kind": "tower", "x": 170, "layer": 0, "w": 28, "h": 90},
 				{"kind": "arch", "x": 720, "layer": 0, "w": 96, "h": 88},

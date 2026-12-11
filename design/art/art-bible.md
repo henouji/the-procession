@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-12-11
+> **Last Updated**: 2026-12-12
 > **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED 2026-12-11 — solo mode
 
 This working bible follows the current game concept's provisional visual
@@ -58,9 +58,9 @@ lighting colors, and the broader color progression remain open.
 
 ## 3. Shape Language
 
-**Musician-heroes (Pillars 1 and 2)**
-- Use bold, rounded, black silhouettes with oversized instruments. Identify a
-  hero by silhouette and instrument, not color alone.
+**Heroes (Pillars 1 and 2)**
+- Use bold, dark silhouettes and distinctive weapons. Identify a hero by
+  body and weapon silhouette, not color alone.
 - Keep each column distinct in the compact side-on formation. Archetype shapes,
   proportions, faces, and costume details remain open until concept art.
 - Show a matching stack consistently, but do not let its marker obscure the
@@ -88,7 +88,7 @@ lighting colors, and the broader color progression remain open.
 2. Music is the brightest visual element; musician silhouettes remain darkest.
 3. UI and world detail support, but never obscure, the formation.
 - At a provisional 48 px hero height, can a player distinguish the silhouette
-  and instrument? Validate again at the smallest actual mobile rendering.
+  and weapon? Validate again at the smallest actual mobile rendering.
 - Can a player see which columns are neighbors and which chord pair fired?
 - At the fullest swell, are the baton and touch targets still clear?
 
@@ -164,14 +164,37 @@ and UI swatches in a later color-key pass before asset production.
 one clear baton tap; the conductor need not be a separate on-screen character.
 Keep the baton action recognizable without defining its final shape here.
 
+**Provisional hero concept**
+- The heroes are members of one creature family: compact dark bodies, slender
+  limbs, oversized angular masks, and expressive side-scrolling movement.
+- Heroes carry weapons rather than instruments or gauntlets. Their attacks
+  follow the beat; music comes from elsewhere. The weapon and pose help
+  distinguish each hero without relying on color.
+- **Spear bearer:** a running creature carrying a long, forward-facing spear,
+  with a blue-gray mask and restrained teal and gold accents. A bright cyan
+  visor is a flat, non-glowing accent subordinate to active music.
+- A bright blue sky fading into pale mist and layered blue scenery are a
+  provisional image-prompt direction, not a locked world palette or setting.
+- This visual concept differs from the instrument-based roster in the game
+  brief and existing implementation; their reconciliation is still open.
+
+**Reusable image-generation prompt**
+
+> Design an original **[hero role]** for a 2D side-scrolling game. A small, dark
+> creature with a compact body, slender limbs, an oversized angular mask, and a
+> dynamic running pose. It carries **[weapon]**, clearly recognizable in
+> silhouette. Restrained teal and gold accents; bright cyan visor. Bold graphic
+> shapes, clean edges, and expressive movement. Layered blue scenery fades into
+> pale mist behind a dark foreground. Side-on game view, 16:9 composition. No
+> instruments, gauntlets, text, or logos.
+
 **Tell-apart at a glance**
-- **Heroes:** bold, rounded, dark silhouettes with oversized instruments.
-  Distinct instrument and body silhouettes identify each musician; exact
-  archetypes and accessories remain open.
+- **Heroes:** bold, dark silhouettes with distinctive weapons. Body and
+  weapon silhouettes identify each hero; exact archetypes remain open.
 - **Reference-informed design:** use *Patapon 3* and *Ratatan* selectively for
-  clear instrument-led identity, readable silhouettes, and expressive poses,
+  clear identities, readable silhouettes, and expressive poses,
   not as character templates. Keep species, proportions, faces, costumes, and
-  instrument designs original and open.
+  weapon designs original and open.
 - **Matching stacks:** show each match as an additional full hero entity, not
   just a number or badge. Keep matching heroes within one column footprint
   with a shared state; avoid suggesting an extra column, beat, or action.
@@ -184,8 +207,8 @@ Keep the baton action recognizable without defining its final shape here.
   that has stopped; the exact transition and timing remain open.
 
 **Pose, expression, and animation**
-- Use posture, instrument angle, and beat-timed movement to communicate
-  personality and action. Facial features are optional and not yet decided.
+- Use posture, weapon angle, and beat-timed movement to communicate personality
+  and action. Facial features are optional and not yet decided.
 - Keep performance readable at the game's side-on camera. The musical swell
   may add motion, but must not hide formation or touch targets.
 - Prefer reusable part rotation and translation where it supports clarity;
@@ -195,7 +218,7 @@ Keep the baton action recognizable without defining its final shape here.
 - The strongest identifying feature should remain visible in a solid-black
   thumbnail. Use 48 px tall as a provisional check, then verify at the
   smallest actual mobile rendering.
-- Put character detail where it helps distinguish the silhouette or instrument.
+- Put character detail where it helps distinguish the silhouette or weapon.
   Do not depend on fine interior detail, color, or small text.
 - Check musician contrast against every environment palette under consideration.
 
@@ -225,7 +248,7 @@ Keep the baton action recognizable without defining its final shape here.
 - Use environment changes to support the adventurous mood, but do not assume
   extra parade props or unrelated world changes at each music swell. World
   color may follow the current run-long Crescendo (Section 4).
-- Keep props and landmarks distinct from hero instruments and note glyphs.
+- Keep props and landmarks distinct from hero weapons and note glyphs.
 
 **Legibility check:** musician silhouettes stay darkest, the world stays
 between them and the music, and the world remains quieter in shape and detail.
@@ -294,7 +317,7 @@ versus UX conflict has yet been formally accepted.
   into heroes, the world, or UI.
 - **Sky:** keep the existing runtime gradient for the run-long Crescendo; exact
   colors and broader progression remain open.
-- **LOD:** one 2D asset set is sufficient initially. Check hero/instrument
+- **LOD:** one 2D asset set is sufficient initially. Check hero/weapon
   readability at the 48 px provisional thumbnail and at actual mobile sizes.
 - **Export rules:** favor flat fills and simple shapes. Keep musical keylines
   robust at target resolution; avoid baked glow, shadow, or texture that
@@ -343,7 +366,7 @@ props, palettes, interfaces, or graphic language. Do not infer a specific
 world, culture, or lore from these references; the game's palette progression
 remains open.
 
-- **Patapon 3 — Provisional.** *Take:* compact, readable hero-and-instrument
+- **Patapon 3 — Provisional.** *Take:* compact, readable hero
   identities. *Avoid:* recognizable character proportions, facial marks,
   costume shapes, instrument designs, symbols, and interface treatments.
 - **Ratatan — Provisional.** *Take:* expressive poses and varied silhouettes

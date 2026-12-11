@@ -50,21 +50,22 @@ Each file is a `HeroDef` (src/data/hero_def.gd): `shape` 0 circle, 1 triangle, 2
 Each file is a `HarmonyPair` (src/data/harmony_pair.gd): `hero_a`/`hero_b` are HeroDef ids, unordered; the chord fires when the second of the two plays beside the first.
 
 - `thunder.tres`: drummer + horn, 14 damage to the front enemy.
-- `requiem_ward.tres`: bell + drummer, +7 ward and 1 heal to every living musician.
-- `dirge.tres` (shown as STOMP): drummer + viol, 5 damage to every enemy.
+- `echo_ward.tres`: bell + drummer, +7 ward and 1 heal to every living musician.
+- `stomp.tres`: drummer + viol, 5 damage to every enemy.
 - `anthem.tres`: cantor + horn, 6 damage to the front enemy and +4 ward. Prototype v4 values.
 - `lullaby.tres`: cantor + lute, every enemy's next attack comes 1 beat later (`stall_beats`). Prototype v4 value.
 
 # notes (story 003)
 
-- `notes.voices`: simultaneous sound players in GameAudio's pool (24): notes, octave voices, chord arpeggios and effects all share it; when every player is busy the oldest is cut.
-- `notes.amplified_freq_ratio`: pitch of the extra voice in a doubled bar, as a ratio of the note (2.0 = one octave up).
+- `notes.voices`: simultaneous sound players in GameAudio's pool (24): notes, chord arpeggios and effects all share it; when every player is busy the oldest is cut.
 - `HeroDef.freq` in `data/heroes/*.tres`: note pitch in Hz; drummer 110.0, horn 329.63, bell 880.0, viol 261.63, lute 293.66, flute 783.99, cantor 196.0.
 - Each musician's sound is `audio.voices` (story 018); `note_seconds` and `note_amplitude` are gone.
 
 # audio (story 018)
 
-Chiptune sounds, rendered at startup by `ChipSynth` (`src/audio/chip_synth.gd`) and played by `GameAudio` (`src/audio/game_audio.gd`); the base march and Crescendo layer by the Conductor. Target: `prototypes/procession-audio-sample/`.
+Chiptune sounds, rendered at startup by `ChipSynth` (`src/audio/chip_synth.gd`) and played by `GameAudio` (`src/audio/game_audio.gd`); the base march by the Conductor. Crescendo adds no music stems and the baton adds no octave voice. Target: `prototypes/procession-audio-sample/`.
+
+Migration: `Conductor.stem_count` is now always 0; `set_stem_level` is deprecated and warns. Remove stem-control calls and use the beat clock for visual fades instead. The unused `audio.stems`, `audio.double_gain`, and `notes.amplified_freq_ratio` settings were removed.
 
 Levels and mix:
 - `audio.sample_rate`: samples per second of every rendered sound (22050).
@@ -72,7 +73,6 @@ Levels and mix:
 - `audio.env_steps`: volume steps of every envelope (15, the 4-bit chip feel).
 - `audio.seed`: noise seed; the same seed renders the same sounds.
 - `audio.musician_rms`, `musician_rms_window_s`: every musician voice is levelled to this RMS over its first 0.25 s, then multiplied by its `trim` (0.16, 0.25).
-- `audio.double_gain`: level of the baton's octave voice relative to the note (0.55).
 - `audio.column_pan`: pan of each column, -1 left to 1 right, as on screen (-0.5, -0.17, 0.17, 0.5). `enemy_pan` for enemy-side sounds (0.75), `band_pan` for ward and heal (-0.2). Pans are runtime buses named "Chip pan ±x.xx" with an `AudioEffectPanner`.
 
 Timing, in seconds after the event:
@@ -91,7 +91,6 @@ Base loop (`audio.groove`), one seamless loop; the Conductor's beat length is th
 - `bars`: loop length in bars (2). `gain`: level of the whole groove (0.31, about 2 dB under the musicians).
 - `hits`: each `sound` on listed `beats` (within the loop, from 0) or `every` n beats from `offset`, at an optional `gain`. Kick on 1 and 3 plus the and-of-4 in bar 2, snare on 2 and 4, closed hats on the beat, open on the off-beat.
 - `bass_hz`, `bass_sound`, `bass_gain`: one bass note per beat, oom-pah in A minor then C (A1 E2 A1 E2 | C2 G2 E2 G1).
-- `audio.stems`: the Crescendo's music stems, in the order their thresholds bring them in (story 011). Each has a `sound` (from `audio.sounds`), `gain` at full level and `notes_hz`, the pitch of its note on each beat, repeating through the loop. Stem 1 is the arpeggio (0.16, 220-329 Hz), stem 2 the pad, a sustained fifth (0.14, 147-196 Hz), stem 3 the sparkle, a sixteenth-note run (0.1, 392-523 Hz). One sub-stream of the Conductor's synchronized stream each.
 
 Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by name). A spec has `layers`, optional `gain`, `echo_beats` / `echo_gain` (the whole sound again, later and quieter), and for voices `trim`. A layer has:
 - `wave`: `pulse`, `tri` (4-bit stepped), `noise`, or `metal` (93-step repeating noise, pitched like a hi-hat).
@@ -144,7 +143,8 @@ Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by n
 
 - `reward.seed`: seed of the offer draw (1); every fresh run reseeds from it, so a run is reproducible.
 - `reward.offer_size`: heroes offered after a won fight (2).
-- `reward.pool`: HeroDef .tres paths that can be offered; add a path (and any chords in `harmony.pairs`) to add a hero. Order affects the draw.
+- `reward.pool`: HeroDef .tres paths available from a new profile; order affects the draw.
+- `reward.locked_pool`: HeroDef paths keyed by hero ID; an entry is eligible only after its configured Chord Book discovery.
 - `reward.plate`, `plate_alpha`, `text_colour`, `select_colour`: Mourner Ink card and header plates, their opacity (0.88), Bone text, Brass hover/focus border and chord header (121014, 0.88, D8CFBF, B08D45).
 - `reward.card_outline_alpha`, `card_outline_px`: Bone outline of a resting card (0.35, 2). `hover_px`, `select_px`: Brass border width under the mouse, and when focused or pressed (3, 6).
 - `reward.card_w`, `card_h`, `card_gap_px`, `card_pad_px`: card size (well over the 64 px touch floor), gap between cards, inner padding (440, 450, 40, 24).
@@ -158,9 +158,9 @@ Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by n
 
 - `crescendo.gain_per_chord`: meter points added each time a chord fires (1).
 - `crescendo.loss_per_fall`: meter points lost when a musician falls, floored at 0 (3).
-- `crescendo.stem_thresholds`: meter points that bring in stem 1, 2 and 3 (6, 12, 18); must strictly increase and the first must be above `release_margin`, else the game asserts. The last is also a full meter bar; the others are its ticks.
-- `crescendo.release_margin`: points below its threshold a stem leaves at, so it does not flutter (2, so out at 4, 10, 16).
-- `crescendo.fade_beats`: beats a stem and the sky take to move from one end to the other, counted on the Conductor clock: a paused clock holds them (4, one bar).
+- `crescendo.stem_thresholds`: meter points that bring in visual sky tiers 1, 2 and 3 (6, 12, 18); must strictly increase and the first must be above `release_margin`, else the game asserts. The last is also a full meter bar; the others are its ticks. The key retains its old name but no audio stems play.
+- `crescendo.release_margin`: a tier leaves below its threshold minus this margin, so it does not flutter (2, so out below 4, 10, 16).
+- `crescendo.fade_beats`: beats each sky tier takes to reach a new level (4, one bar), including a reversal from a partial fade. Fade-ins start on the next downbeat; fade-outs start immediately. A paused Conductor clock holds them.
 - `crescendo.margin_right_px`, `margin_top_px`: distance of the meter plate from the top-right corner (16, 16).
 - `crescendo.width_px`, `bar_h_px`, `pad_px`: bar width and height and the card padding around label and bar (140, 12, 8).
 - `crescendo.font_size`, `outline_px`: label text size (18) and width of the bar's outline (2).
@@ -205,8 +205,11 @@ Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by n
 - `baton_view.text.queued`: words between the tap and its downbeat.
 - `baton_view.text.amplified`: words during the doubled bar; `%d` is `baton.multiplier`.
 
-# chord book (story 010)
+# chord book (stories 010 and 012)
 
+- `chord_book.unlock_by_chord`: stable, alphabetically sorted hero-ID pairs mapped to hero IDs in `reward.locked_pool`. Discoveries persist in `user://chord_book.json`; unlocks are derived from the saved chord IDs.
+- `chord_book.unlock_summary_size`: font size of the unlocked-recruit summary.
+- `chord_book.text.unlocks_none`, `unlocks`: localized text for no new recruit unlocks or a comma-separated list (`%s`) of unlocked recruit names.
 - `chord_book.fill`: opaque sky colour behind the book, hiding the camp (6C7A9C).
 - `chord_book.plate`: Mourner Ink of the header, the entry plates and their borders (121014).
 - `chord_book.plate_alpha`: opacity of the header and of a discovered entry (0.88).
@@ -240,7 +243,7 @@ Sound specs (`audio.voices` by `HeroDef.id`, with `default`; `audio.sounds` by n
 - `stationery.rule_px`, `rule_inset_px`: the two flat Brass rules on chord ribbons.
 - `stationery.display_font`, `display_axes`: bundled variable serif (licence `assets/fonts/OFL.txt`) and its OpenType axis values (`wdth` 70 condensed, `wght` 700 bold), for text of 28 px or more only.
 - `stationery.hp_ribbon`: hero HP ribbon width, height, end notch and fill inset.
-- `world.step`, `sky`: the sky step before any Crescendo stem (0-6 = K0-K6; 0, so a run starts at K0) and the zenith/horizon pairs. The Arrangement screen's held backdrop still uses `step` alone.
+- `world.step`, `sky`: the sky step before any Crescendo tier (0-6 = K0-K6; 0, so a run starts at K0) and the zenith/horizon pairs. The Arrangement screen's held backdrop follows the same Crescendo sky.
 - `world.horizon_y`: y where the sky gradient reaches the horizon colour.
 - `world.far_luma_drop`, `mid_luma_drop`, `layer_floor_luma`: layer luma below the horizon (percent) and the floor.
 - `world.road_colour`, `road_luma`, `road_mark_luma`, `road_y`: road hue, value and top.

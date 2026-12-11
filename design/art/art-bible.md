@@ -2,505 +2,303 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-12-02
-> **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED 2026-12-02 — solo mode
+> **Last Updated**: 2026-12-11
+> **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED 2026-12-11 — solo mode
 
-`/art-bible` writes these nine sections in this order and replaces each
-section's `[To be designed]` line as that section is approved. A section still
-holding its placeholder is incomplete; a later run fills only those.
+This working bible follows the current game concept's provisional visual
+identity anchor. The earlier funeral-procession direction is superseded; world
+props, character details, and the run destination remain open for design.
 
 ## 1. Visual Identity Statement
 
-Revises the concept's anchor ("Only the Music Has Color") toward Patapon's
-techniques (coloured world, black figures, beat-pulsing frame, flat graphic
-shapes), with a darkly playful tone. The techniques are taken; the identity is not.
+**Rule:** Keep musician-heroes darkest, the song brightest, and the world
+between; let the adventurous band—not borrowed funeral imagery—own the frame.
 
-**Rule:**
-> **"The mourners are the darkest thing on screen, the song is the brightest, and the world lives in between."**
+- **Make the formation readable (Pillar 1: Neighbours Make the Build).**
+  Distinguish each hero column and the neighbors that form a chord. **Test:**
+  when silhouettes overlap or cluster, can a player still tell which heroes
+  stand next to each other?
+- **Make loss visible in the music (Pillar 2: Every Fallen Column Changes the
+  Song).** A fallen column's musical light and activity stop, and the changed
+  formation remains legible. **Test:** can a player identify which voice and
+  column were lost without mistaking the event for a run ending?
+- **Swell without obscuring play (Pillars 3 and 4: Swell to the Finale; One
+  Thumb, One Baton).** Build visual energy with the musical swell while keeping
+  the baton and essential combat information clear. **Test:** at the fullest
+  swell, can a player still find and understand the next tap?
 
-- A value order: black figures < mid-tone world < white-core music.
-  Any asset can be checked against it in a greyscale screenshot.
-
-**P1. The Song Is the Only Light** (Pillar 1: Neighbours Make the Build)
-- Only notes, chord bands and the baton glow: near-white core + saturated hue
-  halo + black keyline, so they read on any sky.
-- Note identity = glyph first, hue second. Hues follow circle-of-fifths order.
-- A chord = a band of blended light between two adjacent heroes.
-- The world may be saturated, never luminous. No other element gets a white
-  core or bloom.
-- **Test:** if it's unclear whether something should glow, it glows only if it
-  is a note, a chord or the baton. Otherwise it stays flat.
-
-**P2. Every Mourner Is a Funeral Object That Walks** (Pillar 2: Every Death Changes the Song)
-- Bold, round, graphic black silhouettes. Each one = one mourning prop + one
-  oversized instrument.
-- Faces always covered (veil, hood, mask, top hat). **No eyes**; personality
-  is carried by posture, props and the strut.
-- Starting body shapes for concept art (not final): Drum = squat urn,
-  Horn = tall stovepipe hat, Bell = bell-skirted veiled widow, Viol = narrow
-  coffin-lid shape.
-- Enemies are wide, low, jagged. The Mourning King is the only figure taller
-  than the line.
-- Death = a light goes out: the instrument glow dies, the figure flattens to a
-  hollow outline, then the line closes up.
-- **Test:** if a silhouette is unclear, pick the version a player can name in
-  solid black at thumbnail size, from prop + instrument alone (also serves
-  Pillar 4: phone screen, thumb over it).
-
-**P3. The Frame Breathes With the Song** (Pillar 3: Swell to the Finale)
-- The downbeat drives a whole-frame pulse: scale bump + sky-gradient lift. No
-  full-screen white flash.
-- Each harmony layer added = one visible step up (sky saturation and
-  brightness, glyph trails, figure bounce). Each death = one step down.
-- Across the run the palette climbs from dusk dirge to jazz-funeral
-  celebration, peaking at the Mourning King.
-- The baton tap snaps to the next downbeat and shows no accuracy grading.
-- **Test:** if a screen effect is in question, keep it only if it is tied to
-  the beat or to layers gained or lost. Never pulse on non-music events.
-
-**Carried constraints** (resolved in Sections 4 and 7)
-- At full swell, sky brightness and saturation stay below the notes'. This is
-  a hard cap, checked on greyscale screenshots.
-- Pulses are scale- and gradient-based, not luminance flashes. A
-  "reduce screen pulse" accessibility toggle is required.
-
-**Not Patapon:** tall, veiled, eyeless funeral objects strutting in a
-single-file second line, each with an instrument bigger than itself, linked by
-bands of light. Not round one-eyed soldiers marching as an army.
-
-**Tone:** darkly playful. A funeral that dances (danse-macabre sway, jazz-funeral
-strut), never grim stillness.
+The value hierarchy is a draft constraint, not a finished palette: musician
+silhouettes stay darkest, the world remains between them and the musical
+highlights, and the song alone may glow. World colors and specific character
+details remain undecided.
 
 ## 2. Mood & Atmosphere
 
-**Lighting model:** figures are flat black, so the sky gradient (zenith →
-horizon) is the only "lighting". Mood is carried by the sky step (K0–K6, hex
-values in Section 4), the beat pulse, which light sources are present (notes,
-chords, baton) and figure motion.
+The game is a stylized 2D world, not a physically lit scene. Flat color fields,
+contrast, musical marks, and beat-timed motion carry mood. Exact area palettes,
+lighting colors, and the broader color progression remain open.
 
-**Concept:** the song drags the sun back up. A run plays sunset in reverse.
-
-**Swell steps on the sky**
-- Sky step = march floor + live harmony layers, clamped K0–K5 in normal
-  marches. **K6 is reserved for the Mourning King.** *(Provisional: the floor
-  per march and the layer count are confirmed when the harmony system is
-  designed.)*
-- Layer gained → horizon rises one keyframe over 1 beat, starting on the
-  downbeat. Layer lost (a death) → down one keyframe over 1 beat. The sky never
-  jumps.
-
-| Step | Temp | Sky | Glyph trails | Figure bounce | Mid-layer parade props |
+| State | Emotional target | Lighting and contrast | Descriptors | Energy | Mood carrier |
 |---|---|---|---|---|---|
-| K0 | cold | slate dusk | none | sway only | none |
-| K1 | cool | violet dusk | none | small | none |
-| K2 | cool | mauve | short | small | streamers (furled) |
-| K3 | pivot | rose-mauve | short | medium | streamers out |
-| K4 | warm | rose | long | medium | umbrellas up |
-| K5 | warm | apricot | long | high | umbrellas twirl on beat |
-| K6 | hot | marigold (King only) | long + chord echoes | high | full parade crowd |
+| Main menu | Inviting anticipation before the band starts | Calm mid-value field; no combat pulse; musical cue is the only glow | curious, open, confident, rhythmic | Low | A clear view of the band or its musical identity; exact staging open |
+| Arrangement / reward | Deliberate, rewarding choice | Stable flat fields; reduced motion; neighbor and candidate silhouettes remain distinct | focused, exploratory, readable, expectant | Low–medium | Formation and chord previews, without a combat pulse |
+| Combat | Adventurous momentum as the band acts | Strong silhouette separation; beat pulse is brief and restrained; music remains the brightest element | lively, rhythmic, bold, rising | High | Notes and chord feedback connect to the acting columns |
+| Column falls | A sharp loss, followed by adaptation | Brief reduction in musical light/activity; no flash or full-screen wash | abrupt, clear, consequential, recoverable | Brief dip | The missing column and its silenced voice are both visible |
+| Fight victory | Release and a satisfying resolution | Hold the scene long enough to read the result; resolve the active music without a new world-color jump | relieved, triumphant, energetic, clear | High, then easing | Formation and result feedback; flourish treatment open |
+| Run end | Clear closure, whether the run succeeds or ends | Contrast remains readable; outcome is conveyed without relying on color alone | conclusive, memorable, legible, distinct | Variable | Run result and final musical state; destination and staging open |
 
-**States** (energy 1–10)
-
-| State | Emotional target | Lighting | Descriptors | Energy | Mood carrier |
-|---|---|---|---|---|---|
-| Main menu | the held breath before the first note; a funeral you want to attend | K0, cool, low contrast, no pulse | hushed, expectant, wry, velvet | 2 | the line sways idle; the **baton is the only light**; tapping Start is the first downbeat |
-| Arrangement | calm deliberation, tuning up backstage | sky held from the fight's end, S halved, pulse off (frozen tableau) | still, considered, intimate, ticking | 3 | camera tightens, line steps onto a raised stage; unlit glyph previews over heads; harmonizing neighbours show a 40% chord band; slow metronome sway |
-| Recruit offer | sly courtship; a stranger asks to join | held sky; Brass dominant in UI | tempting, curious, warm, cheeky | 4 | candidate stands at the roadside, outside the line; one preview note per bar; a visible gap shows where it would go |
-| March / combat | swagger under threat | follows swell K0–K5; highest figure-to-horizon contrast | strutting, syncopated, defiant, rising | 5–9 (scales with step) | whole-frame downbeat pulse; glyphs rise above heads; chord bands join neighbours |
-| Hero death | a sudden ache, then the band plays on | drops one step; no slow-mo, no flash, no extra pulse | guttering, hollow, abrupt, bittersweet | dip of one step | halo greys and gutters out over ½ beat; figure becomes a hollow outline for 1 bar; line closes on the next downbeat; their prop (hat, veil) stays on the road |
-| March victory | release and brag | all chord bands lit for 1 bar; temporary +1 step (cap K5) | brassy, jubilant, cocky | 8 | strut flourishes (hat tips, umbrella twirls) on the beat |
-| Mourning King | awe and defiance at the biggest funeral | floor K4, can reach K6; hottest, most saturated (still capped) | monumental, hot, ceremonial, defiant | 9–10 | huge flat **black eclipsed sun** with a flat marigold rim (no glow); King moves in half-time against the strut |
-| Run victory | raucous tenderness | hold K6 | triumphant, raucous, tender | 10, easing out | King flattens to a hollow outline; eclipse turns flat marigold (≤70% luma, no bloom): the sun is back |
-| Run defeat | the last note fades; dignified, a little funny | sky drains to "Silence" (S ≤10%), **the only fully desaturated state** | drained, hushed, wry, final | 1 | last note hangs 1 bar, then goes out; an empty hat on the road |
-
-**Distinctness check:** every state differs from every other on at least two
-of: sky key, pulse on/off, camera framing, which light is present.
+**Design tests**
+- Can players distinguish setup, active combat, column loss, and fight result
+  without relying on new lore or scenery?
+- In grayscale, do musician silhouettes remain darkest and music remain
+  brightest?
+- Is the pulse perceptible without obscuring notes, heroes, or touch targets?
+- Keep detailed staging and scene-specific lighting open until the world and
+  run destination are designed.
 
 ## 3. Shape Language
 
-**Light geometry: three lights, three shapes** (P1 / Pillar 1)
-- Notes = closed glyphs (Section 4). Chords = horizontal bands between two
-  adjacent heroes. Baton = a single diagonal stroke, the only diagonal light.
-- **Test:** if it glows, its shape says which of the three it is.
+**Musician-heroes (Pillars 1 and 2)**
+- Use bold, rounded, black silhouettes with oversized instruments. Identify a
+  hero by silhouette and instrument, not color alone.
+- Keep each column distinct in the compact side-on formation. Archetype shapes,
+  proportions, faces, and costume details remain open until concept art.
+- Show a matching stack consistently, but do not let its marker obscure the
+  hero or resemble a separate column.
 
-**Heroes: vertical, rounded, upright** (P2 / Pillar 2)
-- Reads as alive, dignified, playful: curves = friendly, vertical = standing
-  tall in grief.
-- Each hero = funeral object (urn, stovepipe hat, veiled bell-skirt, coffin lid)
-  + oversized instrument + covered head.
-- **One trait per archetype = the instrument silhouette**, built from a big
-  primitive: Drum = circle at the belly, Horn = flared cone, Bell = dome,
-  Viol = hourglass. The prop is the secondary cue.
-- Proportions: height ≥1.5× width. Exception: Drum ≥1.1× (squat guard).
-- **Not Patapon:** no plain circle/oval bodies, no eyes, no faces, no repeated
-  matching soldiers. Every hero silhouette is unique; if an instrument appears
-  twice in the line, the two differ by prop.
-- **Thumbnail test** (Pillar 4): nameable in solid black at **48 px tall**,
-  from instrument + prop alone.
+**Formation and musical feedback (Pillars 1 and 4)**
+- Keep column boundaries and neighbor relationships easy to parse; adjacency
+  is gameplay information.
+- Give notes distinct closed glyphs. Chord feedback must visually connect the
+  relevant neighboring columns. Give the baton a simple, immediately
+  recognizable tap shape.
+- Music marks, UI icons, and character silhouettes must not be confused with
+  each other.
 
-**Enemies: wide, low, jagged** (P2)
-- Reads as crawling, smothering: the hush that drags.
-- Width ≥1.2× height, low centre of mass, asymmetric, ≥3 sawtooth points on the
-  top edge. Face left, toward the line. Arrive in clumps.
-- Concept starting points (not final; narrative decides): brambles, hunched
-  crowds, crows.
-- **Sawtooth edges are reserved for enemies and the King's crown.** Nothing
-  else in the world is spiky.
+**Threats, world, and UI**
+- Enemy forms and world geometry are not yet designed. Distinguish threats from
+  allies by silhouette, position, and motion; never depend on color alone.
+- Keep environmental shapes simpler and lower in contrast than musician
+  silhouettes and important combat information.
+- Use a simple UI shape grammar that is visually distinct from note glyphs and
+  hero silhouettes. Avoid glow except for music.
 
-**Mourning King: the hybrid** (P3 / Pillar 3)
-- Height ≥1.5× the tallest hero; the only figure taller than the line.
-  Symmetrical vertical spire.
-- Veil (mourner grammar) + jagged crown (enemy grammar).
-- *Open (narrative call):* he carries no instrument — he is the silence the song
-  plays against.
-
-**Line and adjacency** (Pillar 1)
-- Single file, even gaps. Proximity + the chord band make "who is my
-  neighbour" readable at a glance.
-- Death (Pillar 2): the hollow outline holds the gap for 1 bar, then the line
-  closes up. Vertical heroes keep the gap legible.
-
-**Environment geometry: three parallax layers**
-- **Far:** long, low horizontals (cemetery hills, rooflines). Lowest contrast.
-- **Mid:** evenly spaced verticals (cypress, tomb roofs, iron lamp posts) that
-  pass like **bar lines**.
-- **Near/ground:** a flat road band.
-- Rounded arches and blunted finials echo the heroes. No keylines; ≤2 tones per
-  prop; less detail than figures (world 1–2 features vs figure 3–5).
-- **Street lamps are always unlit** — the song is the only light.
-- Parade props (streamers, umbrellas) appear on the mid layer as the swell rises.
-
-**UI shape grammar: "funeral stationery"**
-- Echoes the world but is its own language: mourning-card plates (rounded
-  rectangles, corner radius 6–8% of height, thick black border), swallowtail
-  ribbon banners, flat brass rules.
-- Horizontal emphasis, so UI never reads as a figure (vertical) or a note
-  (glyph). UI never uses the note glyph shapes as near-white filled icons.
-- Never glows, never pulses. Touch-target sizes: Section 7.
-
-**Hierarchy: what draws the eye**
-1. Light (white-core notes, chords, baton)
-2. Hero silhouettes against the horizon
-3. Enemy silhouettes
-4. UI (minimal during fights)
-5. World (recedes: low contrast, simple shapes, no keylines)
-- Notes rise *above* heads into the upper half of the screen, away from the
-  thumb (Pillar 4). The line sits in the lower third.
-
-**Emotional summary:** round + upright = we are alive and we dance. Low +
-jagged = the silence creeping in. The King = silence wearing a mourner's veil.
+**Hierarchy and design tests**
+1. Important combat information and musical feedback remain readable.
+2. Music is the brightest visual element; musician silhouettes remain darkest.
+3. UI and world detail support, but never obscure, the formation.
+- At a provisional 48 px hero height, can a player distinguish the silhouette
+  and instrument? Validate again at the smallest actual mobile rendering.
+- Can a player see which columns are neighbors and which chord pair fired?
+- At the fullest swell, are the baton and touch targets still clear?
 
 ## 4. Color System
 
-"Luma" = Rec.709 value (0.2126R + 0.7152G + 0.0722B, 8-bit sRGB, as % of
-255) — what a greyscale screenshot shows. S = HSV saturation. Lumas were
-hand-calculated; verify once with a picker before production.
+**Value and light hierarchy**
+- Musicians are the darkest major forms; the world stays between them and the
+  brightest musical marks.
+- Music uses a near-white core, a distinct hue halo, and a dark keyline.
+- Music is the only glow. The world, UI, and non-musical effects do not use
+  competing glow or white cores.
+- Keep this hierarchy legible in grayscale. Exact luma and saturation limits
+  are not set; establish them with the first color-key and device tests.
 
-**Value bands (the greyscale check; hard rule)**
+**Provisional palette roles** — the roles constrain future swatches; only the
+musician-dark / music-bright relationship is locked. Choose exact world, note,
+and UI swatches in a later color-key pass before asset production.
 
-| Element | Luma |
-|---|---|
-| Figures (heroes, enemies, King) | ≤10% |
-| World layers | 22–60% |
-| Sky base (any step) | ≤64% |
-| Sky at pulse peak | **≤70% (hard cap)** |
-| UI text (Bone) | ≤85% |
-| Note / chord / baton cores | **≥92%** |
+| Color role | Meaning and use | Status |
+|---|---|---|
+| Music core | Active note, chord, or baton cue; near-white and highest-value | Required; exact white point to validate |
+| Music halos (up to 7 hues) | Note identity; hue supports, but never replaces, its glyph | Circle-of-fifths ordering is provisional; hues open |
+| Music keyline | Separates musical marks from any background | Dark, high-contrast outline; exact swatch and width open |
+| Musician ink | Keeps the band darkest and silhouettes readable | Near-black; exact swatch open |
+| World base | Flat, saturated fields with value between ink and music | Exact hue/value range open |
+| World accent | Adds area variety without becoming brighter than music | Exact hues and progression open |
+| UI neutral / status accent | Keeps text, controls, and status legible without glow | Exact swatches and semantic mapping open |
 
-- A figure is ≥15 luma points darker than whatever is directly behind it.
-- Saturation cap: sky S ≤50% at every step; note halos S ≥75%.
-- Greyscale pass: at K6 + pulse peak, brightest non-core pixel ≤70% and every
-  note core ≥92% (gap ≥22 points).
-- UI is exempt from the world's value order on these terms: it sits above the
-  world but never reaches note-core brightness.
+**Semantic meaning**
+- Note hue identifies musical notes, not their gameplay role. Glyph, label, or
+  other non-color cue carries the meaning; exact note hues and gameplay
+  semantics remain open.
+- Use a distinct non-color cue for danger, reward, and status information.
+  Final semantic colors remain open until UI and combat information are
+  designed.
+- Test the band, music marks, and touch-relevant UI over light and dark world
+  fields. Use persistent glyphs and outlines so important cues survive
+  grayscale and color-vision differences.
 
-**Primary palette**
-
-| # | Name | Hex | Luma | Role |
-|---|---|---|---|---|
-| 1 | Mourner Ink | #121014 | 6% | all figures, note keylines, death outlines |
-| 2 | Dusk Slate | #3B3F5C | 25% | dirge sky base, far layer (cool anchor) |
-| 3 | Ash Mauve | #6B5A70 | 37% | world props, ground tint (neutral middle) |
-| 4 | Parade Marigold | #CC9C68 | 64% | peak sky, revealed sun (warm anchor; the swell's destination) |
-| 5 | Bruise Crimson | #7A2333 | 21% | danger, HP loss (saturated but dark) |
-| 6 | Brass | #B08D45 | 56% | reward, recruit, selection (UI only) |
-| 7 | Bone | #D8CFBF | 81% | UI text and neutrals (UI only) |
-
-**Semantics and why**
-- **Music is light.** Every positive effect is delivered by a note. Its
-  *colour* is the note's hue (hue follows pitch, not role); its *role* is
-  carried by shape: guard = arc shield, strike = spike, heal = rising ring,
-  drain = inward spiral. **No green-for-heal convention.**
-- **Danger is darkness.** Enemies and their attacks are Ink + Bruise Crimson,
-  never luminous: silence eats the light. Tell = crimson cut-out cracks + a
-  shape change (rearing, spikes extending). Danger always reads *darker*, so it
-  survives greyscale and colourblindness.
-- **Death is colour leaving.** Halo greys, core goes out, figure becomes a
-  hollow Ink outline (reads on every sky step; a grey one would vanish at K5–K6).
-- **Reward is Brass**: the band's metal. Solid, not light — never competes with notes.
-
-**Sky ramp** (per-step temperature; zenith / horizon)
-
-| Step | Zenith | Horizon (luma, S) | Temp |
-|---|---|---|---|
-| K0 | #23243A | #4E4A66 (30%, 28%) | cold |
-| K1 | #2B2B48 | #5E5470 (35%, 25%) | cool |
-| K2 | #3A3354 | #7A5E78 (40%, 23%) | cool |
-| K3 | #4A3858 | #946474 (44%, 32%) | pivot |
-| K4 | #5E3E5C | #AC7470 (50%, 35%) | warm |
-| K5 | #72465C | #BE8A68 (57%, 45%) | warm |
-| K6 (King only) | #844C5A | #CC9C68 (64%, 49%) | hot |
-| Silence (defeat) | #1E1E24 | #4A4A52 (29%, 10%) | dead |
-
-- **Pulse:** horizon lift ≤+6 luma per downbeat, decaying within the beat
-  (K6 + 6 = 70% = cap). Reduce-pulse toggle: lift 0, scale ≤1%.
-- **Parallax:** far layer = horizon hue −6 to −10 luma; mid layer = horizon
-  hue −14 to −20 luma; no world layer below 22%. At K0 this compresses layers
-  on purpose (the dirge is flat).
+**Color progression**
+- The current run-long Crescendo may warm the world. The palette and exact
+  progression remain open and must preserve the musician-dark / music-bright
+  hierarchy.
+- Keep any downbeat pulse restrained, never a white flash, and provide a
+  reduce-pulse option. Exact timing, scale, and color values remain open.
 
 **Note hue set**
-- 5 MVP notes (minor pentatonic), placed by circle-of-fifths position F0–F4,
-  **72° apart (±15°)**. A 6th/7th note respaces the hues (cheap: glyphs are
-  the primary cue; hues are data).
-- Letter names are an A-minor example; audio sets the key.
-- Every note = core #FFFDF5 (≥92%) + saturated halo + Ink keyline (≥2 px at 720p).
-- **Glyphs are plain geometric** (most distinct at small size).
+- Use no more than seven note hues, ordered by circle-of-fifths position as a
+  provisional direction. The note set and exact hue spacing are not defined
+  here.
+- Give each note a persistent, distinct geometric glyph. A near-white core,
+  hue halo, and dark keyline are the intended musical mark; exact swatches and
+  minimum widths await testing at the target display size.
+- Chords connect the relevant neighboring columns. The baton remains a clear
+  single-tap cue; its exact shape is open.
 
-| Position | Example note | Halo | Halo luma | Glyph |
-|---|---|---|---|---|
-| F0 | C (♭3) | Rose #FF5C86 | 51% | ● circle |
-| F1 | G (♭7) | Amber #FFC43D | 78% | ▲ triangle |
-| F2 | D (4) | Jade #4BE36A | 73% | ◆ diamond |
-| F3 | A (1, tonic) | Sky Blue #3DB8FF | 64% | ✚ cross |
-| F4 | E (5) | Violet #B07CFF | 57% | ♥ heart |
-| F5 / F6 (future) | reserved | — | — | ☾ crescent / ★ star |
+**UI palette**
+- UI must remain readable over the world and visually distinct from musical
+  marks. Exact neutrals, selection, and status colors remain open.
+- UI does not glow. Note hues appear only with their glyph, never as hue alone.
+- Confirm text contrast and any luma limits on the target display; no numeric
+  UI contrast budget is set yet.
 
-- **Chord band:** near-white centre line (≥92%) + gradient from one note's halo
-  to the other's.
-- **Baton:** white core + white halo (#FFF6E8) — the only colourless light, and
-  the only diagonal one.
-- Highest-risk pair on the sky: Amber note on K5–K6 (similar hue). Saved by S
-  (76% vs ≤49%), the white core and the keyline.
-
-**UI palette (diverges from the world)**
-- Ink plates at 85–90% opacity; Bone text; Brass = reward/selection (thicker
-  brass border, not glow); Bruise Crimson = danger/HP loss; Ash Mauve = disabled.
-- Note hues appear in UI **only with their glyph**, never as hue alone.
-- UI never glows, never pulses, never exceeds 85% luma.
-
-**Colourblind failures and backups**
-
-| Pair | Fails for | Backup cue |
-|---|---|---|
-| Rose (F0) vs Jade (F2) | protan, deutan | glyph ● vs ◆; pitch |
-| Amber (F1) vs Jade (F2) | protan, deutan | glyph ▲ vs ◆ (luma gap weak; glyph carries it) |
-| Sky Blue (F3) vs Violet (F4) | protan | glyph ✚ vs ♥ |
-| Jade (F2) vs Sky Blue (F3) | tritan | glyph ◆ vs ✚ |
-| Amber (F1) vs Violet (F4) | tritan | glyph ▲ vs ♥; luma 78 vs 57 |
-| Bruise Crimson vs K4–K6 rose sky | protan | value (danger is darker); crack shape tell |
-| Brass vs Marigold sky | all | Brass only ever sits on Ink plates |
-
-- Glyphs are always on, so no colourblind mode is needed. Offer an optional
-  "large glyph / thick keyline" setting.
-- Verify K0, K3 and K6 screenshots in a colour-vision-deficiency simulator.
-
-**Enemy vs hero without colour** (both Ink)
-- Shape: wide, low, jagged vs tall, rounded, upright.
-- Facing: enemies face left; heroes march right.
-- Light: heroes always carry a glowing instrument; enemies never emit light.
-- Motion: heroes strut on the beat; enemies lurch on the off-beat (visual
-  only; confirm it doesn't read as a gameplay signal).
-- Position: heroes in even single file; enemies in clumps.
-
-**Cultural note:** the jazz-funeral / second-line imagery comes from a specific
-New Orleans Black cultural tradition. Use generic gothic and parade motifs,
-avoid caricature, and get a sensitivity read once concept art exists.
+**Design tests**
+- Can every note identity be recognized with color removed?
+- Are musician silhouettes, music marks, and critical UI distinguishable in
+  grayscale?
+- Do selected swatches remain legible against every tested world field?
 
 ## 5. Character Design Direction
 
-**Player archetype:** the player *is* the procession. The conductor is never a
-figure; their only on-screen presence is **the baton light** (Section 3's
-diagonal white stroke). Serves Pillar 4: the input is the only "you" on screen.
+**Player archetype:** The player leads the band through formation choices and
+one clear baton tap; the conductor need not be a separate on-screen character.
+Keep the baton action recognizable without defining its final shape here.
 
-**Tell-apart at a glance** (no colour needed)
+**Tell-apart at a glance**
+- **Heroes:** bold, rounded, dark silhouettes with oversized instruments.
+  Distinct instrument and body silhouettes identify each musician; exact
+  archetypes and accessories remain open.
+- **Reference-informed design:** use *Patapon 3* and *Ratatan* selectively for
+  clear instrument-led identity, readable silhouettes, and expressive poses,
+  not as character templates. Keep species, proportions, faces, costumes, and
+  instrument designs original and open.
+- **Matching stacks:** show each match as an additional full hero entity, not
+  just a number or badge. Keep matching heroes within one column footprint
+  with a shared state; avoid suggesting an extra column, beat, or action.
+  Exact placement remains open.
+- **Recruit / switch candidates:** remain visually distinct from active
+  columns; exact offer presentation is open.
+- **Enemies and other characters:** their forms are undecided. Separate them
+  from allies with silhouette, position, and motion, not color alone.
+- **Fallen column:** communicate both the missing hero and the instrument voice
+  that has stopped; the exact transition and timing remain open.
 
-| Category | Read |
-|---|---|
-| Heroes (allies) | tall, rounded, marching right, instrument lit, even single file |
-| Recruit candidate | a hero shape standing *still* at the roadside, outside the line; instrument lights once per bar (preview note) |
-| Enemies | wide, low, jagged, facing left, in clumps, never lit; crimson cracks only as an attack tell |
-| Mourning King | only figure taller than the line; symmetrical; veil + jagged crown |
-| Fallen hero | hollow Ink outline for 1 bar, then gone; their prop stays on the road |
+**Pose, expression, and animation**
+- Use posture, instrument angle, and beat-timed movement to communicate
+  personality and action. Facial features are optional and not yet decided.
+- Keep performance readable at the game's side-on camera. The musical swell
+  may add motion, but must not hide formation or touch targets.
+- Prefer reusable part rotation and translation where it supports clarity;
+  animation technique is a production choice, not a visual identity rule.
 
-**Part construction** (Pillar 2)
-- Every hero = 4 cutout parts: **body (funeral object) + head covering +
-  instrument + one prop**.
-- Customization = part swaps (hats, veils, instrument variants), never
-  recolours — figures are always Ink.
-- Duplicate rule: two heroes sharing an instrument must differ by head
-  covering or prop.
-
-**Pose and expression: no faces, so posture is everything** (Pillar 3)
-- Expression = **head tilt, shoulder line, instrument angle** (head down =
-  dirge; head up + instrument raised = swagger).
-- Beat-locked motion set:
-
-| Motion | Timing | Shows |
-|---|---|---|
-| Strut cycle | 1 step per beat | marching |
-| Act pose | on the hero's beat | instrument lifts toward its role: Horn thrusts, Bell rings upward, Drum braces, Viol draws back |
-| Hit recoil | ½ beat | damage taken |
-| Death | ½-beat sag, then hollow | falling |
-
-- The swell scales pose amplitude: slight sway at K0 → big hat-tips and kicks
-  at K5–K6.
-- Enemies lurch off-beat (visual only): the band always looks more musical
-  than its enemies.
-- **Test:** if an animation can't be built from part rotation/translation, cut
-  or redesign it. No frame-by-frame drawing.
-
-**LOD philosophy: detail lives on the edge**
-- Figures are flat Ink with no interior lines, so **all detail is on the
-  silhouette edge**. A notch, brim or flare that doesn't change the outline
-  does not exist.
-- Reference sizes at 720p: heroes **96–140 px** tall; King ≥1.5× the tallest
-  hero; enemies ≤0.8× hero height.
-- Smallest edge feature **≥4 px at 720p** (smaller vanishes on a phone).
-- Edge features: 3–5 per hero, 1–2 per world prop (Section 3).
-- Gate: Section 3's 48 px thumbnail test — shrink, fill black, name it.
-
-**Legible against the environment**
-- World ≥22% luma vs figures ≤10%; world has no keylines (Sections 3–4).
-- No world element uses hero head-covering shapes (hats, veils, hoods), so no
-  lamp post or cypress reads as a mourner.
+**Detail and legibility**
+- The strongest identifying feature should remain visible in a solid-black
+  thumbnail. Use 48 px tall as a provisional check, then verify at the
+  smallest actual mobile rendering.
+- Put character detail where it helps distinguish the silhouette or instrument.
+  Do not depend on fine interior detail, color, or small text.
+- Check musician contrast against every environment palette under consideration.
 
 ## 6. Environment Design Language
 
-**Architecture: the architecture of mourning**
-- A dying land that has become one long cemetery: rolling burial hills,
-  mausoleums, roadside shrines, shuttered townhouses with iron balconies,
-  cypress rows, iron street lamps. Mourning is the only thing still built; the
-  procession is the last ritual still moving.
-- Section 3 shapes: rounded arches, blunted finials, no spikes (spikes belong
-  to enemies).
-- Visuals only. The world's lore (who lived here, why it is dying) belongs to
-  narrative.
+**World identity remains open**
+- The game concept defines an adventurous band and a flat, saturated world,
+  but has not chosen a location, culture, architecture, or run destination.
+  Do not assume cemeteries, gothic motifs, or any specific cultural tradition.
+- Let area identity emerge through distinct shape sets and color keys after
+  the world is designed. Environmental storytelling should support the band
+  and adventure without adding unapproved lore.
 
-**Texture philosophy: flat colour, no texture**
-- Flat fills only, ≤2 tones per prop. No painted texture, grain, PBR or
-  gradients. **The sky is the one exception**, a gradient by design.
-- Why: (1) the value order (Section 4) holds only if every element has one
-  known luma — texture adds stray highlights that compete with notes; (2) the
-  chosen flat graphic look; (3) cheap to produce solo, light on the
-  Compatibility renderer and phones.
-- **Test:** if a surface seems to need texture to be interesting, add a
-  silhouette edge feature instead.
+**Geometry and texture**
+- Prefer broad, simple forms and flat color fields, as called for by the
+  provisional visual anchor. Keep environmental silhouettes and detail lower
+  in prominence than musicians, music cues, and combat information.
+- Avoid texture, gradients, or small decorative detail when they reduce
+  silhouette clarity or compete with the music. Any exception should have a
+  clear readability purpose.
+- **Test:** in a gameplay screenshot, can the player immediately find the hero
+  columns, neighboring pairs, and musical cues?
 
-**Prop density per area**
+**Density and storytelling**
+- Keep the active formation and likely combat information area visually clear.
+  Establish prop density only after camera framing and level layouts exist.
+- Use environment changes to support the adventurous mood, but do not assume
+  extra parade props or unrelated world changes at each music swell. World
+  color may follow the current run-long Crescendo (Section 4).
+- Keep props and landmarks distinct from hero instruments and note glyphs.
 
-| Area | Density | Rule |
-|---|---|---|
-| March road | sparse–medium | mid-layer verticals (cypress, lamps, tomb roofs) spaced so **~1 passes per bar** at march scroll speed — the scenery keeps time; far layer 1–2 landmarks per screen |
-| Arrangement stage | near empty | one framing element (crooked arch, canopy); the line is the subject |
-| Recruit roadside | one landmark | a single shrine or milestone where the candidate stands |
-| Mourning King's ground | sparse, monumental | eclipsed sun dominates; mid layer thins; far layer only huge horizontals (vast tomb terrace) |
-
-- **Action band stays clear:** no near- or mid-layer element overlaps the
-  line's band in the lower third. Figures always sit against open sky or plain
-  ground.
-- **Marches vary shape sets, never palette.** Each march may have its own
-  architecture (town, hill cemetery, bridge of tombs); colour belongs to the
-  swell (Section 4).
-
-**Environmental storytelling (no text)**
-- **The world joins the parade** as the swell rises: shuttered, empty town at
-  low steps → streamers unfurl → umbrellas open → at K6 a crowd of mourner
-  silhouettes fills the mid layer. The song is bringing the land back.
-- **Street lamps are always unlit**: light belongs only to the music.
-- **Loss stays on the road**: a fallen hero's hat or veil is left behind and
-  scrolls away with the road.
-- **The King's land is the one fully mourning place**: draped, veiled, still,
-  until the band arrives.
-
-**Legibility check vs Section 5:** world is flat, unoutlined, ≥22% luma, 1–2
-edge features per prop, never uses head-covering shapes; figures are Ink with
-3–5 edge features. Figures always read against it.
+**Legibility check:** musician silhouettes stay darkest, the world stays
+between them and the music, and the world remains quieter in shape and detail.
+Validate this across each planned area before production.
 
 ## 7. UI/HUD Visual Direction
 
 ### Art view
 
-**Diegetic first: the world is the HUD**
-- **Swell:** the sky step carries the feeling (plus layer pips — see Decisions).
-- **Chord fired:** the chord band + a **swallowtail ribbon banner** unfurling
-  with the chord name.
-- **Hero HP:** a thin mourning-ribbon bar **under each hero's feet**, moving
-  with the figure.
-- **Enemy HP:** a small bar on the enemy (see Decisions).
-- **Baton:** the white diagonal stroke; lit when ready, a dim ghost when not.
-- **Screen-space:** only the pause button and menus.
+**Keep essential combat information prominent**
+- Use screen-space UI for controls, status, and information that must be read
+  quickly. Diegetic presentation is optional and must not hide formation or
+  combat cues.
+- Show chord feedback with both the participating note glyphs and a concise
+  label or equivalent non-color cue. The exact banner or placement is open.
+- Make the single-tap baton action immediately recognizable. The status UI
+  must not imply rhythm grading or precision timing.
 
-**Typography: "engraved mourning stationery"**
-- Titles: condensed display serif with funeral-card flourishes (playful
-  Victorian register).
-- Numbers and body: clean humanist sans.
-- Bone on Ink; Brass = reward; Bruise Crimson = danger.
-
-**Icons:** flat single-colour silhouettes, edge-only detail (the figure rule).
-Note glyphs are used only for notes.
-
-**UI animation:** cards slide/flip, ribbons unfurl; 150–250 ms ease-out. A
-transition may *start* on a downbeat; UI never pulses (Section 3).
+**Typography and icons**
+- Use a clear, high-legibility typeface with a distinct hierarchy for titles,
+  labels, and numbers. Avoid decorative detail that harms small-screen reading.
+- Use simple, high-contrast icons. Reserve note glyphs for musical identity;
+  other UI icons must not resemble them.
+- UI does not glow. Motion may acknowledge the beat, but it does not pulse
+  continuously or compete with the music.
 
 ### UX view
 
 **Interaction fit**
-- Arrangement: drag to reorder on touch; select + arrow keys / gamepad on
-  desktop. Touch targets **≥64 px at 720p** (~9 mm on a phone); heroes
-  (96–140 px) are valid drag targets.
-- **Baton tap shows as queued** until the downbeat it snaps to (e.g. the baton
-  flicks up instantly and lands on the downbeat). A snapped tap with no instant
-  response reads as ignored.
-- **Chord banner shows both note glyphs + the chord name, held ≥1 bar** (the
-  prototype test: the player can say which chord fired and why).
+- Support touch-first formation changes between fights and the single baton tap
+  during combat. Provide keyboard and gamepad alternatives on desktop.
+- Give the baton an immediate queued/pressed response even when its effect
+  resolves on the next downbeat; the tap must not appear ignored.
+- Keep critical status and formation information out of likely thumb-covered
+  regions. Validate placement on phone-sized screens.
 
-**Readability and accessibility floor (720p reference)**
-- Display serif only at **≥28 px**; body and numbers **≥18 px**; nothing
-  below **16 px**. Text-size option; UI scales with resolution.
-- "Reduce screen pulse" toggle (Section 4). One downbeat pulse per bar, ≤+6
-  luma, is far below flash-safety limits.
-- Colour never alone: note glyphs always on; UI note hues only with glyphs.
+**Readability and accessibility floor**
+- Use 18 px body and number text at the 720p reference size, with no essential
+  information below 16 px. Support text scaling and resolution changes.
+- Keep note glyphs visible by default; color never carries note or status
+  meaning alone.
+- Provide a reduce-screen-pulse option. Avoid flashes and persistent pulsing.
+- Verify that the player can tell which chord fired and which columns
+  participated without relying on color alone.
 
-### Decisions (art vs UX conflicts, decided 2026-12-02)
-
-| Conflict | Art position | UX position | Decided |
-|---|---|---|---|
-| Enemy HP | crimson cracks spread with damage | cracks are already the attack tell (two meanings) and can't show amount; small bar | **UX: small crimson-on-Ink bar above each enemy.** Cracks stay the attack tell only. |
-| Swell readout | sky only, fully diegetic | adjacent steps (K2 vs K3) are too close to count; add pips | **UX: sky + a row of layer pips** (one per live harmony layer) in a top corner, away from the thumb. |
-| Hero HP placement | ribbon under the feet | lower third is under the phone thumb; put it above the head | **Art: under the feet.** Accepted trade-off: on phones the thumb may cover it. Revisit at the Android port. |
+**Open UX decisions:** exact HUD placement, health/status display, chord-label
+duration, and platform-specific target sizes need prototype validation. No art
+versus UX conflict has yet been formally accepted.
 
 ## 8. Asset Standards
 
 ### Art view
 
-- **Source format:** SVG (flat vector), one file per cutout part, for figures,
-  props and UI plates. Fonts: OTF/TTF.
-- **Naming:** `[category]_[name]_[part]_[variant].[ext]`, snake_case
-  (`project.yaml` `naming.files`). Categories: `hero`, `enemy`, `boss`, `env`,
-  `ui`, `glyph`, `fx`. Examples: `hero_drum_body_01.svg`,
-  `hero_drum_instr_01.svg`, `enemy_bramble_body_01.svg`,
-  `env_cypress_mid_01.svg`, `ui_plate_card_01.svg`,
-  `glyph_note_f0_circle.svg`, `fx_glow_halo.png`.
-- **Resolution:** reference screen 1280×720. Raster at **2×** (1440p
-  equivalent): a hero part ≤280 px tall at 2×.
-- **Light assets:** **one white soft glow texture, tinted at runtime** by note
-  hue — one asset for all notes, chords and the baton.
-- **Sky is never an image:** a runtime gradient driven by Section 4's K0–K6 hex
-  values.
-- **LOD:** none (one 2D asset set, scaled). Section 3's 48 px thumbnail test is
-  the only LOD check.
-- **Export rules:** flat fills only; Ink at exact hex #121014; no baked glow,
-  shadow or gradient in figure or world art; note keylines baked into the sprite.
+- **Source format:** SVG is preferred for scalable flat-color art; use one
+  source per reusable character part, prop, glyph, or UI element. Fonts may be
+  OTF/TTF, subject to licensing and platform support.
+- **Naming:** `[category]_[name]_[part]_[variant].[ext]` in snake_case, matching
+  `project.yaml` `naming.files`. Categories: `hero`, `enemy`, `env`, `ui`,
+  `glyph`, `fx`; reserve `boss` for a designed boss. Examples:
+  `hero_column_body_01.svg`, `glyph_note_01.svg`,
+  `fx_music_halo_01.svg`, `ui_baton_button_01.svg`.
+- **Resolution:** use 1280×720 as a provisional composition reference. Keep
+  vector sources; a 2× raster/import scale is the current starting point, not
+  a fixed memory requirement.
+- **Light assets:** use a reusable music halo/core treatment. No glow is baked
+  into heroes, the world, or UI.
+- **Sky:** keep the existing runtime gradient for the run-long Crescendo; exact
+  colors and broader progression remain open.
+- **LOD:** one 2D asset set is sufficient initially. Check hero/instrument
+  readability at the 48 px provisional thumbnail and at actual mobile sizes.
+- **Export rules:** favor flat fills and simple shapes. Keep musical keylines
+  robust at target resolution; avoid baked glow, shadow, or texture that
+  competes with the song or weakens silhouettes.
 
 ### Technical view
 
@@ -527,31 +325,40 @@ transition may *start* on a downbeat; UI never pulses (Section 3).
 - **Draw calls:** pack parts per category into shared atlases to aid batching.
   *[UNVERIFIED: batching behaviour in Compatibility on 4.7]*
 
-### Decision (art vs technical, decided 2026-12-02)
+### Decision (art vs technical, provisional)
 
-| Ideal (art) | Constrained (technical) | Trade-off | Decided |
+| Ideal (art) | Constrained (technical) | Trade-off | Current direction |
 |---|---|---|---|
-| 2× raster: crisp at 1440p and on high-DPI phones | 1× (720p native): ¼ the texture memory; no memory ceiling is set and Android comes later | 2× costs 4× texture memory per asset; sources are SVG, so the import scale can change later without redrawing | **2× now; revisit at the Android port** (may import at 1× from the same SVGs) |
+| 2× raster: crisp at 1440p and on high-DPI phones | 1× (720p native): ¼ the texture memory; no memory ceiling is set and Android comes later | 2× costs 4× texture memory per asset; sources are SVG, so the import scale can change later without redrawing | Start at 2× for prototypes; revisit after profiling and before Android export |
 
 ## 9. Reference Direction
 
-Each reference serves a different section. **Take** = one specific technique;
-**Avoid** = what would make it read as a copy.
+These references are selective technique guides, not templates. Retain the
+current hierarchy: musicians darkest, the song brightest, and the world in
+between. Music remains the only glow, with a near-white core, hue halo, and
+dark keyline; note identity is glyph-first. Keep the downbeat pulse gentle and
+avoid white flashes. The named character-design cues below may inform the
+Procession's original cast, but do not copy exact characters, silhouettes,
+props, palettes, interfaces, or graphic language. Do not infer a specific
+world, culture, or lore from these references; the game's palette progression
+remains open.
 
-| Source | Take | Avoid |
-|---|---|---|
-| **Patapon** (2007) — frame and beat only | Black figures against a coloured mid-tone world (§1 value order). One whole-frame response per downbeat (§1 P3). Flat, untextured graphic shapes (§6). | §1 "Not Patapon": no round/oval bodies, no eyes, no faces; no tribal spear army of matching soldiers; no drum-command input, drum-icon prompts, or accuracy/"fever" combo meter (baton is ungraded). No white frame-border flash (our pulse is scale + sky, ≤+6 luma, §4). Do not borrow its figure design — that comes from Reiniger. |
-| **Lotte Reiniger**, *The Adventures of Prince Achmed* (1926) — figure construction | Hinged cutout parts animated only by rotating/translating them (§5: 4 parts, no frame-by-frame). Character read from the outline alone: posture, head tilt, how props are held (§5 pose, §3 silhouettes). | Lace/filigree cut-outs *inside* the figure and hairline edge detail (break no-interior-lines, ≥4 px features, 48 px test — §3, §5). No fairy-tale or orientalist costume. No tinted-film monochrome; the sky ramp is ours. |
-| **Mary Blair** colour keys / colour scripts — colour | Colour planned as a script, one key per emotional beat in sequence — how to author K0–K6 (§2, §4). Flat untextured colour fields. A warm/cool pivot at the story's turn (K3). | Candy-bright saturation and pure-white fields (world S ≤50%, luma ≤70%; only notes get a white core — §4). No cute faces, eyes or nursery whimsy. Do not adopt her hues; ours are fixed in §4. |
-| **New Orleans jazz funeral / second line** — mood arc and environment | Procession structure: a band in single file, onlookers joining as it passes = the world joining the parade (§6, §2 mid-layer crowd). Dirge-to-celebration arc = the K0→K6 swell (§1, §2). Parasols/umbrellas raised and twirled on the beat (§2, K4–K5). | **Any caricature of people.** No specific cultural regalia (Social Aid & Pleasure Club sashes or fans, grand-marshal dress, Black Masking Indian suits), no named bands or real places. Generic gothic and parade motifs only (§4 cultural note). Sensitivity read once concept art exists. |
-| **Victorian mourning stationery** (black-bordered cards, memorial cards, engraved type) — UI | Thick black border on a plain card, border weight carrying meaning (ours: thicker Brass border = selected, §4). Engraved condensed display serif with restrained flourishes. Swallowtail ribbon banners (§7). | Dense ornamental frames and fine engraving at small sizes (nothing <16 px; display serif ≥28 px — §7). No sepia or aged-paper texture. No skull/hourglass memento-mori clip art. No glow or pulse (§3). |
-
-**Not used:** Limbo / Badland (Reiniger covers silhouettes; Limbo's grim
-monochrome conflicts with "darkly playful"). Danse macabre (overlaps the jazz
-funeral; its sway is already in §1's tone). Darkest Dungeon 2 / Elden Ring
-(painterly texture conflicts with §6's flat-colour rule).
-
-**Remaining risk:** Patapon and Reiniger both point at black silhouettes on
-colour, marching right. Check the first concept pass at 48 px side by side
-with Patapon screenshots: the funeral prop and oversized instrument must be
-what a viewer names first.
+- **Patapon 3 — Provisional.** *Take:* compact, readable hero-and-instrument
+  identities. *Avoid:* recognizable character proportions, facial marks,
+  costume shapes, instrument designs, symbols, and interface treatments.
+- **Ratatan — Provisional.** *Take:* expressive poses and varied silhouettes
+  within a cohesive ensemble. *Avoid:* recognizable character designs,
+  costume or instrument motifs, color schemes, staging, and graphic
+  treatments.
+- **Badland — Provisional.** *Take:* use layered silhouette contrast and
+  negative space to separate foreground action from a readable world. *Avoid:*
+  its monochrome, ominous mood, creature designs, and hazard-focused staging;
+  The Procession should retain its brighter musical focus.
+- **Monument Valley — Provisional.** *Take:* simplify forms and compositions so
+  spaces read quickly on a small screen. *Avoid:* impossible-geometry puzzles,
+  distinctive architectural motifs, and its specific visual compositions;
+  this is not a prescription for the game's geography or props.
+- **Gris — Provisional.** *Take:* let broad color changes help distinguish
+  visual states or stages while preserving a coherent overall image. *Avoid:*
+  its watercolor treatment, specific palette, and symbolic narrative
+  associations; the game's palette progression remains undecided.

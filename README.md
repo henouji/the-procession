@@ -35,8 +35,8 @@ Web and Windows builds are not done yet.
 | Chord | Neighbours | Effect |
 |---|---|---|
 | Thunder | Drummer + Horn | Heavy damage to the front enemy |
-| Dirge | Drummer + Viol | Damage to every enemy |
-| Requiem Ward | Bell + Drummer | Ward, plus a heal for every living musician |
+| Stomp | Drummer + Viol | Damage to every enemy |
+| Echo Ward | Bell + Drummer | Ward, plus a heal for every living musician |
 | Anthem | Cantor + Horn | Damage to the front enemy, plus ward |
 | Lullaby | Cantor + Lute | Delays every enemy's next attack |
 

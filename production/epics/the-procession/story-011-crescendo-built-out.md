@@ -7,11 +7,11 @@
 > **Estimate**: L
 > **Build step**: deepen — Crescendo
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**:2026-12-03
+> **Last Updated**: 2026-12-11
 
 ## Context
 
-**GDD**: `design/gdd/crescendo.md` (not written yet: run `/design-system crescendo` before this story is built)
+**GDD**: `design/gdd/crescendo.md`
 **Requirement**: Brief Your systems: Crescendo
 
 **ADR Governing Implementation**: N/A (minimal — no ADRs)
@@ -33,13 +33,26 @@
 
 ## Implementation Notes
 
-Pillar 3: Swell to the Finale. Expected to grow thin story 009 into several stem layers and the world's colour returning; the design doc decides.
+Pillar 3: Swell to the Finale. Grow thin story 009 into visual tiers and the world's colour returning as defined in `design/gdd/crescendo.md`. The later no-audio-layering decision replaces the original music-stem design.
+
+### Progress
+
+- Implemented the run-long meter, fall penalties, threshold hysteresis, and
+  beat-timed sky fades with pause and restart handling.
+- Implemented the K0-K3 sky progression, meter ticks, and carryover through camp
+  and into the next fight.
+- Removed Crescendo music stems and the baton's extra octave voice; normal
+  music and sound cues remain.
+- Remaining: verify the GDD's killing-blow chord and invalid-config cases, and
+  the full three-fight/camp/Arrangement flow before marking the story complete.
+- Godot reports resource-leak warnings on exit; the startup smoke check also
+  reports resources still in use at shutdown.
 
 ---
 
 ## Out of Scope
 
-- The Mourning King (separate decision)
+- A named boss or run destination (separate decision)
 
 ---
 
@@ -47,6 +60,7 @@ Pillar 3: Swell to the Finale. Expected to grow thin story 009 into several stem
 
 src/core/crescendo.gd
 src/core/conductor.gd
+src/audio/game_audio.gd
 src/ui/world_view.gd
 src/ui/crescendo_meter.gd
 src/ui/run_demo.gd
@@ -54,6 +68,7 @@ src/ui/reorder_screen.gd
 src/ui/twilight_backdrop.gd
 data/config.json
 data/config-notes.md
+tests/integration/crescendo/crescendo_test.gd
 
 ## QA Test Cases
 
@@ -66,7 +81,15 @@ data/config-notes.md
 **Story Type**: Integration
 **Required evidence**: waived at `qa.level: minimal`
 
-**Status**: [ ] Not yet created
+**Status**: Automated integration checks pass. The later no-audio-layering
+decision supersedes the original stem-listening criterion.
+
+- `tests/integration/crescendo/crescendo_test.gd`: thresholds, downbeat entry,
+  fade reversals, paused clock, falls, camp, loss, restart and the absence of
+  Crescendo and baton audio layers.
+- `production/qa/evidence/story-011-crescendo-built-out/verified-K0.png` through
+  `verified-K3.png`: unobscured March at the four settled sky steps, with meter
+  ticks, captured before the subsequent audio-only change.
 
 ---
 

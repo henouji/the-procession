@@ -16,8 +16,8 @@
 	"harmony": {
 		"pairs": [
 			"res://data/harmonies/thunder.tres",
-			"res://data/harmonies/requiem_ward.tres",
-			"res://data/harmonies/dirge.tres",
+			"res://data/harmonies/echo_ward.tres",
+			"res://data/harmonies/stomp.tres",
 			"res://data/harmonies/anthem.tres",
 			"res://data/harmonies/lullaby.tres"
 		],
@@ -45,8 +45,7 @@
 		"popup_min_y": 34
 	},
 	"notes": {
-		"voices": 24,
-		"amplified_freq_ratio": 2.0
+		"voices": 24
 	},
 	"audio": {
 		"sample_rate": 22050,
@@ -55,7 +54,6 @@
 		"seed": 1,
 		"musician_rms": 0.16,
 		"musician_rms_window_s": 0.25,
-		"double_gain": 0.55,
 		"column_pan": [-0.5, -0.17, 0.17, 0.5],
 		"enemy_pan": 0.75,
 		"band_pan": -0.2,
@@ -88,11 +86,6 @@
 			"bass_gain": 0.8,
 			"bass_hz": [55.0, 82.41, 55.0, 82.41, 65.41, 98.0, 82.41, 49.0]
 		},
-		"stems": [
-			{"sound": "layer_note", "gain": 0.16, "notes_hz": [220.0, 329.63, 261.63, 329.63]},
-			{"sound": "stem_pad", "gain": 0.14, "notes_hz": [146.83, 174.61, 146.83, 196.0]},
-			{"sound": "stem_sparkle", "gain": 0.1, "notes_hz": [440.0, 523.25, 440.0, 392.0]}
-		],
 		"voices": {
 			"drummer": {"trim": 0.8, "layers": [
 				{"wave": "tri", "dur": 0.38, "sweep_from": 2.6, "sweep_tau": 0.028, "env": {"decay": 0.17}},
@@ -135,20 +128,6 @@
 			"hat": {"layers": [{"wave": "metal", "hz": 30000, "dur": 0.05, "env": {"decay": 0.012}, "gain": 0.28}]},
 			"hat_open": {"layers": [{"wave": "metal", "hz": 30000, "dur": 0.12, "env": {"decay": 0.04}, "gain": 0.28}]},
 			"bass": {"layers": [{"wave": "tri", "dur": 0.35, "env": {"adsr": [0.004, 0.15, 0.7, 0.04]}, "gain": 0.7}]},
-			"layer_note": {"layers": [
-				{"wave": "pulse", "duty": 0.5, "dur": 0.225, "env": {"adsr": [0.005, 0.1, 0.5, 0.03]}},
-				{"wave": "pulse", "duty": 0.5, "ratio": 2.0, "at_beats": 0.5, "dur": 0.225, "env": {"adsr": [0.005, 0.1, 0.5, 0.03]}}
-			]},
-			"stem_pad": {"layers": [
-				{"wave": "pulse", "duty": 0.25, "dur": 0.48, "env": {"adsr": [0.02, 0.1, 0.7, 0.05]}},
-				{"wave": "pulse", "duty": 0.25, "ratio": 1.5, "dur": 0.48, "env": {"adsr": [0.02, 0.1, 0.7, 0.05]}, "gain": 0.6}
-			]},
-			"stem_sparkle": {"layers": [
-				{"wave": "pulse", "duty": 0.125, "dur": 0.08, "env": {"decay": 0.06}},
-				{"wave": "pulse", "duty": 0.125, "ratio": 1.5, "at_beats": 0.25, "dur": 0.08, "env": {"decay": 0.06}},
-				{"wave": "pulse", "duty": 0.125, "ratio": 2.0, "at_beats": 0.5, "dur": 0.08, "env": {"decay": 0.06}},
-				{"wave": "pulse", "duty": 0.125, "ratio": 1.5, "at_beats": 0.75, "dur": 0.08, "env": {"decay": 0.06}}
-			]},
 			"crash": {"layers": [{"wave": "noise", "hz": 26000, "dur": 1.4, "env": {"decay": 0.38}, "gain": 0.45}]},
 			"chord_sting": {"gain": 0.55, "fold_hz": [400, 1600], "step": 0.035, "layers": [
 				{"wave": "pulse", "duty": 0.25, "dur": 0.056, "env": {"decay": 0.05}}
@@ -414,9 +393,11 @@
 		"offer_size": 2,
 		"pool": [
 			"res://data/heroes/lute.tres",
-			"res://data/heroes/flute.tres",
-			"res://data/heroes/cantor.tres"
+			"res://data/heroes/flute.tres"
 		],
+		"locked_pool": {
+			"cantor": "res://data/heroes/cantor.tres"
+		},
 		"plate": "121014",
 		"plate_alpha": 0.88,
 		"text_colour": "D8CFBF",
@@ -511,11 +492,17 @@
 		"button_w": 180,
 		"button_h": 64,
 		"button_font_size": 22,
+		"unlock_summary_size": 20,
+		"unlock_by_chord": {
+			"drummer+viol": ["cantor"]
+		},
 		"text": {
 			"title": "Chord Book",
 			"open": "Chord Book",
 			"close": "Close",
-			"pair_line": "%s + %s"
+			"pair_line": "%s + %s",
+			"unlocks_none": "No new instruments unlocked.",
+			"unlocks": "New recruits: %s"
 		}
 	},
 	"enemy_view": {

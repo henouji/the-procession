@@ -1,0 +1,21 @@
+Audio sample sources
+====================
+
+Gretsch Catalina Maple drum one-shots
+-------------------------------------
+Source: Pumodi, Open Samples
+https://github.com/pumodi/open-samples/tree/main/PercussionInstruments/Drumsets/Pumodi_Gretsch_CatalinaMaple
+License: Open Samples Permissive Use Public License v2
+License text: https://github.com/pumodi/open-samples#legal
+Included: kick.wav, snare.wav, hihat_closed.wav, ride.wav, crash.wav
+These samples are used in the rendered prototype audio, not redistributed as a
+standalone sample pack or sampler instrument.
+
+Meta Steel Guitar
+-----------------
+Source: Meta Creative Audio, Meta Open Sound
+https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-steel-guitar
+License: CC0 1.0 Universal
+License text: https://github.com/facebookincubator/Meta-open-sound/blob/main/LICENSE
+Included files: the Vel03 OGG notes in meta-steel-guitar/
+No attribution is required for these CC0 samples.

@@ -1,8 +1,7 @@
 class_name ChordBook
 extends CanvasLayer
-## The Chord Book, thin: one plate for every chord in the harmony table, showing the
-## name and pair of a discovered chord and nothing for an undiscovered one.
-## Implements design/game-brief.md Your systems: Chord Book (story-010-chord-book-thin).
+## The persistent Chord Book: discovered chords and unlocked recruit options.
+## Implements design/gdd/chord-book.md (story-012-chord-book-built-out).
 ## Display only: it reads a [ChordRecord] and changes no game state.
 ##
 ## It covers the camp screen and takes every press while open. Close it with the Close
@@ -25,8 +24,10 @@ const CONFIG_PATH: String = "res://data/config.json"
 var _cfg: Dictionary = {}
 var _text: Dictionary = {}
 var _pairs: Array[HarmonyPair] = []
+var _locked_heroes: Dictionary = {}
 var _grid: GridContainer
 var _close_button: Button
+var _unlocks_label: Label
 
 
 func _init() -> void:
@@ -40,6 +41,7 @@ func _ready() -> void:
 	var data: Dictionary = JSON.parse_string(file.get_as_text())
 	_cfg = data["chord_book"]
 	_text = _cfg["text"]
+	_locked_heroes = data["reward"].get("locked_pool", {})
 	# The same list HarmonyTable loads, so a chord added there appears here.
 	for path: String in data["harmony"]["pairs"]:
 		_pairs.append(load(path) as HarmonyPair)
@@ -68,6 +70,13 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("v_separation", int(_cfg["entry_gap_px"]))
 	centre.add_child(_grid)
 
+	_unlocks_label = _label(_text["unlocks_none"], int(_cfg["unlock_summary_size"]))
+	_unlocks_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_unlocks_label.offset_top = -64.0
+	_unlocks_label.offset_bottom = -16.0
+	_unlocks_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	fill.add_child(_unlocks_label)
+
 	# Where the camp's Chord Book button is, so a double tap cannot reach Continue.
 	_close_button = Button.new()
 	_close_button.text = _text["close"]
@@ -78,7 +87,7 @@ func _ready() -> void:
 	fill.add_child(_close_button)
 
 
-## Shows the book with what [param record] has discovered so far.
+## Shows the book with persistent discoveries from [param record].
 ## Example: [code]book.open(run.chord_record)[/code]
 func open(record: ChordRecord) -> void:
 	for entry in _grid.get_children():
@@ -86,6 +95,20 @@ func open(record: ChordRecord) -> void:
 		entry.queue_free()
 	for pair in _pairs:
 		_grid.add_child(_make_entry(pair, record.is_discovered(pair)))
+	var names: PackedStringArray = PackedStringArray()
+	for hero_id in record.unlocked_hero_ids():
+		if not _locked_heroes.has(hero_id):
+			push_error("ChordBook: unlocked hero %s is missing from locked_pool" % hero_id)
+			continue
+		var hero: HeroDef = load(_locked_heroes[hero_id]) as HeroDef
+		if hero == null:
+			push_error("ChordBook: could not load unlocked hero %s" % hero_id)
+			continue
+		names.append(hero.display_name)
+	if names.is_empty():
+		_unlocks_label.text = _text["unlocks_none"]
+	else:
+		_unlocks_label.text = _text["unlocks"] % ", ".join(names)
 	visible = true
 	_close_button.grab_focus()
 

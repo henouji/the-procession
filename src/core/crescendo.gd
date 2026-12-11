@@ -1,16 +1,17 @@
 class_name Crescendo
 extends Node
 ## The run-long Crescendo meter. Every chord fired adds points and every fallen
-## musician costs points; as the meter climbs, three music stems join the
-## Conductor's base loop and the sky warms. Implements design/gdd/crescendo.md
+## musician costs points; as the meter climbs, the sky warms without adding music
+## layers. Implements design/gdd/crescendo.md
 ## (story-011-crescendo-built-out). Holds no UI; listen to [signal meter_changed]
 ## and [signal sky_moved].
 ##
-## A stem comes in at its threshold and leaves [code]release_margin[/code] points
-## below it. Each stem fades over [code]fade_beats[/code] on the Conductor's clock:
-## nothing moves while the clock is paused, and a reversal turns around from the
-## current level. The sky step is the world floor plus the sum of the stem levels, so
-## it warms with the stems. Only [method start_run] resets any of it.
+## A visual tier comes in at its threshold and leaves [code]release_margin[/code]
+## points below it. Each tier fades over [code]fade_beats[/code] on the clock:
+## fade-ins start on the next downbeat, nothing moves while the clock is paused,
+## and a reversal starts from the current level and takes a full fade. The sky step
+## is the world floor plus the sum of the tier levels.
+## Only [method start_run] resets any of it.
 ##
 ## Usage:
 ## [codeblock]
@@ -21,7 +22,7 @@ extends Node
 
 ## The meter now reads [param value] (also emitted with 0 when a run starts).
 signal meter_changed(value: int)
-## The sky is now at [param step]: a fractional K step while a stem fades, never
+## The sky is now at [param step]: a fractional K step while a tier fades, never
 ## above [constant MAX_SKY_STEP]. Also emitted when a run starts.
 signal sky_moved(step: float)
 
@@ -46,12 +47,15 @@ var _fade_beats: float = 0.0
 var _world_floor: int = 0
 var _on: Array[bool] = []
 var _levels: PackedFloat32Array = PackedFloat32Array()
+var _fade_from: PackedFloat32Array = PackedFloat32Array()
+var _fade_elapsed: PackedFloat32Array = PackedFloat32Array()
+var _waiting_for_downbeat: Array[bool] = []
 var _table: HarmonyTable
 var _line: Line
 
 
-## [param conductor] provides [code]set_stem_level()[/code], [code]stem_count[/code],
-## [code]get_beat_length()[/code] and [code]is_clock_running[/code]. [param config] is
+## [param conductor] provides [code]beat_hit[/code], [code]get_beat_length()[/code]
+## and [code]is_clock_running[/code]. [param config] is
 ## the [code]crescendo[/code] section and [param world_floor] the sky step before any
 ## stem ([code]world.step[/code]); empty config reads both from the config file.
 func _init(conductor: Node, config: Dictionary = {}, world_floor: int = 0) -> void:
@@ -73,12 +77,13 @@ func _init(conductor: Node, config: Dictionary = {}, world_floor: int = 0) -> vo
 	for stem in stem_thresholds.size():
 		_on.append(false)
 		_levels.append(0.0)
-		if stem >= conductor.stem_count:
-			push_warning("Crescendo: the Conductor has no sub-stream for stem %d; it stays silent"
-					% stem)
+		_fade_from.append(0.0)
+		_fade_elapsed.append(0.0)
+		_waiting_for_downbeat.append(false)
+	conductor.beat_hit.connect(_on_beat_hit)
 
 
-## Starts a new run: empties the meter, silences every stem and sets the sky to the
+## Starts a new run: empties the meter, resets every tier and sets the sky to the
 ## floor at once, and listens to [param table]'s chords and [param line]'s falls.
 ## Example: [code]crescendo.start_run(table, line)[/code]
 func start_run(table: HarmonyTable, line: Line) -> void:
@@ -105,7 +110,9 @@ func force_meter(value: int, instant: bool = true) -> void:
 	if instant:
 		for stem in stem_thresholds.size():
 			_levels[stem] = 1.0 if _on[stem] else 0.0
-			_conductor.set_stem_level(stem, _levels[stem])
+			_fade_from[stem] = _levels[stem]
+			_fade_elapsed[stem] = 0.0
+			_waiting_for_downbeat[stem] = false
 		_publish_sky()
 	meter_changed.emit(meter)
 
@@ -114,14 +121,16 @@ func _process(delta: float) -> void:
 	# The Conductor clock is paused between fights and on the camp and end screens.
 	if not _conductor.is_clock_running:
 		return
-	var step: float = delta / (_fade_beats * _conductor.get_beat_length())
+	var duration: float = _fade_beats * _conductor.get_beat_length()
 	var moved: bool = false
 	for stem in _levels.size():
+		if _waiting_for_downbeat[stem]:
+			continue
 		var target: float = 1.0 if _on[stem] else 0.0
 		if _levels[stem] == target:
 			continue
-		_levels[stem] = move_toward(_levels[stem], target, step)
-		_conductor.set_stem_level(stem, _levels[stem])
+		_fade_elapsed[stem] = minf(_fade_elapsed[stem] + delta, duration)
+		_levels[stem] = lerpf(_fade_from[stem], target, _fade_elapsed[stem] / duration)
 		moved = true
 	if moved:
 		_publish_sky()
@@ -136,6 +145,16 @@ func _on_musician_fell(_column: int, _hero: HeroDef) -> void:
 	_add(-_loss)
 
 
+func _on_beat_hit(_bar: int, _beat_index: int, is_downbeat: bool) -> void:
+	if not is_downbeat:
+		return
+	for stem in _waiting_for_downbeat.size():
+		if _waiting_for_downbeat[stem]:
+			_waiting_for_downbeat[stem] = false
+			_fade_from[stem] = _levels[stem]
+			_fade_elapsed[stem] = 0.0
+
+
 func _add(points: int) -> void:
 	meter = maxi(meter + points, 0)
 	_evaluate_stems()
@@ -147,10 +166,15 @@ func _add(points: int) -> void:
 func _evaluate_stems() -> void:
 	stems_on = 0
 	for stem in stem_thresholds.size():
+		var was_on: bool = _on[stem]
 		if meter >= stem_thresholds[stem]:
 			_on[stem] = true
 		elif meter < stem_thresholds[stem] - _release_margin:
 			_on[stem] = false
+		if _on[stem] != was_on:
+			_fade_from[stem] = _levels[stem]
+			_fade_elapsed[stem] = 0.0
+			_waiting_for_downbeat[stem] = _on[stem]
 		if _on[stem]:
 			stems_on += 1
 

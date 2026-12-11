@@ -8,6 +8,8 @@
 > **Manifest Version**: N/A (minimal — no control manifest)
 > **Last Updated**: 2026-12-03
 
+> **Historical implementation**: This records the previous different-hero back-row presentation. Story 019 replaces that stack model with matching duplicates in one hero column; do not treat the back-row rules below as the current design.
+
 ## Context
 
 **GDD**: `design/game-brief.md`

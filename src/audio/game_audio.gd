@@ -1,16 +1,16 @@
 class_name GameAudio
 extends Node
-## Every gameplay sound except the base march and the Crescendo layer (those are
-## the Conductor's): the musicians' notes, chords, the baton, enemies, fight stings
+## Every gameplay sound except the Conductor's base march: the musicians' notes,
+## chords, the baton, enemies, fight stings
 ## and jingles, and the camp's UI sounds, in the chiptune palette of
 ## prototypes/procession-audio-sample (story-018-chiptune-audio). Replaces the
 ## sine NotePlayer of story-003-harmony-table.
 ##
 ## Each musician has its own voice (data/config.json [code]audio.voices[/code], by
-## [member HeroDef.id]) pitched from [member HeroDef.freq] and panned by column. In
-## a baton-doubled bar ([member Line.effect_scale] above 1) every note also sounds
-## an octave voice. A chord replays the first player's note, so it rings with the
-## second's, then a fast arpeggio of the pair, then one sound per chord effect.
+## [member HeroDef.id]) pitched from [member HeroDef.freq] and panned by column.
+## The baton does not add an octave voice. A chord replays the first player's note,
+## so it rings with the second's, then a fast arpeggio of the pair, then one sound
+## per chord effect.
 ## Sounds are rendered once and cached; the coming fight's chords are rendered at
 ## [signal RunState.fight_started], before the clock restarts.
 ##
@@ -31,7 +31,6 @@ const SILENT_GAIN: float = 0.0001
 
 var _cfg: Dictionary = {}
 var _synth: ChipSynth
-var _double_ratio: float = 1.0
 var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
 var _cache: Dictionary = {}  # String key -> AudioStreamWAV
@@ -53,7 +52,6 @@ func bind(run: RunState, conductor: Node) -> void:
 	assert(file != null, "GameAudio: missing %s" % CONFIG_PATH)
 	var data: Dictionary = JSON.parse_string(file.get_as_text())
 	_cfg = data["audio"]
-	_double_ratio = float(data["notes"]["amplified_freq_ratio"])
 	_synth = ChipSynth.new(int(_cfg["sample_rate"]), int(_cfg["env_steps"]), int(_cfg["seed"]),
 			conductor.get_beat_length())
 	for i in int(data["notes"]["voices"]):
@@ -103,12 +101,10 @@ func _on_musician_played(column: int, hero: HeroDef, _is_stacked: bool) -> void:
 	_play_note(hero, column)
 
 
-## One musician's note, with its octave voice while the line is doubled.
+## One musician's note, unchanged when the line is doubled.
 func _play_note(hero: HeroDef, column: int) -> void:
 	var pan: float = _column_pan(column)
 	_play(_voice(hero, hero.freq), 1.0, pan)
-	if _line.effect_scale > 1:
-		_play(_voice(hero, hero.freq * _double_ratio), float(_cfg["double_gain"]), pan)
 
 
 func _on_hero_acted(_column: int, hero: HeroDef) -> void:
@@ -306,7 +302,6 @@ func _warm_line() -> void:
 			if hero == null:
 				continue
 			_voice(hero, hero.freq)
-			_voice(hero, hero.freq * _double_ratio)
 			_pitched("hurt", hero.freq)
 			_pitched("musician_falls", hero.freq)
 	for chord: Dictionary in _table.preview_chords():

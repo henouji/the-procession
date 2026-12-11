@@ -9,7 +9,7 @@ extends Resource
 @export var hero_a: String = ""
 ## Id of the other musician. Order against [member hero_a] does not matter.
 @export var hero_b: String = ""
-## Name shown in the popup, e.g. "DIRGE".
+## Name shown in the popup, e.g. "STOMP".
 @export var display_name: String = ""
 ## Damage dealt when the chord fires; 0 for none.
 @export var damage: int = 0

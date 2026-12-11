@@ -1,9 +1,8 @@
 extends Node
 ## The single beat clock. Derives beats from a looping base track's playback
 ## position (not a frame timer). Other systems connect to [signal beat_hit].
-## The base track also carries the Crescendo's music stems, silent until
-## [method set_stem_level] raises one (story-011-crescendo-built-out). All are a
-## chiptune march rendered at startup by [ChipSynth] (story-018-chiptune-audio).
+## Its base track is a chiptune march rendered at startup by [ChipSynth]
+## (story-018-chiptune-audio); Crescendo does not add music layers.
 ##
 ## Usage:
 ## [codeblock]
@@ -11,24 +10,17 @@ extends Node
 ## Conductor.beat_hit.connect(func(bar: int, beat: int, is_downbeat: bool) -> void: pass)
 ## Conductor.pause_clock()
 ## Conductor.resume_clock()
-## Conductor.set_stem_level(0, 1.0)  # the first stem, already in sync
 ## [/codeblock]
 
 ## Emitted once per beat. [param beat_index] is 0..beats_per_bar-1.
 signal beat_hit(bar: int, beat_index: int, is_downbeat: bool)
 
 const CONFIG_PATH: String = "res://data/config.json"
-## Sub-stream of the first stem inside the synchronized stream (0 is the base);
-## stem n is sub-stream n + 1.
-const FIRST_STEM_STREAM: int = 1
-## Lowest stem level, -80 dB: linear_to_db(0) is not a finite number.
-const SILENT_LEVEL: float = 0.0001
-
 ## Beats per minute (from config).
 var bpm: float = 0.0
 ## Beats per bar (from config).
 var beats_per_bar: int = 0
-## Number of music stems in the synchronized stream (the length of [code]audio.stems[/code]).
+## Deprecated: the base music has no Crescendo stems; always 0.
 var stem_count: int = 0
 ## True while the clock runs; false from [method pause_clock] until it resumes or restarts.
 var is_clock_running: bool:
@@ -85,7 +77,7 @@ func get_beat_length() -> float:
 	return 60.0 / bpm
 
 
-## Pauses the base track, the stems and the clock. No [signal beat_hit] fires
+## Pauses the base track and the clock. No [signal beat_hit] fires
 ## afterwards, even when this is called from a beat_hit handler.
 ## Example: [code]conductor.pause_clock()[/code]
 func pause_clock() -> void:
@@ -93,8 +85,8 @@ func pause_clock() -> void:
 	_player.stream_paused = true
 
 
-## Plays the base track from the start and counts beats from 0 again; the stems
-## keep their level. The start screen calls this on the first tap
+## Plays the base track from the start and counts beats from 0 again.
+## The start screen calls this on the first tap
 ## (story-008-web-windows-export), and every fight starts with it, on a downbeat
 ## (story-015-beat-pause-between-fights).
 ## Example: [code]conductor.restart_clock()[/code]
@@ -120,15 +112,11 @@ func resume_clock() -> void:
 	_running = true
 
 
-## Sets stem [param stem]'s volume (0 is the first stem), 0 (silent) to 1 (full). A
-## stem always plays with the base loop, so raising it never restarts or shifts it.
-## A stem the stream does not have is ignored; the caller names it in a warning.
-## Example: [code]conductor.set_stem_level(1, 0.5)[/code]
-func set_stem_level(stem: int, level: float) -> void:
-	if stem < 0 or stem >= stem_count:
-		return
-	_music.set_sync_stream_volume(FIRST_STEM_STREAM + stem,
-			linear_to_db(maxf(level, SILENT_LEVEL)))
+## Deprecated: music stems are no longer played. Remove calls to this method;
+## Crescendo's visual tiers use the beat clock independently.
+## Example: [code]conductor.set_stem_level(1, 0.5)[/code] warns and has no effect.
+func set_stem_level(stem: int, _level: float) -> void:
+	push_warning("Conductor: stem %d is unavailable; music layering is disabled" % stem)
 
 
 func _advance() -> void:
@@ -169,15 +157,10 @@ func _load_config() -> void:
 	visual_offset = float(section["visual_offset_ms"]) / 1000.0
 	_max_mix_age = float(section["max_mix_age_ms"]) / 1000.0
 	_audio_config = data["audio"]
-	for stem: Dictionary in _audio_config["stems"]:
-		assert(not stem["notes_hz"].is_empty(), "Conductor: a stem has no notes")
 
 
-## The base loop and the stems as one stream, so all share every sample position.
-## The base loop is the chip march of [code]audio.groove[/code] (kick, snare, hats,
-## oom-pah bass) over [code]audio.groove.bars[/code] bars; each stem is a sound of
-## [code]audio.stems[/code] (its [code]sound[/code], [code]gain[/code] and
-## [code]notes_hz[/code], one note per beat) (story-018-chiptune-audio). Stems start silent.
+## The base chip march (kick, snare, hats, oom-pah bass), over
+## [code]audio.groove.bars[/code] bars, with no Crescendo sub-streams.
 func _make_music() -> AudioStreamSynchronized:
 	var rate: int = int(_audio_config["sample_rate"])
 	var synth := ChipSynth.new(rate, int(_audio_config["env_steps"]), int(_audio_config["seed"]),
@@ -188,16 +171,8 @@ func _make_music() -> AudioStreamSynchronized:
 	assert(_loop_beats > 0, "Conductor: the loop needs at least one beat")
 	var frame_count: int = roundi(60.0 / bpm * _loop_beats * rate)
 	_loop_length = float(frame_count) / rate
-	var stems: Array = _audio_config["stems"]
-	stem_count = stems.size()
 	_music = AudioStreamSynchronized.new()
-	_music.stream_count = FIRST_STEM_STREAM + stem_count
+	_music.stream_count = 1
 	_music.set_sync_stream(0, synth.to_stream(
 			synth.render_groove(groove, sounds, _loop_beats, frame_count), true))
-	for stem in stem_count:
-		var spec: Dictionary = stems[stem]
-		_music.set_sync_stream(FIRST_STEM_STREAM + stem, synth.to_stream(synth.render_beat_loop(
-				sounds[spec["sound"]], float(spec["gain"]), spec["notes_hz"],
-				_loop_beats, frame_count), true))
-		set_stem_level(stem, 0.0)
 	return _music

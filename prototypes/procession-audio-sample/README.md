@@ -14,12 +14,17 @@ by ear alone. The march should also feel like a rowdy band.
 |---|---|
 | `fight.wav` | ~38 s: Fight 1 (Wisps), Camp (pick the Cantor, reorder, stack), Fight 2 (The Brute) with two baton-doubled bars, the crescendo layer, the Viol falling, and the win fanfare |
 | `voices.wav` | ~53 s: every musician (plain, then baton-doubled), all 5 chords, each event sound, and the groove with and without the crescendo layer |
-| `cues.md` | What you hear at each timestamp in both files |
-| `render.py` | Renders all three. Tuning values sit at the top |
+| `rock.wav` | ~15 s: 138 BPM A/B reference with sampled Gretsch drums and steel-string guitar; the bass is still a generated placeholder |
+| `cues.md` | Timestamped notes for the chiptune samples and a short rock cue guide |
+| `render.py` | Renders the chiptune fight and voice samples |
+| `render_rock.py` | Renders the separate rock-style A/B sample from the local samples in `assets/` |
+| `assets/SOURCES.txt` | Sample sources and license notes |
 
 ## How to run
 Open `fight.wav` first, with `cues.md` beside it. To change a sound, edit `render.py` and run
 `python -I render.py` from this folder (needs numpy only). The output is deterministic (seed 1).
+Run `python -I render_rock.py` to regenerate `rock.wav` (needs numpy and soundfile; samples are
+already included locally, so rendering does not download anything).
 
 ## Sound palette
 | Musician | Pitch (from `data/heroes`) | Voice |

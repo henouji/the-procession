@@ -25,6 +25,7 @@ const NO_SLOT: Vector2i = Vector2i(-1, -1)
 var offer: Array[HeroDef] = []
 
 var _pool: Array[HeroDef] = []
+var _locked_pool: Dictionary = {}
 var _picked_ids: Array[String] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _seed: int = 0
@@ -32,7 +33,8 @@ var _offer_size: int = 0
 
 
 ## [param config] is the [code]reward[/code] section ([code]seed[/code],
-## [code]offer_size[/code], [code]pool[/code]); empty reads it from the config file.
+## [code]offer_size[/code], [code]pool[/code], optional [code]locked_pool[/code]);
+## empty reads it from the config file.
 ## Example: [code]Reward.new({"seed": 7, "offer_size": 2, "pool": paths})[/code]
 func _init(config: Dictionary = {}) -> void:
 	if config.is_empty():
@@ -43,6 +45,11 @@ func _init(config: Dictionary = {}) -> void:
 	_offer_size = int(config["offer_size"])
 	for path: String in config["pool"]:
 		_pool.append(load(path) as HeroDef)
+	for hero_id: String in config.get("locked_pool", {}):
+		var hero: HeroDef = load(config["locked_pool"][hero_id]) as HeroDef
+		assert(hero != null and hero.id == hero_id,
+				"Reward: locked_pool entry %s must load a matching HeroDef" % hero_id)
+		_locked_pool[hero_id] = hero
 	reset()
 
 
@@ -55,9 +62,9 @@ func reset() -> void:
 
 
 ## Draws up to [code]offer_size[/code] distinct heroes into [member offer] and
-## returns it. Empty when the pool is used up or [param line] has no room.
-## Example: [code]var heroes := reward.draw_offer(line)[/code]
-func draw_offer(line: Line) -> Array[HeroDef]:
+## returns it. Only IDs in [param unlocked_hero_ids] are included from [member _locked_pool].
+## Example: [code]var heroes := reward.draw_offer(line, record.unlocked_hero_ids())[/code]
+func draw_offer(line: Line, unlocked_hero_ids: Array[String] = []) -> Array[HeroDef]:
 	offer.clear()
 	if not _has_room(line):
 		return offer
@@ -66,7 +73,14 @@ func draw_offer(line: Line) -> Array[HeroDef]:
 		taken.append(member.id)
 	var candidates: Array[HeroDef] = []
 	for hero in _pool:
-		if hero.id not in taken:
+		if hero.id not in taken and not _contains_hero(candidates, hero.id):
+			candidates.append(hero)
+	for hero_id in unlocked_hero_ids:
+		if not _locked_pool.has(hero_id):
+			push_error("Reward: unlocked hero %s is missing from locked_pool" % hero_id)
+			continue
+		var hero: HeroDef = _locked_pool[hero_id]
+		if hero.id not in taken and not _contains_hero(candidates, hero.id):
 			candidates.append(hero)
 	# Fisher-Yates on our own generator: Array.shuffle uses the global one.
 	for i in range(candidates.size() - 1, 0, -1):
@@ -76,6 +90,13 @@ func draw_offer(line: Line) -> Array[HeroDef]:
 		candidates[j] = held
 	offer.assign(candidates.slice(0, _offer_size))
 	return offer
+
+
+func _contains_hero(heroes: Array[HeroDef], hero_id: String) -> bool:
+	for hero in heroes:
+		if hero.id == hero_id:
+			return true
+	return false
 
 
 ## Puts the offered hero at [param index] into [param line] and clears the offer.

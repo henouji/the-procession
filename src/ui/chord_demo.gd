@@ -1,6 +1,6 @@
 extends Node2D
 ## Demo for story-003-harmony-table: runs the first fight's starting line on the
-## Conductor so its one chord (viol then drummer = DIRGE) fires every bar.
+## Conductor so its one chord (viol then drummer = STOMP) fires every bar.
 ## There are no enemies yet; chord damage and ward land on the line's signals.
 
 const SKY: Color = Color("6C7A9C")

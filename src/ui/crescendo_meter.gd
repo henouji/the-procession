@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The Crescendo meter: a labelled bar on an Ink card in the top-right corner,
 ## above the fight, camp offer and reorder screens (design/art/art-bible.md
 ## sections 4 and 7). Implements design/game-brief.md Your systems: Crescendo
-## (story-009-crescendo-thin). The bar's full scale is the top stem threshold, with a
+## (story-009-crescendo-thin). The bar's full scale is the top sky tier threshold, with a
 ## tick at each lower one (story-011-crescendo-built-out). Display only: it reads the
 ## meter and takes no input.
 ##
@@ -68,7 +68,7 @@ func _draw_meter() -> void:
 	var fraction: float = clampf(float(_crescendo.meter) / full, 0.0, 1.0)
 	_board.draw_rect(Rect2(bar.position, Vector2(width * fraction, bar_h)),
 			Color(_cfg["fill_colour"]))
-	# A tick at each stem threshold below the full scale: Ink over the fill, Bone over
+	# A tick at each tier threshold below the full scale: Ink over the fill, Bone over
 	# the empty bar.
 	var tick_px: float = float(_cfg["outline_px"])
 	for threshold in _crescendo.stem_thresholds.slice(0, -1):

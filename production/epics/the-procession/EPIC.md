@@ -1,6 +1,6 @@
 # Epic: The Procession
 
-**Goal:** Arrange a marching band of doomed heroes: who stands next to whom decides the music and the fight.
+**Goal:** Lead an adventurous band of musician-heroes: who stands next to whom decides the music and the fight.
 **Source:** `design/game-brief.md` (no GDD or ADRs at `minimal`)
 **Scope:** the brief's Features list, then thin and deepen stories for its `later` systems.
 **Order:** the brief's Build order: Conductor and line first (riskiest: sync and readability), then fights, reorder, reward, baton, export.
@@ -25,5 +25,6 @@
 | 014 | Art bible pass: March HUD and Arrangement screen | UI | Complete | N/A |
 | 015 | Beat pauses between fights | Integration | Complete | N/A |
 | 016 | Stacked hero stands behind, not on top | UI | Ready | N/A |
-| 017 | Animal silhouette restyle | UI | Ready | N/A |
+| 017 | Adventurous band visual direction | UI | In Progress | N/A |
 | 018 | Chiptune audio | Visual/Feel | Complete | N/A |
+| 019 | Hero stacks and switching | Integration | Ready | N/A |

@@ -1,6 +1,6 @@
 class_name Stationery
 extends RefCounted
-## The "funeral stationery" UI pieces (design/art/art-bible.md sections 3, 4 and
+## The stationery UI pieces (design/art/art-bible.md sections 3, 4 and
 ## 7, story-014-art-bible-pass): Ink cards with thick borders, swallowtail
 ## ribbons, the hero HP ribbon, card buttons and the display serif. Nothing here
 ## glows or animates. Every function takes the [code]stationery[/code] section of

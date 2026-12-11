@@ -50,14 +50,15 @@ var fight: Fight
 var reward: Reward = Reward.new()
 ## The baton: charged by this run's chords, emptied for each fight (story 007).
 var baton: Baton = Baton.new()
-## The chords fired this run, shown by the Chord Book (story 010).
-var chord_record: ChordRecord = ChordRecord.new()
+## Persistent chord discoveries and recruit unlocks shown by the Chord Book (story 012).
+var chord_record: ChordRecord
 
 var _config: Dictionary = {}
 var _result_beats_left: int = 0
 
 
-func _init() -> void:
+func _init(record: ChordRecord = null) -> void:
+	chord_record = ChordRecord.new() if record == null else record
 	var file: FileAccess = FileAccess.open(CONFIG_PATH, FileAccess.READ)
 	assert(file != null, "RunState: missing %s" % CONFIG_PATH)
 	_config = JSON.parse_string(file.get_as_text())["run"]
@@ -104,7 +105,6 @@ func restart(columns: int) -> void:
 		if stage == Stage.FIGHT:
 			baton.add_chord())
 	# Not gated on the stage: a killing-blow chord has still fired.
-	chord_record.reset()
 	table.chord_fired.connect(chord_record.on_chord_fired)
 	reward.reset()
 	fight_index = 0
@@ -167,7 +167,7 @@ func _after_result() -> void:
 	# Survivors recover and ward drops; the fallen stay rests.
 	line.heal_all(int(_config["camp_heal"]))
 	line.ward = 0
-	reward.draw_offer(line)
+	reward.draw_offer(line, chord_record.unlocked_hero_ids())
 	_go(Stage.CAMP)
 
 

@@ -1,0 +1,9 @@
+cb115f0417c298e9513ae8d1547d4ae90dd164bc  data/config.json
+c19af39ea83aabe94aab5609b45879c2f8d4d46d  data/config-notes.md
+63c91aa7fb9ec671438cccb5ec01d6b920e1e90f  README.md
+e6858b08adbf61d8f1841f6f5ad499c5e26ffc3c  src/data/harmony_pair.gd
+1ad4c3dfb6488841730a95d68f91e24fa2677029  src/ui/chord_demo.gd
+811e4ed0781e1ed77da823071143db9f2f939f02  src/ui/stationery.gd
+82d136255b78d7e9785e0eba6bf43e17bd694d01  production/epics/the-procession/story-017-adventurous-band-visual-direction.md
+719ee5c704ec2421119ff1b1551b52dce73c83f3  data/harmonies/stomp.tres
+fd17a4603aa55249342603a679fcee956955d873  data/harmonies/echo_ward.tres

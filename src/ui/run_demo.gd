@@ -111,7 +111,7 @@ func _hold_for_first_tap() -> void:
 
 
 ## Debug, for screenshots: run with [code]-- --crescendo-meter=N[/code] to start the
-## run with the Crescendo meter at N, its stems and sky already settled.
+## run with the Crescendo meter at N, its visual tiers and sky already settled.
 func _force_meter_from_args() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with(METER_ARG):

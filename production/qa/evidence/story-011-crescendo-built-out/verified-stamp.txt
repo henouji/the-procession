@@ -1,0 +1,3 @@
+Reviewed-Content-Hash: src/core/crescendo.gd 3a28b3565d7f3efb0b3b6398694d1fc450185bc4
+Reviewed-Content-Hash: data/config-notes.md 019dcb5dd3338dd91c7644723e842f9aabce1026
+Reviewed-Content-Hash: tests/integration/crescendo/crescendo_test.gd 848ed73e67817bd640c79c1d44f2d5c2db678f71

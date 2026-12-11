@@ -6,7 +6,8 @@
 			"type": "godot",
 			"request": "launch",
 			"project": "${workspaceFolder}",
-			"additional_options": "--windowed --resolution 1280x720 res://src/ui/run_demo.tscn"
+			"scene": "res://src/ui/run_demo.tscn",
+			"additional_options": "--windowed --resolution 1280x720"
 		}
 	]
 }

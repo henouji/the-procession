@@ -1,16 +1,13 @@
 class_name ReorderScreen
 extends CanvasLayer
 ## The camp reorder (Arrangement) screen: a raised stage under a held sky with a
-## closer camera, the 4 columns with their ground musicians and stacked heroes,
+## closer camera, the hero columns with their shared stacks and health,
 ## unlit glyph previews, faint chord bands between harmonizing neighbours, the
 ## chords the CURRENT order would fire (named, live), a Continue button and the
-## "Reduce screen pulse" toggle (story 014). Implements design/game-brief.md Features item 6 and Controls
-## (story-005-reorder): swap by dragging one musician onto another slot, or by
-## tapping two slots (tap the same one again to deselect). Touch works through
-## Godot's default touch-to-mouse emulation. A stacked hero is placed behind a
-## musician by moving it to that column's stacked slot: it stands a little higher
-## and to the rear (left), with its name card and HP above its glyph (story 016).
-## Display only: every change goes through [method Line.swap_slots]; leaving the
+## "Reduce screen pulse" toggle (story 014). Implements design/game-brief.md Core
+## loop (story 019): reorder a whole hero stack by dragging or tapping two columns.
+## Touch works through Godot's default touch-to-mouse emulation.
+## Display only: every change goes through [method Line.swap_columns]; leaving the
 ## camp is requested through [signal continue_requested], the Chord Book (story
 ## 010) through [signal chord_book_requested] and the pulse setting through
 ## [signal reduce_pulse_changed].
@@ -26,6 +23,10 @@ extends CanvasLayer
 
 ## The player pressed Continue.
 signal continue_requested
+## The player confirmed [param column] as the hero column to replace.
+signal replacement_requested(column: int)
+## The player cancelled column selection for a new hero reward.
+signal replacement_cancelled
 ## The player pressed the Chord Book button.
 signal chord_book_requested
 ## The player switched "Reduce screen pulse"; [param reduced] is the new setting.
@@ -61,9 +62,10 @@ var _display_font: Font
 var _chords: Array[Dictionary] = []
 var _board: Control
 var _button: Button
+var _cancel_button: Button
 var _book_button: Button
 var _chord_lines: PackedStringArray = PackedStringArray()
-## Slot index = column * 2 + (1 if stacked), as in LineView; -1 means none.
+## Slot index = column * 2; -1 means none.
 var _selected: int = -1
 var _pressed: int = -1
 var _hover: int = -1
@@ -71,6 +73,8 @@ var _press_pos: Vector2 = Vector2.ZERO
 var _drag_pos: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _deselect_on_click: bool = false
+var _replacement_mode: bool = false
+var _keyboard_pick: int = -1
 
 
 func _init() -> void:
@@ -105,6 +109,7 @@ func _ready() -> void:
 	_board = Control.new()
 	_board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_board.mouse_filter = Control.MOUSE_FILTER_STOP
+	_board.focus_mode = Control.FOCUS_ALL
 	_board.draw.connect(_draw_board)
 	_board.gui_input.connect(_on_board_input)
 	add_child(_board)
@@ -118,8 +123,20 @@ func _ready() -> void:
 	_button.offset_top = -(float(_cfg["button_h"]) + margin)
 	_button.offset_right = -margin
 	_button.offset_bottom = -margin
-	_button.pressed.connect(func() -> void: continue_requested.emit())
+	_button.pressed.connect(_on_continue_pressed)
 	_board.add_child(_button)
+	_cancel_button = Button.new()
+	_cancel_button.text = _text["replacement_cancel"]
+	Stationery.style_button(_cancel_button, _stationery, float(_cfg["button_h"]),
+			int(_cfg["button_font_size"]))
+	_cancel_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_cancel_button.offset_left = margin
+	_cancel_button.offset_top = -(float(_cfg["button_h"]) + margin)
+	_cancel_button.offset_right = margin + float(_cfg["button_w"])
+	_cancel_button.offset_bottom = -margin
+	_cancel_button.visible = false
+	_cancel_button.pressed.connect(func() -> void: replacement_cancelled.emit())
+	_board.add_child(_cancel_button)
 	var book: Dictionary = data["chord_book"]
 	_book_button = Button.new()
 	_book_button.text = book["text"]["open"]
@@ -147,6 +164,7 @@ func _ready() -> void:
 func bind(line: Line, table: HarmonyTable) -> void:
 	_line = line
 	_table = table
+	_set_replacement_mode(false)
 	_reset_pointer()
 	_selected = -1
 	_refresh()
@@ -154,6 +172,18 @@ func bind(line: Line, table: HarmonyTable) -> void:
 
 ## Shows the screen with the current order. Example: [code]screen.open()[/code]
 func open() -> void:
+	_set_replacement_mode(false)
+	_reset_pointer()
+	_selected = -1
+	_refresh()
+	visible = true
+	_button.grab_focus()
+
+
+## Shows the line so the player can select a column to replace for a different hero.
+## Example: [code]screen.open_for_replacement()[/code]
+func open_for_replacement() -> void:
+	_set_replacement_mode(true)
 	_reset_pointer()
 	_selected = -1
 	_refresh()
@@ -170,7 +200,88 @@ func focus_chord_book_button() -> void:
 ## Hides the screen. Example: [code]screen.close()[/code]
 func close() -> void:
 	visible = false
+	_set_replacement_mode(false)
 	_reset_pointer()
+
+
+func _set_replacement_mode(enabled: bool) -> void:
+	_replacement_mode = enabled
+	if _button == null:
+		return
+	_button.text = _text["replacement_confirm"] if enabled else _camp_text["camp_continue"]
+	_cancel_button.visible = enabled
+	_board.queue_redraw()
+
+
+func _on_continue_pressed() -> void:
+	if not _replacement_mode:
+		continue_requested.emit()
+	elif _selected >= 0 and _hero_at(_selected) != null:
+		replacement_requested.emit(_selected >> 1)
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	var focus_owner: Control = get_viewport().gui_get_focus_owner()
+	var line_navigation: bool = focus_owner == _button or focus_owner == _board
+	if _replacement_mode and event.is_action_pressed("ui_cancel"):
+		replacement_cancelled.emit()
+		get_viewport().set_input_as_handled()
+	elif (_replacement_mode or line_navigation) and event.is_action_pressed("ui_left"):
+		if _replacement_mode:
+			_select_replacement_column(-1)
+		else:
+			_select_column(-1)
+			_board.grab_focus()
+		get_viewport().set_input_as_handled()
+	elif (_replacement_mode or line_navigation) and event.is_action_pressed("ui_right"):
+		if _replacement_mode:
+			_select_replacement_column(1)
+		else:
+			_select_column(1)
+			_board.grab_focus()
+		get_viewport().set_input_as_handled()
+	elif not _replacement_mode and event.is_action_pressed("ui_accept") \
+			and get_viewport().gui_get_focus_owner() == _board:
+		if _selected >= 0 and _keyboard_pick == -1 \
+				and _hero_at(_selected) != null:
+			_keyboard_pick = _selected
+		elif _keyboard_pick >= 0 and _selected >= 0:
+			if _keyboard_pick != _selected:
+				_swap(_keyboard_pick, _selected)
+				_selected = -1
+			_keyboard_pick = -1
+		_board.queue_redraw()
+		get_viewport().set_input_as_handled()
+	elif not _replacement_mode and event.is_action_pressed("ui_cancel") \
+			and get_viewport().gui_get_focus_owner() == _board:
+		_keyboard_pick = -1
+		_selected = -1
+		_button.grab_focus()
+		_board.queue_redraw()
+		get_viewport().set_input_as_handled()
+
+
+func _select_column(direction: int) -> void:
+	var count: int = _line.column_count()
+	var start: int = _selected >> 1 if _selected >= 0 else (-1 if direction > 0 else count)
+	var column: int = posmod(start + direction, count)
+	_selected = _slot(column, false)
+	_board.queue_redraw()
+
+
+func _select_replacement_column(direction: int) -> void:
+	var count: int = _line.column_count()
+	var start: int = _selected >> 1 if _selected >= 0 else (-1 if direction > 0 else count)
+	for step in range(1, count + 1):
+		var column: int = posmod(start + direction * step, count)
+		if _line.is_rest(column):
+			continue
+		_selected = _slot(column, false)
+		_button.grab_focus()
+		_board.queue_redraw()
+		return
 
 
 func _reset_pointer() -> void:
@@ -178,6 +289,7 @@ func _reset_pointer() -> void:
 	_hover = -1
 	_dragging = false
 	_deselect_on_click = false
+	_keyboard_pick = -1
 
 
 ## Rebuilds the chord bands and text from the line's current order and redraws.
@@ -205,11 +317,11 @@ func _slot(column: int, stacked: bool) -> int:
 
 
 func _hero_at(slot: int) -> HeroDef:
-	return _line.get_stacked(slot >> 1) if slot % 2 == 1 else _line.get_ground(slot >> 1)
+	return _line.get_hero(slot >> 1) if slot % 2 == 0 else null
 
 
 func _hp_at(slot: int) -> int:
-	return _line.get_stacked_hp(slot >> 1) if slot % 2 == 1 else _line.get_ground_hp(slot >> 1)
+	return _line.get_current_hp(slot >> 1) if slot % 2 == 0 else 0
 
 
 func _foot(slot: int) -> Vector2:
@@ -225,9 +337,7 @@ func _note_pos(foot: Vector2) -> Vector2:
 	return foot + Vector2(0.0, -float(_cfg["figure_height"]) - float(_cfg["note_size"]) * 1.7)
 
 
-## The touch target of a slot. A column's two targets meet halfway between the two
-## musicians' feet: the front one reaches down over its name card, the back one up
-## over its own.
+## The touch target for a hero column, extending from its glyph to its name card.
 func _slot_rect(slot: int) -> Rect2:
 	var foot: Vector2 = _foot(slot)
 	var back: bool = slot % 2 == 1
@@ -243,7 +353,8 @@ func _slot_rect(slot: int) -> Rect2:
 
 ## Slot under [param pos], or -1.
 func _slot_at(pos: Vector2) -> int:
-	for slot in _line.column_count() * 2:
+	for column in _line.column_count():
+		var slot: int = _slot(column, false)
 		if _slot_rect(slot).has_point(pos):
 			return slot
 	return -1
@@ -267,7 +378,16 @@ func _on_board_input(event: InputEvent) -> void:
 func _on_press(pos: Vector2) -> void:
 	_reset_pointer()
 	var hit: int = _slot_at(pos)
-	if hit == -1:
+	if _replacement_mode:
+		if hit != -1 and _hero_at(hit) != null:
+			_pressed = hit
+			_press_pos = pos
+			_selected = hit
+			_button.grab_focus()
+			musician_lifted.emit(hit >> 1)
+		else:
+			_selected = -1
+	elif hit == -1:
 		_selected = -1
 	elif _selected != -1 and _selected != hit:
 		_swap(_selected, hit)
@@ -277,13 +397,14 @@ func _on_press(pos: Vector2) -> void:
 		if _hero_at(hit) != null:
 			_pressed = hit
 			_press_pos = pos
+			_board.grab_focus()
 			if not _deselect_on_click:
 				musician_lifted.emit(hit >> 1)
 	_board.queue_redraw()
 
 
 func _on_motion(pos: Vector2) -> void:
-	if _pressed == -1:
+	if _pressed == -1 or _replacement_mode:
 		return
 	if not _dragging and pos.distance_to(_press_pos) > float(_cfg["drag_threshold_px"]):
 		_dragging = true
@@ -297,7 +418,9 @@ func _on_motion(pos: Vector2) -> void:
 func _on_release(pos: Vector2) -> void:
 	if _pressed == -1:
 		return
-	if _dragging:
+	if _replacement_mode:
+		_selected = _pressed
+	elif _dragging:
 		var target: int = _slot_at(pos)
 		if target != -1 and target != _pressed:
 			_swap(_pressed, target)
@@ -312,7 +435,7 @@ func _on_release(pos: Vector2) -> void:
 
 ## Asks the line to swap two slots, then refreshes the chord text.
 func _swap(slot_a: int, slot_b: int) -> void:
-	if _line.swap_slots(slot_a >> 1, slot_a % 2 == 1, slot_b >> 1, slot_b % 2 == 1):
+	if _line.swap_columns(slot_a >> 1, slot_b >> 1):
 		musicians_swapped.emit(slot_a >> 1, slot_b >> 1)
 	_refresh()
 
@@ -324,33 +447,28 @@ func _draw_board() -> void:
 		return
 	_draw_header()
 	_draw_stage()
-	for slot in _line.column_count() * 2:
-		_draw_slot(slot)
+	for column in _line.column_count():
+		_draw_slot(_slot(column, false))
 	# Faint bands join the neighbours that would harmonize.
 	for chord: Dictionary in _chords:
 		var a: int = _slot(chord["first_column"], chord["first_stacked"])
 		var b: int = _slot(chord["second_column"], chord["second_stacked"])
 		LineView.draw_chord_band(_board, _note_pos(_foot(a)), _note_pos(_foot(b)),
 				_hero_at(a).color, _hero_at(b).color, float(_cfg["band_alpha"]), _harmony)
-	# The whole back row first, so every front musician is drawn over it.
-	for stacked in [true, false]:
-		for column in _line.column_count():
-			var slot: int = _slot(column, stacked)
-			var hero: HeroDef = _hero_at(slot)
-			if hero == null:
-				continue
-			var lifted: bool = _dragging and slot == _pressed
-			if _animal:
-				# A rim already parts the two; the lifted one is drawn only under the pointer.
-				if not lifted:
-					_draw_figure(hero, _foot(slot), 1.0)
-				continue
-			if not stacked and not lifted and _line.get_stacked(column) != null:
-				LineView.draw_separator(_board, hero.id, _figure_base(hero, _foot(slot)), 0.0,
-						0.0, _figures)
-			_draw_figure(hero, _foot(slot), 1.0 - float(_cfg["drag_alpha"]) if lifted else 1.0)
+	for column in _line.column_count():
+		var slot: int = _slot(column, false)
+		var hero: HeroDef = _hero_at(slot)
+		if hero == null:
+			continue
+		var lifted: bool = _dragging and slot == _pressed
+		if _animal:
+			if not lifted:
+				_draw_figure(hero, _foot(slot), 1.0)
+			continue
+		_draw_figure(hero, _foot(slot), 1.0 - float(_cfg["drag_alpha"]) if lifted else 1.0)
 	# Labels after every figure, so no figure covers a name or HP.
-	for slot in _line.column_count() * 2:
+	for column in _line.column_count():
+		var slot: int = _slot(column, false)
 		if _hero_at(slot) != null:
 			_draw_labels(slot, _hero_at(slot))
 	if _dragging and _hero_at(_pressed) != null:
@@ -365,7 +483,8 @@ func _draw_header() -> void:
 	var font: Font = ThemeDB.fallback_font
 	var hint_size: int = int(_cfg["hint_size"])
 	var title_size: int = int(_cfg["title_size"])
-	var width: float = font.get_string_size(_text["hint"], HORIZONTAL_ALIGNMENT_LEFT, -1,
+	var hint: String = _text["replacement_hint"] if _replacement_mode else _text["hint"]
+	var width: float = font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			hint_size).x + float(_cfg["header_pad_px"]) * 2.0
 	var card := Rect2((_board.size.x - width) * 0.5, float(_cfg["header_y"]), width,
 			float(_cfg["header_h"]))
@@ -373,12 +492,11 @@ func _draw_header() -> void:
 	var bone := Color(_stationery["bone"])
 	_board.draw_string(_display_font, Vector2(card.position.x, float(_cfg["title_y"])),
 			_camp_text["camp_title"], HORIZONTAL_ALIGNMENT_CENTER, width, title_size, bone)
-	_board.draw_string(font, Vector2(card.position.x, float(_cfg["hint_y"])), _text["hint"],
+	_board.draw_string(font, Vector2(card.position.x, float(_cfg["hint_y"])), hint,
 			HORIZONTAL_ALIGNMENT_CENTER, width, hint_size, bone)
 
 
-## The raised stage both rows stand on: a floor reaching from the back row's feet
-## to just below the front row's, over a darker face.
+## The raised stage the line stands on, over a darker face.
 func _draw_stage() -> void:
 	var rise: float = float(_cfg["stacked_rise"])
 	var top: float = float(_cfg["ground_y"]) - rise
@@ -429,7 +547,7 @@ func _draw_slot(slot: int) -> void:
 				card.position + Vector2(0.0, float(_cfg["label_line_px"])), _text["rest"],
 				HORIZONTAL_ALIGNMENT_CENTER, card.size.x, int(_cfg["name_size"]),
 				Color(_stationery["bone"]))
-	if slot == _selected:
+	if slot == _selected or slot == _keyboard_pick:
 		var edge: int = int(_cfg["select_px"])
 		var keyline: int = int(_cfg["keyline_px"])
 		_draw_outline(rect.grow(keyline), Color(_stationery["ink"]), edge + keyline * 2)
@@ -443,7 +561,7 @@ func _draw_outline(rect: Rect2, colour: Color, width: int) -> void:
 	_board.draw_style_box(box, rect)
 
 
-## A slot's name card: under the front musician's feet, above the back one's glyph.
+## A slot's name card below the hero's feet.
 func _label_rect(slot: int) -> Rect2:
 	var rect: Rect2 = _slot_rect(slot)
 	var foot: Vector2 = _foot(slot)
@@ -453,22 +571,26 @@ func _label_rect(slot: int) -> Rect2:
 	return Rect2(rect.position.x, y, rect.size.x, float(_cfg["label_h"]))
 
 
-## The HP ribbon and the card with the name and HP numbers: ribbon then card under
-## the front musician's feet, card then ribbon above the back musician's glyph.
+## The shared-health ribbon and the card with the stack name and total HP.
 func _draw_labels(slot: int, hero: HeroDef) -> void:
 	var card: Rect2 = _label_rect(slot)
 	var ribbon_y: float = card.end.y if slot % 2 == 1 else _foot(slot).y
+	var hp: int = _hp_at(slot)
+	var max_hp: int = _line.get_max_hp(slot >> 1)
+	var count: int = _line.get_stack_count(slot >> 1)
 	Stationery.draw_hp_ribbon(_board,
 			Vector2(_foot(slot).x, ribbon_y + float(_cfg["hp_gap"])),
-			float(_hp_at(slot)) / hero.max_hp, _stationery)
+			float(hp) / max_hp if max_hp > 0 else 0.0, _stationery)
 	_board.draw_style_box(Stationery.card(_stationery, card.size.y), card)
 	var colour := Color(_stationery["bone"])
 	var line_h: float = float(_cfg["label_line_px"])
 	var font: Font = ThemeDB.fallback_font
-	_board.draw_string(font, card.position + Vector2(0.0, line_h), hero.display_name,
+	var name: String = hero.display_name if count <= 1 \
+			else _text["stacked_name"] % [hero.display_name, count]
+	_board.draw_string(font, card.position + Vector2(0.0, line_h), name,
 			HORIZONTAL_ALIGNMENT_CENTER, card.size.x, int(_cfg["name_size"]), colour)
 	_board.draw_string(font, card.position + Vector2(0.0, line_h * 2.0),
-			_text["hp"] % [_hp_at(slot), hero.max_hp], HORIZONTAL_ALIGNMENT_CENTER,
+			_text["hp"] % [hp, max_hp], HORIZONTAL_ALIGNMENT_CENTER,
 			card.size.x, int(_cfg["hp_size"]), colour)
 
 

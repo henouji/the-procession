@@ -76,6 +76,8 @@ func bind_screens(reward_screen: RewardScreen, reorder_screen: ReorderScreen) ->
 	reorder_screen.musician_lifted.connect(_on_musician_lifted)
 	reorder_screen.musicians_swapped.connect(_on_musicians_swapped)
 	reorder_screen.continue_requested.connect(func() -> void: _play(_sound("ui_continue")))
+	reorder_screen.replacement_requested.connect(
+			func(_column: int) -> void: _play(_sound("ui_continue")))
 
 
 ## Sounds [param line]'s musicians and [param table]'s chords, and stops sounding

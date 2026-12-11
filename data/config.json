@@ -377,12 +377,16 @@
 		"toggle_h": 64,
 		"toggle_font_size": 18,
 		"text": {
-			"hint": "Drag a musician, or tap two to swap them. Stack a hero behind a musician.",
+			"hint": "Drag a hero column, or tap two to swap. Stacks and health move together.",
+			"replacement_hint": "Choose the column to replace with this hero.",
 			"chords_header": "Chords this order will play",
 			"chord_line": "%s: %s + %s",
 			"no_chords": "No chords in this order",
 			"rest": "Rest",
 			"hp": "HP %d/%d",
+			"stacked_name": "%s x%d",
+			"replacement_confirm": "Replace selected",
+			"replacement_cancel": "Back to offer",
 			"reduce_pulse": "Reduce screen pulse: %s",
 			"on": "On",
 			"off": "Off"
@@ -427,6 +431,7 @@
 		"text": {
 			"title": "A musician asks to march",
 			"hint": "Tap one to take them. You can move them next.",
+			"duplicate_hint": "Duplicate: adds +{n} shared HP",
 			"chords_header": "Chords with your band",
 			"chord_line": "%s: %s + %s",
 			"no_chords": "No chords with your band yet",

@@ -46,7 +46,7 @@ var line: Line
 var table: HarmonyTable
 ## The current fight.
 var fight: Fight
-## The chord hero reward: pool, seeded offer and picks (story 006).
+## The hero stack/switch reward: pool, seeded offer and picks (story 019).
 var reward: Reward = Reward.new()
 ## The baton: charged by this run's chords, emptied for each fight (story 007).
 var baton: Baton = Baton.new()
@@ -127,6 +127,21 @@ func pick_reward(index: int) -> bool:
 	if stage != Stage.CAMP:
 		return false
 	return reward.pick(index, line, table)
+
+
+## True when [param index] is a different hero and the band is full, so a column
+## must be selected before the reward can be taken.
+## Example: [code]if run.reward_needs_replacement(0): pass[/code]
+func reward_needs_replacement(index: int) -> bool:
+	return stage == Stage.CAMP and reward.needs_replacement(index, line)
+
+
+## Picks an offered hero, replacing [param column] when the full band requires it.
+## Example: [code]run.pick_reward_replacing(0, 2)[/code]
+func pick_reward_replacing(index: int, column: int) -> bool:
+	if stage != Stage.CAMP:
+		return false
+	return reward.pick(index, line, table, column)
 
 
 ## Leaves the camp and starts the next fight. Only valid in the CAMP stage, after

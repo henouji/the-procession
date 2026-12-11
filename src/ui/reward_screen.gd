@@ -73,7 +73,9 @@ func open(run: RunState) -> void:
 	_clear_cards()
 	for i in run.reward.offer.size():
 		var hero: HeroDef = run.reward.offer[i]
-		var card: Button = _make_card(hero, run.reward.chords_for(hero, run.line, run.table))
+		var duplicate: bool = run.line.find_hero_column(hero.id) >= 0
+		var card: Button = _make_card(hero,
+				run.reward.chords_for(hero, run.line, run.table), duplicate)
 		card.pressed.connect(func() -> void: pick_requested.emit(i, hero))
 		card.mouse_entered.connect(func() -> void: card_hovered.emit(hero))
 		card.focus_entered.connect(func() -> void: card_hovered.emit(hero))
@@ -123,7 +125,7 @@ func _play_entrance() -> void:
 	_tween.tween_property(_root, "modulate:a", 1.0, seconds)
 
 
-func _make_card(hero: HeroDef, chords: Array[Dictionary]) -> Button:
+func _make_card(hero: HeroDef, chords: Array[Dictionary], duplicate: bool) -> Button:
 	var card := Button.new()
 	card.custom_minimum_size = Vector2(float(_cfg["card_w"]), float(_cfg["card_h"]))
 	var resting := Color(_cfg["text_colour"])
@@ -151,6 +153,9 @@ func _make_card(hero: HeroDef, chords: Array[Dictionary]) -> Button:
 	var body_size: int = int(_cfg["body_size"])
 	content.add_child(_glyph(hero))
 	content.add_child(_label(hero.display_name, int(_cfg["name_size"]), bone))
+	if duplicate:
+		content.add_child(_label(_fill(_text["duplicate_hint"], hero.max_hp),
+				body_size, Color(_cfg["select_colour"])))
 	var action_key: String = String(HeroDef.Action.find_key(hero.action)).to_lower()
 	var action: Dictionary = _text["actions"][action_key]
 	content.add_child(_label(_fill(action["name"], hero.power), int(_cfg["action_size"]), bone))

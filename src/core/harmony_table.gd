@@ -4,10 +4,8 @@ extends RefCounted
 ## detection that fires one. Implements design/game-brief.md Features item 3
 ## (story-003-harmony-table).
 ##
-## A chord fires on the SECOND musician of a pair to play. Play order is column
-## by column, ground then stacked, so when a musician plays its possible partners
-## are the previous column's ground and stacked musicians and, for a stacked
-## musician, the ground musician of its own column.
+## A chord fires on the second neighboring hero column to play. Each column has
+## one action per beat, regardless of its duplicate stack size.
 ##
 ## Usage:
 ## [codeblock]
@@ -59,22 +57,15 @@ func pair_count() -> int:
 ## Every chord the line's CURRENT order would fire in one bar, in play order, without
 ## playing a beat. Each entry is a Dictionary with [code]pair[/code] (HarmonyPair),
 ## [code]first_column[/code], [code]first_stacked[/code], [code]second_column[/code],
-## [code]second_stacked[/code]. Uses the same adjacency as firing: the second musician
-## to play (column by column, ground then stacked) pairs with the previous column's
-## ground and stacked, and a stacked hero also with its own column's ground.
+## [code]second_stacked[/code]. Neighboring columns pair in beat order; duplicate
+## members of a stack do not create extra chord actions.
 ## Example: [code]for chord in table.preview_chords(): print(chord["pair"].display_name)[/code]
 func preview_chords() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for column in _line.column_count():
-		for stacked in [false, true]:
-			var hero: HeroDef = _line.get_stacked(column) if stacked else _line.get_ground(column)
-			if hero == null:
-				continue
-			if stacked:
-				_preview_try(found, hero, column, true, column, false)
-			if column > 0:
-				_preview_try(found, hero, column, stacked, column - 1, false)
-				_preview_try(found, hero, column, stacked, column - 1, true)
+		var hero: HeroDef = _line.get_hero(column)
+		if hero != null and column > 0:
+			_preview_try(found, hero, column, false, column - 1, false)
 	return found
 
 
@@ -91,12 +82,9 @@ static func build_first_fight_line(columns: int) -> Line:
 	return line
 
 
-func _on_musician_played(column: int, hero: HeroDef, is_stacked: bool) -> void:
-	if is_stacked:
-		_try(hero, column, true, column, false)
+func _on_musician_played(column: int, hero: HeroDef, _is_stacked: bool) -> void:
 	if column > 0:
-		_try(hero, column, is_stacked, column - 1, false)
-		_try(hero, column, is_stacked, column - 1, true)
+		_try(hero, column, false, column - 1, false)
 
 
 ## Fires the chord if [param hero] (just played) and the musician at the earlier

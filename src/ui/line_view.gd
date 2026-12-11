@@ -1,10 +1,9 @@
 class_name LineView
 extends Node2D
-## Draws the line's musicians with their HP ribbons and the chord feedback: the
-## light band joining the two musicians of a chord, the pair popup, and the shared
-## flash and bob. Musicians strut one step per beat and strike their act pose when
-## they play. The line marches right; a stacked hero stands behind its column's
-## front musician, a little higher and to the rear (left) of it (story 016). Implements design/game-brief.md Features item 3 and
+## Draws the line's hero columns with shared-health ribbons and chord feedback:
+## the light band joining the two heroes of a chord, the pair popup, and the shared
+## flash and bob. Each stack appears and acts as one hero on its column's beat.
+## The line marches right (story 019). Implements design/game-brief.md Features item 3 and
 ## design/art/art-bible.md (note = glyph shape per hero: white core + hue halo +
 ## black keyline). Reads the line and listens to the table; it never changes either.
 ##
@@ -59,7 +58,7 @@ func bind(line: Line, table: HarmonyTable, beat_length: float) -> void:
 	_stationery = Stationery.section(data)
 	_look = data["style"]
 	animal_look = animal_look or bool(_look["enabled"])
-	if animal_look:  # wider columns, a smaller raised back row, figures lower
+	if animal_look:  # wider columns and lower figures
 		_view = _view.duplicate()
 		_view.merge(_look["columns"], true)
 		_view["ground_y"] = _look["line_y"]
@@ -127,31 +126,27 @@ func _draw() -> void:
 	if _line == null:
 		return
 	var frame: Transform2D = world.frame_transform() if world != null else Transform2D.IDENTITY
-	# The whole back row first, so every front musician is drawn over it.
-	for stacked in [true, false]:
-		for column in _line.column_count():
-			var hero: HeroDef = _hero_at(column, stacked)
-			if hero != null:
-				_draw_figure(hero, column, stacked, frame)
-			elif not stacked and _fallen_at(column) != null:
-				_draw_fallen(column, frame)
+	for column in _line.column_count():
+		var hero: HeroDef = _line.get_hero(column)
+		if hero != null:
+			_draw_figure(hero, column, frame)
+		elif _fallen_at(column) != null:
+			_draw_fallen(column, frame)
 	draw_set_transform_matrix(frame)
 	for band: Dictionary in _bands:
 		_draw_band(band)
 	for column in _line.column_count():
-		for stacked in [false, true]:
-			var hero: HeroDef = _hero_at(column, stacked)
-			if hero != null:
-				_draw_note(hero, column, stacked)
-			elif not stacked and _fallen_at(column) != null:
-				_draw_rest_note(column)
+		var hero: HeroDef = _line.get_hero(column)
+		if hero != null:
+			_draw_note(hero, column)
+		elif _fallen_at(column) != null:
+			_draw_rest_note(column)
 	# UI never pulses: the ribbons are drawn outside the frame's scale.
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	for column in _line.column_count():
-		for stacked in [false, true]:
-			var hero: HeroDef = _hero_at(column, stacked)
-			if hero != null:
-				_draw_hp(hero, column, stacked)
+		var hero: HeroDef = _line.get_hero(column)
+		if hero != null:
+			_draw_hp(hero, column)
 
 
 func _on_musician_played(column: int, _hero: HeroDef, is_stacked: bool) -> void:
@@ -202,7 +197,7 @@ func _covers(a: ChordPopup, b: ChordPopup) -> bool:
 
 
 func _hero_at(column: int, stacked: bool) -> HeroDef:
-	return _line.get_stacked(column) if stacked else _line.get_ground(column)
+	return _line.get_hero(column) if not stacked else null
 
 
 func _slot(column: int, stacked: bool) -> int:
@@ -266,8 +261,8 @@ func _band_fade() -> float:
 	return float(_harmony["band_fade_beats"]) * _beat
 
 
-func _draw_figure(hero: HeroDef, column: int, stacked: bool, frame: Transform2D) -> void:
-	var slot: int = _slot(column, stacked)
+func _draw_figure(hero: HeroDef, column: int, frame: Transform2D) -> void:
+	var slot: int = _slot(column, false)
 	var scale_to_px: float = float(_figures["heroes"][hero.id]["height"]) \
 			/ MournerShapes.DESIGN_HEIGHT
 	var base: Transform2D = frame * Transform2D(0.0, Vector2(scale_to_px, scale_to_px), 0.0,
@@ -277,13 +272,9 @@ func _draw_figure(hero: HeroDef, column: int, stacked: bool, frame: Transform2D)
 	var act: float = _act_amount(slot) if marching else 0.0
 	if animal_look and AnimalShapes.has_hero(hero.id):
 		var px: float = float(_look["heroes"][hero.id]["height"]) / MournerShapes.DESIGN_HEIGHT
-		if stacked:  # the back row stands further off
-			px *= float(_view["back_scale"])
 		AnimalShapes.draw_hero(self, hero.id, Transform2D(0.0, Vector2(px, px), 0.0,
 				_foot(slot)), hero.color, swing, act, _flash_amount(slot), _look, false, frame)
 		return
-	if not stacked and _line.get_stacked(column) != null:
-		draw_separator(self, hero.id, base, swing, act, _figures)
 	MournerShapes.draw_hero(self, hero.id, base, INK.lerp(hero.color, _flash_amount(slot)),
 			swing, act, _figures)
 
@@ -315,15 +306,16 @@ func _draw_rest_note(column: int) -> void:
 			Color(_look["fallen"]["note"]))
 
 
-func _draw_hp(hero: HeroDef, column: int, stacked: bool) -> void:
-	var hp: int = _line.get_stacked_hp(column) if stacked else _line.get_ground_hp(column)
+func _draw_hp(hero: HeroDef, column: int) -> void:
+	var hp: int = _line.get_current_hp(column)
+	var max_hp: int = _line.get_max_hp(column)
 	Stationery.draw_hp_ribbon(self,
-			_foot(_slot(column, stacked)) + Vector2(0.0, float(_view["hp_gap"])),
-			float(hp) / hero.max_hp, _stationery)
+			_foot(_slot(column, false)) + Vector2(0.0, float(_view["hp_gap"])),
+			float(hp) / max_hp if max_hp > 0 else 0.0, _stationery)
 
 
-func _draw_note(hero: HeroDef, column: int, stacked: bool) -> void:
-	var slot: int = _slot(column, stacked)
+func _draw_note(hero: HeroDef, column: int) -> void:
+	var slot: int = _slot(column, false)
 	var centre: Vector2 = _note_pos(slot)
 	var radius: float = float(_view["note_size"])
 	var flash: float = _flash_amount(slot)

@@ -1,25 +1,23 @@
 class_name Line
 extends RefCounted
-## The band's line: one column per beat, each holding a ground musician and
-## optionally one stacked hero. Implements design/game-brief.md Features item 2
-## and Goal & fail state (story-002-the-line).
+## The band's line: one hero stack per beat, with shared health for every duplicate.
+## Implements design/game-brief.md Core loop and Your systems: The Line (story 019).
 ##
-## A fallen musician leaves a rest: the column stays, the bar never shortens.
-## Chords (story 003), enemies (story 004) and reordering (story 005) are not here.
+## A fallen stack leaves a rest: the column stays, the bar never shortens. Duplicates
+## increase health but never add actions.
 ##
 ## Usage:
 ## [codeblock]
 ## var line := Line.new(Conductor.beats_per_bar)
 ## line.place(0, preload("res://data/heroes/drummer.tres"))
-## line.place(0, preload("res://data/heroes/horn.tres"), true)
+## line.add_duplicate(0, preload("res://data/heroes/drummer.tres"))
 ## line.connect_to(Conductor)
 ## line.take_hit(5)
 ## [/codeblock]
 
 ## A musician acted on its beat. [param column] is its column.
 signal hero_acted(column: int, hero: HeroDef)
-## A musician acted, with whether it is the stacked hero (the ground musician acts
-## first in a column). Emitted just before [signal hero_acted]; chords listen to this.
+## A column acted; the third argument remains false for compatibility.
 signal musician_played(column: int, hero: HeroDef, is_stacked: bool)
 ## A Strike or Drain landed. The fight applies it: [param to_all] false means the front enemy.
 signal damage_dealt(amount: int, to_all: bool)
@@ -27,14 +25,14 @@ signal damage_dealt(amount: int, to_all: bool)
 signal weakest_damage_dealt(amount: int)
 ## Every enemy's next attack must come [param beats] later. The fight applies it.
 signal stall_dealt(beats: int)
-## A ground musician fell; its column is now a rest or the stacked hero steps down.
+## A hero stack fell; its column is now a rest.
 signal musician_fell(column: int, hero: HeroDef)
-## The stacked hero took the place of a fallen ground musician.
-signal hero_stepped_down(column: int, hero: HeroDef)
-## The last ground musician fell; the fight is lost. Emitted once.
+## The last active hero stack fell; the fight is lost. Emitted once.
 signal band_fell
 
 const CONFIG_PATH: String = "res://data/config.json"
+## Maximum supported beat columns in one band.
+const MAX_COLUMNS: int = 4
 
 ## Current ward; absorbs enemy damage before any musician.
 var ward: int = 0
@@ -44,69 +42,144 @@ var ward_cap: int = 0
 ## enemy damage, camp healing and the ward cap are not affected.
 var effect_scale: int = 1
 
-var _ground: Array[Member] = []
-var _stacked: Array[Member] = []
+var _columns: Array[HeroColumn] = []
 var _has_fallen: bool = false
 var _echo_pending: bool = false
 
 
-## A living musician in the line.
-class Member extends RefCounted:
+## One active hero and all matching duplicates in a column.
+class HeroColumn extends RefCounted:
 	var def: HeroDef
+	var count: int
 	var hp: int
+	var max_hp: int
 
 	func _init(hero: HeroDef) -> void:
 		def = hero
+		count = 1
 		hp = hero.max_hp
+		max_hp = hero.max_hp
 
 
 ## Creates an empty line of [param columns] columns (the beats per bar).
-func _init(columns: int) -> void:
-	_ground.resize(columns)
-	_stacked.resize(columns)
-	var file: FileAccess = FileAccess.open(CONFIG_PATH, FileAccess.READ)
-	assert(file != null, "Line: missing %s" % CONFIG_PATH)
-	var data: Dictionary = JSON.parse_string(file.get_as_text())
-	ward_cap = int(data["line"]["ward_cap"])
+## [param configured_ward_cap] allows tests to supply config without file access.
+func _init(columns: int, configured_ward_cap: int = -1) -> void:
+	assert(columns > 0 and columns <= MAX_COLUMNS,
+			"Line: column count must be between 1 and %d" % MAX_COLUMNS)
+	_columns.resize(columns)
+	if configured_ward_cap >= 0:
+		ward_cap = configured_ward_cap
+	else:
+		var file: FileAccess = FileAccess.open(CONFIG_PATH, FileAccess.READ)
+		assert(file != null, "Line: missing %s" % CONFIG_PATH)
+		var data: Dictionary = JSON.parse_string(file.get_as_text())
+		ward_cap = int(data["line"]["ward_cap"])
 
 
 ## Number of columns (equals beats per bar, whatever the casualties).
 func column_count() -> int:
-	return _ground.size()
+	return _columns.size()
 
 
-## Puts [param hero] into [param column], as the stacked hero when [param stacked]
-## is true. Example: [code]line.place(2, bell_def)[/code]
+## Replaces [param column] with a fresh stack of [param hero]. The optional
+## [param stacked] argument is retained for existing callers; when true and the
+## same hero is already there, it adds a duplicate. Example: [code]line.place(2, bell_def)[/code]
 func place(column: int, hero: HeroDef, stacked: bool = false) -> void:
-	if stacked:
-		_stacked[column] = Member.new(hero)
+	assert(column >= 0 and column < _columns.size(), "Line: column is out of range")
+	if stacked and _columns[column] != null and _columns[column].def.id == hero.id:
+		add_duplicate(column, hero)
 	else:
-		_ground[column] = Member.new(hero)
+		_columns[column] = HeroColumn.new(hero)
 
 
-## The ground musician's definition at [param column], or null for a rest.
+## The hero definition at [param column], or null for a rest.
+## Example: [code]var hero: HeroDef = line.get_hero(0)[/code]
+func get_hero(column: int) -> HeroDef:
+	return _columns[column].def if _columns[column] != null else null
+
+
+## The ground musician's definition at [param column], retained as a compatibility alias.
 func get_ground(column: int) -> HeroDef:
-	return _ground[column].def if _ground[column] != null else null
+	return get_hero(column)
 
 
-## The stacked hero's definition at [param column], or null.
+## The former back-row slot is always empty; duplicates now share one column.
 func get_stacked(column: int) -> HeroDef:
-	return _stacked[column].def if _stacked[column] != null else null
+	return null
 
 
-## Current hit points of the ground musician at [param column]; 0 for a rest.
+## Current shared hit points at [param column]; 0 for a rest.
+## Example: [code]var hp: int = line.get_current_hp(0)[/code]
+func get_current_hp(column: int) -> int:
+	return _columns[column].hp if _columns[column] != null else 0
+
+
+## Maximum shared hit points at [param column]; 0 for a rest.
+## Example: [code]var max_hp: int = line.get_max_hp(0)[/code]
+func get_max_hp(column: int) -> int:
+	return _columns[column].max_hp if _columns[column] != null else 0
+
+
+## Number of matching heroes in [param column]; 0 for a rest.
+## Example: [code]var copies: int = line.get_stack_count(0)[/code]
+func get_stack_count(column: int) -> int:
+	return _columns[column].count if _columns[column] != null else 0
+
+
+## Current shared hit points at [param column]; retained as a compatibility alias.
 func get_ground_hp(column: int) -> int:
-	return _ground[column].hp if _ground[column] != null else 0
+	return get_current_hp(column)
 
 
-## Current hit points of the stacked hero at [param column]; 0 when there is none.
+## The former back-row slot has no separate health pool.
 func get_stacked_hp(column: int) -> int:
-	return _stacked[column].hp if _stacked[column] != null else 0
+	return 0
+
+
+## Adds [param hero]'s base health to a matching column. Returns false if the
+## column is empty or contains another hero. Example: [code]line.add_duplicate(0, drummer)[/code]
+func add_duplicate(column: int, hero: HeroDef) -> bool:
+	if column < 0 or column >= _columns.size() or _columns[column] == null:
+		return false
+	var stack: HeroColumn = _columns[column]
+	if stack.def.id != hero.id:
+		return false
+	stack.count += 1
+	stack.hp += stack.def.max_hp
+	stack.max_hp += stack.def.max_hp
+	return true
+
+
+## Finds [param hero_id]'s active column, or -1 if it is not in the line.
+## Example: [code]var column: int = line.find_hero_column("drummer")[/code]
+func find_hero_column(hero_id: String) -> int:
+	for column in _columns.size():
+		if _columns[column] != null and _columns[column].def.id == hero_id:
+			return column
+	return -1
+
+
+## Returns the first rest, or -1 if every column is occupied.
+## Example: [code]var rest: int = line.first_rest_column()[/code]
+func first_rest_column() -> int:
+	for column in _columns.size():
+		if _columns[column] == null:
+			return column
+	return -1
+
+
+## Replaces [param column] with a fresh one-hero stack.
+## Example: [code]line.replace_column(0, lute_def)[/code]
+func replace_column(column: int, hero: HeroDef) -> bool:
+	if column < 0 or column >= _columns.size():
+		return false
+	_columns[column] = HeroColumn.new(hero)
+	return true
 
 
 ## True when [param column] is a silent rest.
 func is_rest(column: int) -> bool:
-	return _ground[column] == null
+	return _columns[column] == null
 
 
 ## True once the whole band has fallen.
@@ -114,52 +187,43 @@ func is_defeated() -> bool:
 	return _has_fallen
 
 
-## Reorder command (story 005): swaps whatever occupies slot ([param column_a],
-## [param stacked_a]) with slot ([param column_b], [param stacked_b]). Either slot
-## may be empty, which moves the musician instead. Members keep their HP.
-## Rules: ground<->ground, ground<->stacked and stacked<->stacked all swap;
-## a stacked hero moved to an empty stacked slot leaves its old slot empty.
-## A stacked hero never stays over a rest: any column left with a stacked hero and
-## no ground musician has that hero step down to the ground (no event is emitted).
-## Returns false (and changes nothing) when both slots are the same, out of range,
-## or both empty. Example: [code]line.swap_slots(0, false, 2, true)[/code]
-func swap_slots(column_a: int, stacked_a: bool, column_b: int, stacked_b: bool) -> bool:
-	if column_a < 0 or column_b < 0 or column_a >= _ground.size() or column_b >= _ground.size():
+## Swaps two whole columns, preserving each stack and shared health. Either may be
+## empty. Returns false for the same, out-of-range, or two empty columns.
+## Example: [code]line.swap_columns(0, 2)[/code]
+func swap_columns(column_a: int, column_b: int) -> bool:
+	if column_a < 0 or column_b < 0 or column_a >= _columns.size() or column_b >= _columns.size():
 		return false
-	if column_a == column_b and stacked_a == stacked_b:
+	if column_a == column_b:
 		return false
-	var row_a: Array[Member] = _stacked if stacked_a else _ground
-	var row_b: Array[Member] = _stacked if stacked_b else _ground
-	if row_a[column_a] == null and row_b[column_b] == null:
+	if _columns[column_a] == null and _columns[column_b] == null:
 		return false
-	var held: Member = row_a[column_a]
-	row_a[column_a] = row_b[column_b]
-	row_b[column_b] = held
-	for column in [column_a, column_b]:
-		if _ground[column] == null and _stacked[column] != null:
-			_ground[column] = _stacked[column]
-			_stacked[column] = null
+	var held: HeroColumn = _columns[column_a]
+	_columns[column_a] = _columns[column_b]
+	_columns[column_b] = held
 	return true
 
 
-## Plays the column for [param beat_index]: the ground musician then the stacked
-## hero act. A rest is silent. After a column holding an Echo musician, the next
-## column performs its solos twice; the signals still fire once per musician, so a
-## chord does not fire again. Example: [code]line.play_beat(0)[/code]
+## Compatibility wrapper: slot rows now identify the same whole hero column.
+func swap_slots(column_a: int, _stacked_a: bool, column_b: int, _stacked_b: bool) -> bool:
+	return swap_columns(column_a, column_b)
+
+
+## Plays the column for [param beat_index] once. A rest is silent. After an Echo
+## hero, the next column performs its solo twice; signals still fire only once.
 func play_beat(beat_index: int) -> void:
 	if _has_fallen:
 		return
 	# Echo never carries across a rest or into the next bar.
-	if beat_index == 0 or _ground[beat_index] == null:
+	if beat_index == 0 or _columns[beat_index] == null:
 		clear_echo()
 	var times: int = 2 if _echo_pending else 1
 	clear_echo()
-	var members: Array[Member] = [_ground[beat_index], _stacked[beat_index]]
-	for i in members.size():
-		if members[i] != null:
-			_act(beat_index, members[i], i == 1, times)
-			if members[i].def.action == HeroDef.Action.ECHO:
-				_echo_pending = true
+	var stack: HeroColumn = _columns[beat_index]
+	if stack == null:
+		return
+	_act(beat_index, stack.def, times)
+	if stack.def.action == HeroDef.Action.ECHO:
+		_echo_pending = true
 
 
 ## Drops a pending Echo. A new fight calls this. Example: [code]line.clear_echo()[/code]
@@ -180,34 +244,32 @@ func connect_to(conductor: Node) -> void:
 			func(_bar: int, beat_index: int, _is_downbeat: bool) -> void: play_beat(beat_index))
 
 
-## An enemy hit: ward absorbs first, the rest lands on the front ground musician.
-## If it falls the stacked hero steps down, else the column becomes a rest.
+## An enemy hit: ward absorbs first, the rest lands on the front hero stack. If
+## shared health reaches zero, the entire column becomes a rest.
 ## Example: [code]line.take_hit(16)[/code]
 func take_hit(damage: int) -> void:
 	var column: int = _front_column()
 	if _has_fallen or column == -1:
 		return
-	var absorbed: int = mini(ward, damage)
+	var incoming: int = maxi(0, damage)
+	var absorbed: int = mini(ward, incoming)
 	ward -= absorbed
-	var target: Member = _ground[column]
-	target.hp -= damage - absorbed
+	var target: HeroColumn = _columns[column]
+	target.hp -= incoming - absorbed
 	if target.hp > 0:
 		return
 	musician_fell.emit(column, target.def)
-	_ground[column] = _stacked[column]
-	_stacked[column] = null
-	if _ground[column] != null:
-		hero_stepped_down.emit(column, _ground[column].def)
-	elif _front_column() == -1:
+	_columns[column] = null
+	if _front_column() == -1:
 		_has_fallen = true
 		band_fell.emit()
 
 
-## Front ground musician's column: the highest column with a living ground
+## Front hero column: the highest column with a living hero
 ## musician, or -1 when none remain.
 func _front_column() -> int:
-	for column in range(_ground.size() - 1, -1, -1):
-		if _ground[column] != null:
+	for column in range(_columns.size() - 1, -1, -1):
+		if _columns[column] != null:
 			return column
 	return -1
 
@@ -217,12 +279,11 @@ func add_ward(amount: int) -> void:
 	ward = mini(ward_cap, ward + amount)
 
 
-## Heals every living musician (ground and stacked) by [param amount], up to max HP.
+## Heals every living stack by [param amount], up to its shared maximum health.
 func heal_all(amount: int) -> void:
-	for column in _ground.size():
-		for member: Member in [_ground[column], _stacked[column]]:
-			if member != null:
-				member.hp = mini(member.def.max_hp, member.hp + amount)
+	for stack: HeroColumn in _columns:
+		if stack != null:
+			stack.hp = mini(stack.max_hp, stack.hp + amount)
 
 
 ## Emits [signal damage_dealt] for an effect that is not a musician's own action,
@@ -231,11 +292,10 @@ func deal_damage(amount: int, to_all: bool) -> void:
 	damage_dealt.emit(amount, to_all)
 
 
-func _act(column: int, member: Member, is_stacked: bool, times: int) -> void:
-	var def: HeroDef = member.def
+func _act(column: int, def: HeroDef, times: int) -> void:
 	for _i in times:
 		_solo(def)
-	musician_played.emit(column, def, is_stacked)
+	musician_played.emit(column, def, false)
 	hero_acted.emit(column, def)
 
 
@@ -261,20 +321,19 @@ func _solo(def: HeroDef) -> void:
 func _heal_front(amount: int) -> void:
 	var column: int = _front_column()
 	if column != -1:
-		var member: Member = _ground[column]
-		member.hp = mini(member.def.max_hp, member.hp + amount)
+		var stack: HeroColumn = _columns[column]
+		stack.hp = mini(stack.max_hp, stack.hp + amount)
 
 
 func _mend_most_wounded(amount: int) -> void:
-	var best: Member = null
+	var best: HeroColumn = null
 	var best_ratio: float = 1.0
-	for column in _ground.size():
-		for member: Member in [_ground[column], _stacked[column]]:
-			if member == null:
-				continue
-			var ratio: float = float(member.hp) / member.def.max_hp
-			if ratio < best_ratio:
-				best_ratio = ratio
-				best = member
+	for stack: HeroColumn in _columns:
+		if stack == null:
+			continue
+		var ratio: float = float(stack.hp) / stack.max_hp
+		if ratio < best_ratio:
+			best_ratio = ratio
+			best = stack
 	if best != null:
-		best.hp = mini(best.def.max_hp, best.hp + amount)
+		best.hp = mini(best.max_hp, best.hp + amount)

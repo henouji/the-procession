@@ -27,6 +27,7 @@ var _reorder: ReorderScreen
 var _reward_screen: RewardScreen
 var _crescendo: Crescendo
 var _audio: GameAudio
+var _pending_reward_index: int = -1
 
 
 func _ready() -> void:
@@ -49,6 +50,8 @@ func _ready() -> void:
 	_reorder = REORDER_SCENE.instantiate() as ReorderScreen
 	add_child(_reorder)
 	_reorder.continue_requested.connect(func() -> void: _run.leave_camp())
+	_reorder.replacement_requested.connect(_on_replacement_requested)
+	_reorder.replacement_cancelled.connect(_on_replacement_cancelled)
 	_reorder.reduce_pulse_changed.connect(func(reduced: bool) -> void:
 			_world.reduce_pulse = reduced)
 	var chord_book := CHORD_BOOK_SCENE.instantiate() as ChordBook
@@ -164,6 +167,30 @@ func _on_stage_changed(stage: RunState.Stage) -> void:
 
 
 func _on_pick_requested(index: int, _hero: HeroDef) -> void:
+	if _run.reward_needs_replacement(index):
+		_pending_reward_index = index
+		_reward_screen.close()
+		_reorder.open_for_replacement()
+		return
 	if _run.pick_reward(index):
 		_reward_screen.close()
 		_reorder.open()
+	else:
+		push_error("RunDemo: failed to pick the selected reward")
+
+
+func _on_replacement_requested(column: int) -> void:
+	if _pending_reward_index < 0:
+		push_error("RunDemo: replacement selected without a pending reward")
+		return
+	if not _run.pick_reward_replacing(_pending_reward_index, column):
+		push_error("RunDemo: failed to replace the selected hero column")
+		return
+	_pending_reward_index = -1
+	_reorder.open()
+
+
+func _on_replacement_cancelled() -> void:
+	_pending_reward_index = -1
+	_reorder.close()
+	_reward_screen.open(_run)

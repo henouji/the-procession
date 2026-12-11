@@ -1,19 +1,17 @@
 class_name Reward
 extends RefCounted
-## The chord hero reward: the pool, the seeded offer draw and the pick.
-## Implements design/game-brief.md Core loop and Features item 6
-## (story-006-chord-hero-reward). Holds no UI; [RunState] owns one per run.
+## The hero stack/switch reward: the pool, seeded offer draw and pick.
+## Implements design/game-brief.md Core loop and Your systems: Hero reward (story 019).
 ##
-## A hero already picked this run, or already in the line, is never offered again.
-## A picked hero joins stacked on the first column (back to front) with a free
-## stacked slot over a living musician where it makes a chord, else the first such
-## column. With no free stacked slot it fills the first rest on the ground.
+## Offers prefer one matching hero and one different hero. Matching offers add
+## shared health to their existing stack; different heroes fill a rest or replace
+## the player-selected column.
 ##
 ## Usage:
 ## [codeblock]
 ## var reward := Reward.new()
 ## reward.draw_offer(line)
-## reward.pick(0, line, table)
+## reward.pick(0, line, table, replacement_column)
 ## reward.reset()   # on a fresh run
 ## [/codeblock]
 
@@ -26,25 +24,25 @@ var offer: Array[HeroDef] = []
 
 var _pool: Array[HeroDef] = []
 var _locked_pool: Dictionary = {}
-var _picked_ids: Array[String] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _seed: int = 0
 var _offer_size: int = 0
 
 
-## [param config] is the [code]reward[/code] section ([code]seed[/code],
-## [code]offer_size[/code], [code]pool[/code], optional [code]locked_pool[/code]);
-## empty reads it from the config file.
-## Example: [code]Reward.new({"seed": 7, "offer_size": 2, "pool": paths})[/code]
-func _init(config: Dictionary = {}) -> void:
+## [param config] is the [code]reward[/code] section. [param pool_override] supplies
+## in-memory hero definitions for isolated tests; empty loads paths from config.
+func _init(config: Dictionary = {}, pool_override: Array[HeroDef] = []) -> void:
 	if config.is_empty():
 		var file: FileAccess = FileAccess.open(CONFIG_PATH, FileAccess.READ)
 		assert(file != null, "Reward: missing %s" % CONFIG_PATH)
 		config = JSON.parse_string(file.get_as_text())["reward"]
 	_seed = int(config["seed"])
 	_offer_size = int(config["offer_size"])
-	for path: String in config["pool"]:
-		_pool.append(load(path) as HeroDef)
+	if pool_override.is_empty():
+		for path: String in config["pool"]:
+			_pool.append(load(path) as HeroDef)
+	else:
+		_pool.assign(pool_override)
 	for hero_id: String in config.get("locked_pool", {}):
 		var hero: HeroDef = load(config["locked_pool"][hero_id]) as HeroDef
 		assert(hero != null and hero.id == hero_id,
@@ -53,11 +51,10 @@ func _init(config: Dictionary = {}) -> void:
 	reset()
 
 
-## Starts a fresh run: reseeds the draw and forgets the offer and picks.
+## Starts a fresh run: reseeds the draw and clears the offer.
 ## Example: [code]reward.reset()[/code]
 func reset() -> void:
 	_rng.seed = _seed
-	_picked_ids.clear()
 	offer.clear()
 
 
@@ -66,29 +63,34 @@ func reset() -> void:
 ## Example: [code]var heroes := reward.draw_offer(line, record.unlocked_hero_ids())[/code]
 func draw_offer(line: Line, unlocked_hero_ids: Array[String] = []) -> Array[HeroDef]:
 	offer.clear()
-	if not _has_room(line):
-		return offer
-	var taken: Array[String] = _picked_ids.duplicate()
-	for member in _band(line):
-		taken.append(member.id)
-	var candidates: Array[HeroDef] = []
+	var matching: Array[HeroDef] = []
+	var different: Array[HeroDef] = []
+	for column in line.column_count():
+		var active_hero: HeroDef = line.get_hero(column)
+		if active_hero != null:
+			_append_candidate(active_hero, line, matching, different)
 	for hero in _pool:
-		if hero.id not in taken and not _contains_hero(candidates, hero.id):
-			candidates.append(hero)
+		_append_candidate(hero, line, matching, different)
 	for hero_id in unlocked_hero_ids:
 		if not _locked_pool.has(hero_id):
 			push_error("Reward: unlocked hero %s is missing from locked_pool" % hero_id)
 			continue
 		var hero: HeroDef = _locked_pool[hero_id]
-		if hero.id not in taken and not _contains_hero(candidates, hero.id):
-			candidates.append(hero)
-	# Fisher-Yates on our own generator: Array.shuffle uses the global one.
-	for i in range(candidates.size() - 1, 0, -1):
-		var j: int = _rng.randi_range(0, i)
-		var held: HeroDef = candidates[i]
-		candidates[i] = candidates[j]
-		candidates[j] = held
-	offer.assign(candidates.slice(0, _offer_size))
+		_append_candidate(hero, line, matching, different)
+	_shuffle(matching)
+	_shuffle(different)
+	if _offer_size >= 2 and not matching.is_empty() and not different.is_empty():
+		offer.append(matching[matching.size() - 1])
+		matching.remove_at(matching.size() - 1)
+		offer.append(different[different.size() - 1])
+		different.remove_at(different.size() - 1)
+	var remaining: Array[HeroDef] = []
+	remaining.append_array(matching)
+	remaining.append_array(different)
+	_shuffle(remaining)
+	while offer.size() < _offer_size and not remaining.is_empty():
+		offer.append(remaining[remaining.size() - 1])
+		remaining.remove_at(remaining.size() - 1)
 	return offer
 
 
@@ -99,39 +101,66 @@ func _contains_hero(heroes: Array[HeroDef], hero_id: String) -> bool:
 	return false
 
 
-## Puts the offered hero at [param index] into [param line] and clears the offer.
-## Returns false (and changes nothing) for a bad index or a full line.
-## Example: [code]reward.pick(1, line, table)[/code]
-func pick(index: int, line: Line, table: HarmonyTable) -> bool:
+func _append_candidate(hero: HeroDef, line: Line, matching: Array[HeroDef],
+		different: Array[HeroDef]) -> void:
+	if _contains_hero(matching, hero.id) or _contains_hero(different, hero.id):
+		return
+	if line.find_hero_column(hero.id) >= 0:
+		matching.append(hero)
+	else:
+		different.append(hero)
+
+
+func _shuffle(heroes: Array[HeroDef]) -> void:
+	for i in range(heroes.size() - 1, 0, -1):
+		var j: int = _rng.randi_range(0, i)
+		var held: HeroDef = heroes[i]
+		heroes[i] = heroes[j]
+		heroes[j] = held
+
+
+## Whether picking [param index] requires the player to choose a column to replace.
+## Example: [code]var replace: bool = reward.needs_replacement(1, line)[/code]
+func needs_replacement(index: int, line: Line) -> bool:
 	if index < 0 or index >= offer.size():
 		return false
 	var hero: HeroDef = offer[index]
-	var slot: Vector2i = landing_slot(hero, line, table)
-	if slot == NO_SLOT:
+	return line.find_hero_column(hero.id) == -1 and line.first_rest_column() == -1
+
+
+## Applies the offered hero and clears the offer. A full line requires a valid
+## [param replacement_column] for a different hero; matching duplicates need none.
+func pick(index: int, line: Line, _table: HarmonyTable, replacement_column: int = -1) -> bool:
+	if index < 0 or index >= offer.size():
 		return false
-	line.place(slot.x, hero, slot.y == 1)
-	_picked_ids.append(hero.id)
+	var hero: HeroDef = offer[index]
+	var existing_column: int = line.find_hero_column(hero.id)
+	if existing_column >= 0:
+		if not line.add_duplicate(existing_column, hero):
+			return false
+	elif line.first_rest_column() >= 0:
+		if not line.replace_column(line.first_rest_column(), hero):
+			return false
+	elif replacement_column < 0 or replacement_column >= line.column_count() \
+			or line.is_rest(replacement_column):
+		return false
+	else:
+		if not line.replace_column(replacement_column, hero):
+			return false
 	offer.clear()
 	return true
 
 
-## Where [param hero] would join: x is the column, y is 1 for stacked and 0 for
-## ground; [constant NO_SLOT] when there is no room.
-## Example: [code]var column: int = reward.landing_slot(hero, line, table).x[/code]
-func landing_slot(hero: HeroDef, line: Line, table: HarmonyTable) -> Vector2i:
-	var first_free: int = -1
-	for column in line.column_count():
-		if line.is_rest(column) or line.get_stacked(column) != null:
-			continue
-		if _makes_chord(hero, column, line, table):
-			return Vector2i(column, 1)
-		if first_free == -1:
-			first_free = column
-	if first_free != -1:
-		return Vector2i(first_free, 1)
-	for column in line.column_count():
-		if line.is_rest(column):
-			return Vector2i(column, 0)
+## The column a matching or new hero would occupy, or [constant NO_SLOT] when a
+## full line needs an explicit replacement choice.
+## Example: [code]var slot: Vector2i = reward.landing_slot(hero, line, table)[/code]
+func landing_slot(hero: HeroDef, line: Line, _table: HarmonyTable) -> Vector2i:
+	var existing_column: int = line.find_hero_column(hero.id)
+	if existing_column >= 0:
+		return Vector2i(existing_column, 0)
+	var rest_column: int = line.first_rest_column()
+	if rest_column >= 0:
+		return Vector2i(rest_column, 0)
 	return NO_SLOT
 
 
@@ -151,28 +180,7 @@ func chords_for(hero: HeroDef, line: Line, table: HarmonyTable) -> Array[Diction
 func _band(line: Line) -> Array[HeroDef]:
 	var band: Array[HeroDef] = []
 	for column in line.column_count():
-		for hero: HeroDef in [line.get_ground(column), line.get_stacked(column)]:
-			if hero != null:
-				band.append(hero)
+		var hero: HeroDef = line.get_hero(column)
+		if hero != null:
+			band.append(hero)
 	return band
-
-
-func _has_room(line: Line) -> bool:
-	for column in line.column_count():
-		if line.is_rest(column) or line.get_stacked(column) == null:
-			return true
-	return false
-
-
-## True when [param hero] stacked on [param column] would neighbour a partner:
-## its own ground musician, or anyone in the column before or after.
-func _makes_chord(hero: HeroDef, column: int, line: Line, table: HarmonyTable) -> bool:
-	var neighbours: Array[HeroDef] = [line.get_ground(column)]
-	for other: int in [column - 1, column + 1]:
-		if other >= 0 and other < line.column_count():
-			neighbours.append(line.get_ground(other))
-			neighbours.append(line.get_stacked(other))
-	for neighbour in neighbours:
-		if neighbour != null and table.find_pair(hero.id, neighbour.id) != null:
-			return true
-	return false

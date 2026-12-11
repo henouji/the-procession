@@ -1,13 +1,13 @@
 # Story 019: Hero stacks and switching
 
 > **Epic**: The Procession
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Build step**: core
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-11
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -60,9 +60,13 @@ This replaces the live one-different-stacked-hero reward behavior and Story 016'
 - `src/core/line.gd`
 - `src/core/reward.gd`
 - `src/core/run_state.gd`
+- `src/core/harmony_table.gd`
+- `src/audio/game_audio.gd`
 - `src/ui/reward_screen.gd`
 - `src/ui/reorder_screen.gd`
 - `src/ui/line_view.gd`
+- `src/ui/run_demo.gd`
+- `data/config.json`
 - `tests/unit/core/line_stack_test.gd`
 - `tests/unit/core/reward_stack_test.gd`
 
@@ -79,7 +83,7 @@ N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria
 **Story Type**: Integration
 **Required evidence**: automated unit tests for logic and retained screenshots of the reward and reordered-band screens in `production/qa/evidence/`
 
-**Status**: [ ] Not yet created
+**Status**: [ ] Incomplete — unit tests are added but not run; screenshots are pending because the pinned Godot 4.7.2 executable is unavailable.
 
 ---
 

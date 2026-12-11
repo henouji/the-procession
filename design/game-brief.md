@@ -62,7 +62,7 @@ The current recipe set implies eight distinct hero roles: Pianist/Keyboardist, V
 
 ## Features
 - [x] Conductor beat clock (4-beat bar, 120 BPM, driven by a looping base track)
-- [x] The current line: 4 columns, one musician per beat, plus an optional stacked hero. Matching-duplicate stacks are approved, not implemented.
+- [ ] The current line: up to 4 hero columns, one action per occupied column, with matching duplicates sharing health and adding no actions (story 019).
 - [x] Harmony table: 3+ chord pairs with icon, sound, light band and a popup naming the pair
 - [x] Fights: 2 enemy types, 3 fights, win/lose, one-tap restart
 - [x] Baton tap snapping to the next downbeat
@@ -75,7 +75,7 @@ The current recipe set implies eight distinct hero roles: Pianist/Keyboardist, V
 - The Line · in the slice
 - Harmony table · in the slice
 - Baton · in the slice; amplifies gameplay without adding an octave audio layer
-- Hero reward · an earlier recruit version is in the slice; matching stacks and switching are approved, not implemented
+- Hero reward · matching stacks and player-selected switching are being implemented in story 019
 - Ensemble set bonuses · proposed; roster integration and MVP scope remain open
 - Crescendo (run-long visual swell) · in progress; adds no music layers
 - Chord Book · later

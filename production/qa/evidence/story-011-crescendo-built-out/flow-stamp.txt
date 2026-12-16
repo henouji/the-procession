@@ -1,0 +1,7 @@
+Reviewed-Content-Hash: src/core/crescendo.gd c1a03fe405e9fff150c1989e354c633a887be094
+Reviewed-Content-Hash: tests/integration/crescendo/crescendo_test.gd fdff797a03c536c06e35e9beafb4b2e05e7664a9
+Reviewed-Content-Hash: src/ui/run_demo.gd f078fd9a3cfc2a858b3a16413d4464c037033a3e
+Reviewed-Content-Hash: src/ui/world_view.gd 21ca92fcaed38d0333b24a8e856f71eb4058fd02
+Reviewed-Content-Hash: src/ui/reorder_screen.gd dfcef69e14e19593587635e005fe5b1ea22f9836
+Reviewed-Content-Hash: src/ui/crescendo_meter.gd d05479bf1f69d1bd7e37e03a005b029c24c6b635
+Reviewed-Content-Hash: data/config.json 47e1a00517678ca547f51f70393bced56868088e

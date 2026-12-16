@@ -1,13 +1,13 @@
 # Story 011: Crescendo, built out
 
 > **Epic**: The Procession
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Build step**: deepen — Crescendo
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-11
+> **Last Updated**: 2026-12-17
 
 ## Context
 
@@ -43,8 +43,13 @@ Pillar 3: Swell to the Finale. Grow thin story 009 into visual tiers and the wor
   and into the next fight.
 - Removed Crescendo music stems and the baton's extra octave voice; normal
   music and sound cues remain.
-- Remaining: verify the GDD's killing-blow chord and invalid-config cases, and
-  the full three-fight/camp/Arrangement flow before marking the story complete.
+- Verified (2026-12-11): the killing-blow chord counts in a real fight 1 (STOMP
+  reports after the fight ends, stage RESULT); a chord in a baton-doubled bar
+  counts once; invalid configs are rejected. The validation moved to the static
+  `Crescendo.config_error(config)` so it can be tested; `_init` still asserts on
+  it, so behaviour is unchanged.
+- Verified the full three-fight / camp / Arrangement / win / restart flow both
+  headlessly and in a windowed run of the real game (see Test Evidence).
 - Godot reports resource-leak warnings on exit; the startup smoke check also
   reports resources still in use at shutdown.
 
@@ -90,6 +95,20 @@ decision supersedes the original stem-listening criterion.
 - `production/qa/evidence/story-011-crescendo-built-out/verified-K0.png` through
   `verified-K3.png`: unobscured March at the four settled sky steps, with meter
   ticks, captured before the subsequent audio-only change.
+- `tests/integration/crescendo/crescendo_test.gd` (2026-12-11 additions): invalid
+  configs (6, 6, 18), falling thresholds and T[1] ≤ release_margin rejected,
+  default and shipped configs accepted; real-fight STOMP counts once in a
+  baton-doubled bar (seen failing against a `gain × effect_scale` mutation);
+  killing-blow STOMP counts after the fight has ended; a whole 3-fight run at
+  meter 12 holds 2 tiers and K2 through both camps, a reward pick, an Arrangement
+  swap and the win screen.
+- `production/qa/evidence/story-011-crescendo-built-out/05-flow-*.png` through
+  `12-flow-restart-K0.png`, `flow-log.txt`, `flow-stamp.txt`: the real game run
+  windowed at 1280x720 from meter 12, through fight 1, camp 1 (reward,
+  Arrangement swap), fight 2, camp 2, fight 3, the win screen and restart. The
+  meter rose 12 → 15 from live chords, the sky held K2 throughout, and restart
+  reset it to 0/K0 at once. Only stills were captured; how the fades feel in
+  motion is still a human check.
 
 ---
 
@@ -97,3 +116,16 @@ decision supersedes the original stem-listening criterion.
 
 - Depends on: `production/epics/the-procession/story-009-crescendo-thin.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-17
+**Criteria**: 1/1 passing (confirmed by the user)
+**Deviations**: None
+**Test Evidence**: `tests/integration/crescendo/crescendo_test.gd`; `production/qa/evidence/story-011-crescendo-built-out/` (test waived at qa.level minimal)
+**Reviewed by**: self, no independent review
+**Run result**: OBSERVED — windowed run through 3 fights, 2 camps, win and restart (`05-flow-*.png` to `12-flow-*.png`)
+
+## Calls beyond the design
+- Meter look: top-right card, "Crescendo" label, 140x12 px bone bar, 18 px text (`data/config.json` `crescendo`, `src/ui/crescendo_meter.gd`) · kept 2026-12-17

@@ -1,0 +1,13 @@
+# Story 011 full-flow run, 2026-12-11
+# Godot 4.7.2 windowed 1280x720, run_demo.tscn with -- --crescendo-meter=12;
+# fights ended by Fight._finish(true), reward pick 0, Arrangement swap slot 0<->2 at camp 1.
+SHOT 05-flow-fight1-meter12 stage=FIGHT meter=13 tiers=2 sky=2.00 world_sky=2.00
+SHOT 06-flow-camp1-reward stage=CAMP meter=13 tiers=2 sky=2.00 world_sky=2.00
+SHOT 07-flow-arrangement1-swapped stage=CAMP meter=13 tiers=2 sky=2.00 world_sky=2.00
+SHOT 08-flow-fight2 stage=FIGHT meter=14 tiers=2 sky=2.00 world_sky=2.00
+SHOT 09-flow-arrangement2 stage=CAMP meter=14 tiers=2 sky=2.00 world_sky=2.00
+SHOT 10-flow-fight3 stage=FIGHT meter=15 tiers=2 sky=2.00 world_sky=2.00
+SHOT 11-flow-won stage=WON meter=15 tiers=2 sky=2.00 world_sky=2.00
+SHOT 12-flow-restart-K0 stage=FIGHT meter=0 tiers=0 sky=0.00 world_sky=0.00
+WARNING: 42 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 23 resources still in use at exit (run with --verbose for details).

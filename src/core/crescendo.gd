@@ -72,7 +72,8 @@ func _init(conductor: Node, config: Dictionary = {}, world_floor: int = 0) -> vo
 	_fade_beats = float(config["fade_beats"])
 	for threshold: Variant in config["stem_thresholds"]:
 		stem_thresholds.append(int(threshold))
-	_validate()
+	var problem: String = config_error(config)
+	assert(problem.is_empty(), "Crescendo: %s" % problem)
 	_world_floor = clampi(world_floor, 0, MAX_SKY_STEP)
 	for stem in stem_thresholds.size():
 		_on.append(false)
@@ -187,12 +188,21 @@ func _publish_sky() -> void:
 	sky_moved.emit(sky_step)
 
 
-func _validate() -> void:
-	assert(_gain >= 0 and _loss >= 0, "Crescendo: gain_per_chord and loss_per_fall must not be negative")
-	assert(_fade_beats > 0.0, "Crescendo: fade_beats must be above 0")
-	assert(not stem_thresholds.is_empty(), "Crescendo: stem_thresholds is empty")
-	assert(_release_margin >= 0 and stem_thresholds[0] > _release_margin,
-			"Crescendo: the first stem threshold must be above release_margin")
-	for stem in range(1, stem_thresholds.size()):
-		assert(stem_thresholds[stem] > stem_thresholds[stem - 1],
-				"Crescendo: stem_thresholds must strictly increase")
+## What is wrong with the [code]crescendo[/code] [param config] section, or an empty
+## string when it is valid. Loading a config this rejects asserts (GDD Edge Cases).
+## Example: [code]Crescendo.config_error({"stem_thresholds": [6, 6, 18], ...})[/code]
+static func config_error(config: Dictionary) -> String:
+	if int(config["gain_per_chord"]) < 0 or int(config["loss_per_fall"]) < 0:
+		return "gain_per_chord and loss_per_fall must not be negative"
+	if float(config["fade_beats"]) <= 0.0:
+		return "fade_beats must be above 0"
+	var thresholds: Array = config["stem_thresholds"]
+	if thresholds.is_empty():
+		return "stem_thresholds is empty"
+	var margin: int = int(config["release_margin"])
+	if margin < 0 or int(thresholds[0]) <= margin:
+		return "the first stem threshold must be above release_margin"
+	for stem in range(1, thresholds.size()):
+		if int(thresholds[stem]) <= int(thresholds[stem - 1]):
+			return "stem_thresholds must strictly increase"
+	return ""
